@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to WebBotAuth are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+semantic versioning.
+
+## [1.0.0] - 2026-12-26
+
+### Added
+
+- `WebBotAuth` core library:
+  - RFC 9651 Structured Fields parser/serializer subset for signature fields.
+  - RFC 9421 HTTP Message Signatures: signature base construction, derived
+    components, `sf` parameter reserialization, request/response factories.
+  - Algorithms: Ed25519 (BouncyCastle), ECDSA P-256/P-384, RSA-PSS-SHA512,
+    RSA-v1_5-SHA256; `hmac-sha256` rejected by the Web Bot Auth profile.
+  - Web Bot Auth draft-01 signing (`WebBotAuthSigner`) and verification
+    (`WebBotAuthVerifier`), including timestamps, lifetime, clock skew, tag,
+    keyid thumbprint, coverage and `Signature-Agent` rules, nonce replay
+    protection and test-key rejection.
+  - RFC 7517 JWK/JWKS parsing and RFC 7638 thumbprints.
+  - RFC 9530 `Content-Digest` computation and validation.
+  - `WebBotAuthDirectoryKeyResolver` with bounded fetching, redirect refusal,
+    conditional GET/304, positive/negative caching, stale-on-error, request
+    coalescing, media type and media type enforcement, SSRF filtering, and
+    Appendix B signed directory response validation.
+  - Trust policy: `AllowedAgentIdentifiers`, `AllowedAgentHosts`,
+    `AgentTrustValidator`, optional algorithm allowlist.
+  - Chained signatures: automatic coverage of `signature-input` and inner
+    components in the signer; strict enforcement with `invalid_signature_chain`
+    in the verifier; parameter-order-insensitive component equivalence per
+    RFC 9421 Section 2.3.
+  - Async KMS/HSM signing abstraction `IWebBotAuthAsyncSigner` and
+    `JwkWebBotAuthSigner`.
+- `WebBotAuth.HttpClient`: `WebBotAuthSigningHandler` delegating handler.
+- `WebBotAuth.AspNetCore`: `WebBotAuthMiddleware`, DI/pipeline helpers, signed
+  well-known directory endpoint.
+- Test suite covering RFC 9421 and Web Bot Auth draft vectors, resolver
+  behaviour, SSRF ranges, replay cache, handlers, middleware, directory
+  endpoint and enterprise trust policy.
+
+[1.0.0]: https://www.nuget.org/packages/WebBotAuth/1.0.0

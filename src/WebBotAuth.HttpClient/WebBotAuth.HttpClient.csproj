@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <PackageId>WebBotAuth.HttpClient</PackageId>
+    <RootNamespace>WebBotAuth.HttpClient</RootNamespace>
+    <AssemblyName>WebBotAuth.HttpClient</AssemblyName>
+    <Description>HttpClient DelegatingHandler that signs outgoing requests with Web Bot Auth (RFC 9421 profile) and optional Content-Digest.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WebBotAuth\WebBotAuth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE-COMMUNITY.md" Pack="true" PackagePath="licenses\" Visible="false" />
+    <None Include="..\..\LICENSE-COMMERCIAL.md" Pack="true" PackagePath="licenses\" Visible="false" />
+  </ItemGroup>
+</Project>

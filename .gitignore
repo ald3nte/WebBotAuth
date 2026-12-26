@@ -1,0 +1,14 @@
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+*.binlog
+
+# Internal business, pricing and release-planning documents - never publish in the public repo.
+docs/release/
+docs/audit-and-plan.md
+docs/implementation-plan.md

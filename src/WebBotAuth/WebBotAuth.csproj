@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <PackageId>WebBotAuth</PackageId>
+    <RootNamespace>WebBotAuth</RootNamespace>
+    <AssemblyName>WebBotAuth</AssemblyName>
+    <Description>Core Web Bot Auth library for .NET: RFC 9421 HTTP Message Signatures, Web Bot Auth request signing and verification, Content-Digest (RFC 9530), JWK/JWKS thumbprints and bounded key directory discovery.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebBotAuth.Tests" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\LICENSE-COMMUNITY.md" Pack="true" PackagePath="licenses\" Visible="false" />
+    <None Include="..\..\LICENSE-COMMERCIAL.md" Pack="true" PackagePath="licenses\" Visible="false" />
+  </ItemGroup>
+</Project>

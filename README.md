@@ -1,0 +1,361 @@
+# WebBotAuth
+
+**Web Bot Auth for .NET** — sign and verify bot HTTP requests using HTTP Message
+Signatures (RFC 9421) with the Web Bot Auth profile
+(`draft-ietf-webbotauth-httpsig-protocol-01`), signed JWKS key directories and
+SSRF-hardened key discovery.
+
+[![NuGet WebBotAuth](https://img.shields.io/badge/NuGet-WebBotAuth-blue)](https://www.nuget.org/packages/WebBotAuth)
+[![NuGet WebBotAuth.HttpClient](https://img.shields.io/badge/NuGet-WebBotAuth.HttpClient-blue)](https://www.nuget.org/packages/WebBotAuth.HttpClient)
+[![NuGet WebBotAuth.AspNetCore](https://img.shields.io/badge/NuGet-WebBotAuth.AspNetCore-blue)](https://www.nuget.org/packages/WebBotAuth.AspNetCore)
+
+> **License:** source-available dual license. **Free for individuals and
+> non-commercial use** under the Community License; **commercial and company use
+> requires a paid Commercial License**. See [License](#license) and `LICENSE.md`.
+
+---
+
+## Why this library exists
+
+Verified bot traffic became a first-class web infrastructure requirement in 2025–2026:
+OpenAI (ChatGPT operator/agent), Google, Cloudflare, AWS, Akamai, Vercel and
+others converged on HTTP Message Signatures plus a well-known key directory so
+origins can distinguish legitimate AI and automation traffic from spoofed bots
+without CAPTCHAs or IP allowlists.
+
+.NET 8/9/10 production stacks had no complete, maintained, security-reviewed
+library implementing the full Web Bot Auth flow: profile verification, JWKS
+thumbprints (RFC 7638), Content-Digest (RFC 9530), Ed25519/RSA/ECDSA support,
+bounded directory fetching, SSRF filtering, replay protection, and ASP.NET Core /
+`HttpClient` integration. `WebBotAuth` fills that gap.
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `WebBotAuth` | Core: Structured Fields, RFC 9421 signature base and crypto, Web Bot Auth signing and verification, JWKS parsing, directory resolver, replay cache, network guard, trust policy |
+| `WebBotAuth.HttpClient` | `DelegatingHandler` that signs outgoing `HttpClient` requests and attaches `Content-Digest` |
+| `WebBotAuth.AspNetCore` | Request verification middleware, DI helpers, and a signed well-known directory endpoint |
+
+All packages target `net8.0` and `net9.0`. They can be consumed from .NET 8, 9
+and 10 applications (the .NET 10 SDK selects the `net9.0` asset).
+
+## Features
+
+- **RFC 9421 HTTP Message Signatures**: strict signature base derivation,
+  derived components (`@authority`, `@method`, `@path`, `@target-uri`,
+  `@query-param`, `@status`, `@request-target`, …), field canonicalization, `sf`
+  parameters, request/response messages and `req`/`tr` flags.
+- **Algorithms**: Ed25519 (`ed25519`), ECDSA P-256 (`ecdsa-p256-sha256`),
+  ECDSA P-384 (`ecdsa-p384-sha384`), RSA-PSS (`rsa-pss-sha512`), RSA PKCS#1 v1.5
+  (`rsa-v1_5-sha256`). `hmac-sha256` is parsed by the core but forbidden by the
+  Web Bot Auth profile and rejected by the signer/verifier.
+- **Web Bot Auth draft-01 profile**: required parameters (`created`, `expires`,
+  `keyid`, `tag="web-bot-auth"`), optional `alg`/`nonce`, timestamps, lifetime,
+  clock skew, `@authority` or `@target-uri` coverage, labelled `signature-agent`
+  coverage, legacy bare String `Signature-Agent` verification opt-in, Content-Digest usage.
+- **Chained signatures**: when a signature covers `"signature";key="X"`, the
+  signer automatically adds `"signature-input";key="X"` and every component
+  identifier listed by the inner signature, and the verifier enforces this
+  draft-01 requirement. Component-identifier equivalence ignores parameter
+  order when rejecting duplicates (RFC 9421 Section 2.3).
+- **Verified test vectors**: RFC 9421 Appendix B.2.1–B.2.6 and
+  draft-ietf-webbotauth-httpsig-protocol-01 Appendix E.1.1, E.1.2, E.2.1–E.2.3.
+- **Key directory (JWKS)**: JWK SHA-256 thumbprints (RFC 7638), RFC 7517 parsing,
+  bounded response size (256 KiB default, enforced after decompression), strict
+  UTF-8 / JSON validation, media-type rules, redirect refusal, conditional GET
+  (ETag / Last-Modified / 304), positive and negative caching with a 5-minute
+  Retry-After cap, stale-on-error, request coalescing, per-call cancellation
+  isolation, and an SSRF guard blocking private/loopback/link-local/reserved
+  addresses by default.
+- **Signed directory responses (Appendix B)**: `http-message-signatures-directory`
+  possession proofs covered by `@authority;req` + `content-digest`, validated
+  with the published key; policy choices `Ignore`, `ValidatePresent` and
+  `RequireProofForUse`; `DirectoryResponseSigned` result flag.
+- **Replay protection**: atomic in-memory nonce cache by default, pluggable
+  `IWebBotAuthReplayCache` for Redis or distributed stores; invalid signatures
+  never consume a nonce.
+- **Enterprise trust policy**: `AllowedAgentIdentifiers`, `AllowedAgentHosts`,
+  and `AgentTrustValidator` operate **before** any outbound fetch; optional
+  algorithm allowlist; default rejection of published RFC 9421 test keys.
+- **KMS/HSM-ready signing**: `IWebBotAuthAsyncSigner` abstraction so private keys
+  never need to be exported into a JWK; `JwkWebBotAuthSigner` for local keys.
+- **ASP.NET Core integration**: `UseWebBotAuth` middleware (PassThrough /
+  RequireVerified, fail-closed 403 with `WebBotAuth-Outcome` and
+  `Accept-Signature`), `UseWebBotAuthDirectory` signed well-known endpoint with
+  CORS, ETag/304 and HEAD support.
+
+## Install
+
+```powershell
+dotnet add package WebBotAuth
+dotnet add package WebBotAuth.HttpClient
+dotnet add package WebBotAuth.AspNetCore
+```
+
+## Quick start
+
+### 1. Sign outgoing requests (`WebBotAuth.HttpClient`)
+
+```csharp
+using WebBotAuth;
+using WebBotAuth.HttpClient;
+
+var key = JsonWebKey.Parse(File.ReadAllText("bot-private.jwk"));
+var agent = new Uri("https://bot.example/.well-known/http-message-signatures-directory");
+
+using var handler = new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions
+{
+    Key = key,                 // or Signer = new MyKmsSigner() for HSM/vault keys
+    SignatureAgent = agent,
+    Signing = new WebBotAuthSigningOptions
+    {
+        Lifetime = TimeSpan.FromMinutes(2),
+        CoverQueryParameters = true, // default
+    },
+});
+
+using var http = new HttpClient(handler);
+var response = await http.PostAsync(
+    "https://origin.example/api/items",
+    new StringContent("{\"hello\":\"bot\"}", System.Text.Encoding.UTF8, "application/json"));
+```
+
+The handler buffers the request body, computes `Content-Digest: sha-256=:…:`,
+sets the Dictionary `Signature-Agent` value and attaches `Signature-Input` and
+`Signature`. Requests without content send no `Content-Digest` unless
+`IncludeEmptyContentDigest = true`.
+
+### 2. Verify requests (`WebBotAuth.AspNetCore`)
+
+```csharp
+using WebBotAuth;
+using WebBotAuth.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services
+    .AddWebBotAuthDirectoryResolver(options =>
+    {
+        // Keep defaults in production: private network fetches are blocked.
+        options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse;
+    });
+
+var app = builder.Build();
+
+app.UseWebBotAuth(options =>
+{
+    options.Policy = WebBotAuthRequestPolicy.RequireVerified;
+    options.Verification.AllowedAgentHosts = new[] { "openai.com", "chatgpt.com", "google.com" };
+    // Optional strictness: reject signatures without a nonce (leave off if agents omit nonces).
+    // options.Verification.RequireNonce = true;
+});
+
+app.MapGet("/protected", (HttpContext context) =>
+{
+    var signature = context.GetPrimaryWebBotAuthSignature();
+    return Results.Ok(new
+    {
+        outcome = context.GetWebBotAuthResult()!.Outcome.ToString(),
+        agent = signature?.AgentIdentifier,
+        keyId = signature?.KeyId,
+        directorySigned = signature?.DirectoryResponseSigned,
+    });
+});
+
+app.Run();
+```
+
+`AllowedAgentHosts` entries **without** a leading dot match that exact host;
+entries starting with `.` match strict subdomains. The allowlist is evaluated
+before any network I/O and returns `untrusted_signature_agent` without fetching
+the directory. When omitted, any HTTPS agent URL is cryptographically verified —
+cryptographic validity is **not** the same as trust; use an allowlist or a custom
+`AgentTrustValidator` in production.
+
+### 3. Publish the agent's key directory
+
+```csharp
+using WebBotAuth;
+using WebBotAuth.AspNetCore;
+
+var privateKey = WebBotAuthKeyGenerator.GenerateEd25519(); // publish ToPublic() via the endpoint
+
+app.UseWebBotAuthDirectory(new WebBotAuthDirectoryEndpointOptions
+{
+    SigningKeys = new[] { privateKey },
+    CacheMaxAge = TimeSpan.FromMinutes(30),
+    ProofLifetime = TimeSpan.FromHours(24),
+});
+```
+
+The endpoint serves `GET/HEAD/OPTIONS /.well-known/http-message-signatures-directory`
+with `application/http-message-signatures-directory+json`, `Content-Digest`,
+`ETag`, `Cache-Control`, conditional `304` support, and a possession-proof
+signature per published key (`tag="http-message-signatures-directory"`, covering
+`@authority;req` and `content-digest`).
+
+### 4. Manual signing without `HttpClient`
+
+```csharp
+var headers = new HttpHeaderCollection();
+headers.Set(WebBotAuthConstants.SignatureAgentHeader,
+    WebBotAuthSigner.FormatSignatureAgentMember("sig1", agentUri));
+
+var message = HttpSignatureMessage.CreateRequest(
+    "POST",
+    new Uri("https://origin.example/search?q=dotnet"),
+    headers,
+    System.Text.Encoding.UTF8.GetBytes("{\"q\":\"dotnet\"}"));
+
+WebBotAuthSignedRequest signed = WebBotAuthSigner.SignRequest(message, privateKey);
+// message.Headers now contains Content-Digest, Signature-Input and Signature.
+```
+
+### 5. Enterprise KMS / HSM signing
+
+```csharp
+public sealed class AzureKeyVaultSigner : IWebBotAuthAsyncSigner
+{
+    public HttpSignatureAlgorithm Algorithm => HttpSignatureAlgorithm.EcdsaP256Sha256;
+    public string? KeyId => _publicKey.ComputeThumbprint();
+    public JsonWebKey PublicKey => _publicKey;
+
+    public async ValueTask<byte[]> SignAsync(ReadOnlyMemory<byte> signatureBaseUtf8, CancellationToken ct)
+    {
+        // Sign SHA-256(signatureBaseUtf8) in hardware/vault and return P1363 (r||s) bytes.
+        return await _vault.SignAsync(_keyName, signatureBaseUtf8, ct);
+    }
+}
+```
+
+```csharp
+var signer = new AzureKeyVaultSigner(...);
+var signed = await WebBotAuthSigner.SignRequestAsync(message, signer);
+// or: new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions { Signer = signer, SignatureAgent = agent })
+```
+
+### 6. Manual server-side verification
+
+```csharp
+var resolver = new WebBotAuthDirectoryKeyResolver(new WebBotAuthDirectoryOptions
+{
+    SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse,
+});
+var verifier = new WebBotAuthVerifier(
+    new WebBotAuthVerificationOptions
+    {
+        AllowedAgentIdentifiers = new[] { "https://bot.example/.well-known/http-message-signatures-directory" },
+    },
+    resolver);
+
+WebBotAuthVerificationResult result = await verifier.VerifyAsync(message);
+if (result.IsVerified)
+{
+    var primary = result.PrimarySignature!;
+    // primary.AgentIdentifier, primary.KeyId, primary.Nonce, primary.DirectoryResponseSigned
+}
+```
+
+## Security notes
+
+- **Trust is separate from cryptography.** Anyone can generate a valid key pair
+  and sign a request. Use `AllowedAgentIdentifiers`, `AllowedAgentHosts`, or
+  `AgentTrustValidator` to decide which agents you trust, and check
+  `DirectoryResponseSigned` if you require proof that the directory response was
+  signed by the published key.
+- **SSRF protection defaults on.** `AllowPrivateNetwork` is `false`; loopback,
+  RFC 1918, CGNAT, link-local (including `169.254.169.254`), multicast, reserved,
+  documentation and transition-prefix addresses are blocked, both for literal IP
+  URLs and for DNS results resolved through `SocketsHttpHandler.ConnectCallback`.
+  Only enable it for trusted private deployments or tests.
+- **Bounded work.** Directory fetches enforce timeouts, max concurrency and
+  connection limits, max response bytes after decompression, max key count,
+  redirect refusal, and strict media type/UTF-8/JSON checks.
+- **Replay protection.** Verified nonces are consumed atomically; invalid
+  signatures never reach the cache. For multi-node deployments implement
+  `IWebBotAuthReplayCache` over a shared atomic store (for example Redis `SET NX`
+  with TTL) and call `UseWebBotAuth` with it. Set `RequireNonce = true` if your
+  policy requires every agent to send a nonce.
+- **Chained signatures.** Covering `"signature";key="X"` without also covering
+  `"signature-input";key="X"` and the inner signature's components is rejected
+  with `invalid_signature_chain`; the built-in signer expands these components
+  automatically from the request's existing `Signature-Input` field.
+- **Test keys rejected by default.** Keys matching RFC 9421 published test keys
+  are rejected in both the verifier and directory resolver.
+- **Clock skew.** Default tolerance is 60 seconds and default maximum signature
+  lifetime is 24 hours, matching draft-01 guidance.
+- **Algorithm profile.** `hmac-sha256` is always rejected. Keys must match the
+  declared/resolved algorithm and curve.
+
+## Compatibility
+
+| Component | Targets |
+| --- | --- |
+| `WebBotAuth` | `net8.0`, `net9.0` |
+| `WebBotAuth.HttpClient` | `net8.0`, `net9.0` |
+| `WebBotAuth.AspNetCore` | `net8.0`, `net9.0` (`Microsoft.AspNetCore.App` framework reference) |
+
+Consumers on .NET 10 use the `net9.0` assets. No `global.json` is required.
+
+## Building and testing
+
+```powershell
+dotnet build WebBotAuth.sln -c Release
+dotnet test tests\WebBotAuth.Tests\WebBotAuth.Tests.csproj --nologo -v q
+dotnet pack WebBotAuth.sln -c Release -o artifacts
+```
+
+Run a local, fully offline demo that shows signing, verification, tamper
+detection, replay protection and the signed directory:
+
+```powershell
+dotnet run --project samples\WebBotAuth.LocalDemo
+```
+
+Package layout is verified by `scripts\verify-packages.ps1`. Publication is
+performed by `scripts\publish.ps1` with a NuGet API key
+(`NUGET_API_KEY` environment variable) or trusted publishing.
+
+### Release checklist
+
+1. Set your real `RepositoryUrl` and `PackageProjectUrl` in
+   `Directory.Build.props` (and replace the Commercial License contact text with
+   your real sales channel) before publishing. To ship a preview, set
+   `VersionPrefix` to e.g. `1.0.0-preview.1`; the pack/verify scripts discover
+   the version from the produced files.
+2. Confirm the `WebBotAuth*` IDs are still available on nuget.org.
+3. Run `powershell -ExecutionPolicy Bypass -File scripts\pack.ps1`.
+4. Run `powershell -ExecutionPolicy Bypass -File scripts\verify-packages.ps1`.
+5. Push with
+   `powershell -ExecutionPolicy Bypass -File scripts\publish.ps1 -ApiKey $env:NUGET_API_KEY`
+   (publishes both `.nupkg` and `.snupkg`; use `-SkipSymbols` to omit symbols).
+
+## License
+
+WebBotAuth uses a **dual-license** model:
+
+- **Community License** — free for individuals for personal, educational, hobby
+  and non-commercial open-source use, plus a 30-day evaluation period in any
+  organization. See `LICENSE-COMMUNITY.md`.
+- **Commercial License** — required for any business or organizational use,
+  including companies, JDGs/sole proprietorships, freelancing, client work,
+  internal business tools, paid products, SaaS and managed services. See
+  `LICENSE-COMMERCIAL.md`.
+
+Examples: an individual building a personal bot or learning RFC 9421 uses the
+Community License for free. A JDG or company using the library in any
+revenue-generating or internal business deployment must purchase a Commercial
+License. If unsure, commercial use requires the Commercial License.
+
+BouncyCastle.Cryptography (MIT) is used for Ed25519 and is distributed under its
+own license.
+
+## Specifications
+
+- [RFC 9421 — HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421)
+- [draft-ietf-webbotauth-httpsig-protocol-01 — Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)
+- [RFC 9530 — Digest Fields](https://www.rfc-editor.org/rfc/rfc9530)
+- [RFC 9651 — Structured Field Values for HTTP](https://www.rfc-editor.org/rfc/rfc9651)
+- [RFC 7517 — JSON Web Key (JWK)](https://www.rfc-editor.org/rfc/rfc7517)
+- [RFC 7638 — JSON Web Key Thumbprint](https://www.rfc-editor.org/rfc/rfc7638)

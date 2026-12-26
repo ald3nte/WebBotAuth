@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Authors>WebBotAuth Contributors</Authors>
+    <Product>WebBotAuth</Product>
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <PackageTags>webbotauth;http-message-signatures;rfc9421;jwks;bots;security;aspnetcore;httpclient</PackageTags>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Description>Web Bot Auth (RFC 9421 profile) for .NET: sign and verify bot HTTP requests with JWKS key discovery.</Description>
+    <Copyright>Copyright (c) 2026 WebBotAuth Contributors</Copyright>
+    <!-- Before publishing to nuget.org set RepositoryUrl and PackageProjectUrl to your real repository, e.g.
+    <RepositoryUrl>https://github.com/your-org/WebBotAuth</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/your-org/WebBotAuth</PackageProjectUrl>
+    -->
+  </PropertyGroup>
+</Project>
