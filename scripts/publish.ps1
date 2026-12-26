@@ -1,3 +1,7 @@
+# Manual fallback for publishing packages to nuget.org.
+# Prefer the GitHub Actions "Release NuGet packages" workflow with NuGet Trusted Publishing (OIDC).
+# If you must use an API key, create a short-lived key (maximum 30 days, scope WebBotAuth*, push packages)
+# and delete it after publishing. Never commit keys or put them in repository secrets for manual runs.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]

@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible bug in WebBotAuth
+title: "[Bug]: "
+labels: ["bug", "needs-repro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Follow SECURITY.md and use private vulnerability reporting.
+        Redact private keys, signatures, customer data and other secrets.
+  - type: input
+    id: packages
+    attributes:
+      label: Package(s) and version(s)
+      placeholder: "WebBotAuth.AspNetCore 1.0.0, WebBotAuth 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: dotnet
+    attributes:
+      label: .NET version and OS
+      placeholder: ".NET 9.0.20 on Windows 11 / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Expected vs actual behavior, and which verification outcome/code you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code, repo link or exact steps. A failing test is ideal.
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / result details
+      description: Include Code and Detail from WebBotAuthVerificationResult if relevant. Redact secrets.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have read the documentation and searched existing issues.
+          required: true
+        - label: This is not a security vulnerability (or I reported it privately per SECURITY.md).
+          required: true

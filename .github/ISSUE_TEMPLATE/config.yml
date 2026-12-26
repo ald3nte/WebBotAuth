@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/[GITHUB_OWNER]/WebBotAuth/security/advisories/new
+    about: Report security vulnerabilities privately. Do not open a public issue.
+  - name: Documentation and guides
+    url: https://github.com/[GITHUB_OWNER]/WebBotAuth/tree/main/docs/guides
+    about: Read the quickstarts and troubleshooting guides first.
+  - name: Questions and ideas
+    url: https://github.com/[GITHUB_OWNER]/WebBotAuth/discussions
+    about: Ask usage questions or share ideas in Discussions.
+  - name: Commercial licensing and support
+    url: mailto:sales@[DOMAIN]
+    about: Questions about Commercial licenses, invoices or Enterprise support.

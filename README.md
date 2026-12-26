@@ -12,6 +12,9 @@ SSRF-hardened key discovery.
 > **License:** source-available dual license. **Free for individuals and
 > non-commercial use** under the Community License; **commercial and company use
 > requires a paid Commercial License**. See [License](#license) and `LICENSE.md`.
+>
+> WebBotAuth is an independent project. It is not affiliated with or endorsed by
+> OpenAI, Google, Cloudflare or any other bot operator.
 
 ---
 
@@ -53,7 +56,9 @@ and 10 applications (the .NET 10 SDK selects the `net9.0` asset).
 - **Web Bot Auth draft-01 profile**: required parameters (`created`, `expires`,
   `keyid`, `tag="web-bot-auth"`), optional `alg`/`nonce`, timestamps, lifetime,
   clock skew, `@authority` or `@target-uri` coverage, labelled `signature-agent`
-  coverage, legacy bare String `Signature-Agent` verification opt-in, Content-Digest usage.
+  coverage, legacy bare String `Signature-Agent` verification compatibility
+  (`AcceptLegacySignatureAgentString`, on by default; disable for strict
+  Dictionary-only verification), Content-Digest usage.
 - **Chained signatures**: when a signature covers `"signature";key="X"`, the
   signer automatically adds `"signature-input";key="X"` and every component
   identifier listed by the inner signature, and the verifier enforces this
@@ -275,8 +280,9 @@ if (result.IsVerified)
 - **Replay protection.** Verified nonces are consumed atomically; invalid
   signatures never reach the cache. For multi-node deployments implement
   `IWebBotAuthReplayCache` over a shared atomic store (for example Redis `SET NX`
-  with TTL) and call `UseWebBotAuth` with it. Set `RequireNonce = true` if your
-  policy requires every agent to send a nonce.
+  with TTL), register it as a singleton in DI so `UseWebBotAuth` resolves it (see
+  [guide 06](docs/guides/06-distributed-replay-cache.md)), and set
+  `RequireNonce = true` if your policy requires every agent to send a nonce.
 - **Chained signatures.** Covering `"signature";key="X"` without also covering
   `"signature-input";key="X"` and the inner signature's components is rejected
   with `invalid_signature_chain`; the built-in signer expands these components
@@ -298,38 +304,47 @@ if (result.IsVerified)
 
 Consumers on .NET 10 use the `net9.0` assets. No `global.json` is required.
 
+## Documentation
+
+- [Guides](docs/guides/README.md): quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies and security model.
+- [Releasing](docs/RELEASING.md): trusted publishing, release runbook and landing page deployment.
+- [Security policy](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [CLA](CLA.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+Until the CLA process and its legal review are complete, code pull requests may
+be deferred; issues and reproduction reports are welcome (see
+[CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Building and testing
 
-```powershell
+```bash
 dotnet build WebBotAuth.sln -c Release
-dotnet test tests\WebBotAuth.Tests\WebBotAuth.Tests.csproj --nologo -v q
-dotnet pack WebBotAuth.sln -c Release -o artifacts
+dotnet test tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj --nologo -v q
+pwsh -NoProfile -File scripts/pack.ps1
+pwsh -NoProfile -File scripts/verify-packages.ps1 -SkipPublicUrlCheck
 ```
 
 Run a local, fully offline demo that shows signing, verification, tamper
 detection, replay protection and the signed directory:
 
-```powershell
-dotnet run --project samples\WebBotAuth.LocalDemo
+```bash
+dotnet run --project samples/WebBotAuth.LocalDemo
 ```
 
-Package layout is verified by `scripts\verify-packages.ps1`. Publication is
-performed by `scripts\publish.ps1` with a NuGet API key
-(`NUGET_API_KEY` environment variable) or trusted publishing.
+The scripts require PowerShell 7+ (`pwsh`) and work on Windows, Linux and macOS.
+On Windows PowerShell 5.1, use `powershell -ExecutionPolicy Bypass -File scripts\pack.ps1`
+and the same for `verify-packages.ps1`. Until real `RepositoryUrl` and
+`PackageProjectUrl` are set in `Directory.Build.props`, pass
+`-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout check; full
+verification and `publish.ps1` refuse to proceed without the real URLs.
 
-### Release checklist
-
-1. Set your real `RepositoryUrl` and `PackageProjectUrl` in
-   `Directory.Build.props` (and replace the Commercial License contact text with
-   your real sales channel) before publishing. To ship a preview, set
-   `VersionPrefix` to e.g. `1.0.0-preview.1`; the pack/verify scripts discover
-   the version from the produced files.
-2. Confirm the `WebBotAuth*` IDs are still available on nuget.org.
-3. Run `powershell -ExecutionPolicy Bypass -File scripts\pack.ps1`.
-4. Run `powershell -ExecutionPolicy Bypass -File scripts\verify-packages.ps1`.
-5. Push with
-   `powershell -ExecutionPolicy Bypass -File scripts\publish.ps1 -ApiKey $env:NUGET_API_KEY`
-   (publishes both `.nupkg` and `.snupkg`; use `-SkipSymbols` to omit symbols).
+Publication is performed by the `Release NuGet packages` GitHub Actions workflow
+using **NuGet Trusted Publishing (OIDC)** after tests, pack and package
+verification. A short-lived API key (maximum 30-day lifetime) is only a fallback;
+NuGet API keys created after 2026-08-17 are limited to 30 days and existing
+long-lived keys expired on 2026-11-01. See [docs/RELEASING.md](docs/RELEASING.md)
+for the release checklist, trusted publishing configuration and landing page
+deployment steps.
 
 ## License
 
@@ -347,6 +362,16 @@ Examples: an individual building a personal bot or learning RFC 9421 uses the
 Community License for free. A JDG or company using the library in any
 revenue-generating or internal business deployment must purchase a Commercial
 License. If unsure, commercial use requires the Commercial License.
+
+| Plan | Price | Who it is for | Get started |
+| --- | --- | --- | --- |
+| **Community** | Free | Individuals: personal, educational, hobby and non-commercial open-source use; 30-day evaluation in any organization | Use under `LICENSE-COMMUNITY.md` |
+| **Commercial Standard** | **$990 / year** per legal entity | Production business use, unlimited developers, updates and email support (initial response target 2 business days) | [Buy Commercial Standard](https://[DOMAIN]/pricing) or contact `[EMAIL_SALES]` |
+| **Commercial Enterprise** | **From $2,990 / year** | Priority support (1 business day), multi-entity coverage, integration support and custom terms | [Contact sales](mailto:[EMAIL_SALES]) |
+
+Commercial licenses are annual (12 months) with a perpetual fallback for versions
+delivered during the paid term; the first purchase can be refunded within 14 days.
+See the [pricing page](https://[DOMAIN]/pricing) and `LICENSE-COMMERCIAL.md` for details.
 
 BouncyCastle.Cryptography (MIT) is used for Ed25519 and is distributed under its
 own license.

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebBotAuth — Web Bot Auth for .NET (RFC 9421)</title>
+  <meta name="description" content="Sign and verify AI agents and bots in .NET with Web Bot Auth, RFC 9421 and signed JWKS directories. ASP.NET Core and HttpClient ready.">
+  <link rel="canonical" href="https://[DOMAIN]/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebBotAuth">
+  <meta property="og:title" content="WebBotAuth — Web Bot Auth for .NET (RFC 9421)">
+  <meta property="og:description" content="Sign and verify AI agents and bots in .NET with Web Bot Auth, RFC 9421 and signed JWKS directories.">
+  <meta property="og:url" content="https://[DOMAIN]/">
+  <meta property="og:image" content="https://[DOMAIN]/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/config.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="32" height="32">WebBotAuth</a>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="docs.html">Docs</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="enterprise.html">Enterprise</a>
+      <a href="[REPO_URL]">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Web Bot Auth for .NET · RFC 9421</p>
+      <h1>Verified bots and AI agents for .NET — without CAPTCHAs.</h1>
+      <p class="lead">WebBotAuth is a .NET library for Web Bot Auth, built on RFC 9421 HTTP Message Signatures. Sign outbound agent requests, verify inbound bots, and publish a signed JWKS directory — with SSRF-hardened discovery, replay protection and clean ASP.NET Core / HttpClient integration.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://www.nuget.org/packages/WebBotAuth.AspNetCore" target="_blank" rel="noopener">Get started on NuGet</a>
+        <a class="btn" href="pricing.html">View pricing</a>
+        <a class="btn" href="docs.html">Read the guides</a>
+      </div>
+      <p class="small">Free for individuals and non-commercial use. Commercial license from $990/year per organization. Targets .NET 8, 9 and 10.</p>
+      <pre><code>dotnet add package WebBotAuth.AspNetCore
+dotnet add package WebBotAuth.HttpClient</code></pre>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>How do you know an agent is who it says it is?</h2>
+      <p class="lead">User-Agent strings and IP addresses are easy to spoof. CAPTCHAs punish legitimate bots and still miss determined scrapers. Web Bot Auth gives automated agents a cryptographic identity: each request is signed with a private key, and the origin verifies it with the public key published by the agent at a well-known URL.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>One standard, three steps</h2>
+      <ol class="steps">
+        <li><h3>The agent signs the request</h3><p>The bot signs the method, authority, path, query and (for requests with a body) a <code>Content-Digest</code> using RFC 9421. The signature names the key id, a validity window and the <code>Signature-Agent</code> URL.</p></li>
+        <li><h3>The origin fetches the key directory</h3><p>The verifier retrieves the JWKS from the HTTPS directory named in <code>Signature-Agent</code> — with redirects disabled, response size limits and SSRF protection by default.</p></li>
+        <li><h3>The origin verifies and decides</h3><p>The signature is checked against the published key, freshness and profile rules. Your trust policy (allowlisted agent hosts/identifiers) decides whether a cryptographically valid agent is actually welcome.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>From zero to verified request</h2>
+      <div class="grid">
+        <div>
+          <h3>ASP.NET Core: verify signed bot requests</h3>
+          <pre><code>builder.Services.AddWebBotAuthDirectoryResolver();
+var app = builder.Build();
+
+app.UseWebBotAuth(options =&gt;
+{
+    options.Policy = WebBotAuthRequestPolicy.RequireVerified;
+    options.Verification.AllowedAgentHosts = new[] { "openai.com", "google.com" };
+});
+
+app.MapGet("/protected", (HttpContext context) =&gt;
+    Results.Ok(context.GetPrimaryWebBotAuthSignature()?.AgentIdentifier));</code></pre>
+        </div>
+        <div>
+          <h3>HttpClient: sign every outbound request</h3>
+          <pre><code>using var handler = new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions
+{
+    Key = privateKey,
+    SignatureAgent = new Uri("https://bot.example/.well-known/http-message-signatures-directory"),
+});
+using var http = new HttpClient(handler);
+await http.PostAsync("https://origin.example/api/items",
+    new StringContent("{\"hello\":\"agent\"}", Encoding.UTF8, "application/json"));</code></pre>
+        </div>
+      </div>
+      <p><a href="docs.html">See all guides →</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Built for production .NET services</h2>
+      <div class="grid">
+        <div class="card"><h3>Standards-first</h3><p>RFC 9421, RFC 9530 <code>Content-Digest</code>, RFC 7638 JWK thumbprints, RFC 9651 Structured Fields; verified against RFC 9421 and Web Bot Auth draft-01 test vectors.</p></div>
+        <div class="card"><h3>Algorithms you need</h3><p>Ed25519, ECDSA P-256/P-384, RSA-PSS-SHA512, RSA-v1_5-SHA256. <code>hmac-sha256</code> is rejected by the profile.</p></div>
+        <div class="card"><h3>Safe directory discovery</h3><p>No redirects, strict media types/UTF-8/JSON, byte and time limits, cached conditional requests, request coalescing, and SSRF protection for literal IPs and DNS results.</p></div>
+        <div class="card"><h3>Signed directory proofs</h3><p>Validates Appendix B possession proofs and can require them before a key is used.</p></div>
+        <div class="card"><h3>Replay protection</h3><p>Atomic nonce cache; bring your own Redis/distributed store via <code>IWebBotAuthReplayCache</code>.</p></div>
+        <div class="card"><h3>Trust policy, not just crypto</h3><p>Agent host/identifier allowlists and custom validators run before any outbound fetch.</p></div>
+        <div class="card"><h3>Enterprise-ready signing</h3><p>KMS/HSM implementations plug in through <code>IWebBotAuthAsyncSigner</code>; private keys never need to leave your vault.</p></div>
+        <div class="card"><h3>Drop-in integration</h3><p>HttpClient handler and ASP.NET Core middleware plus signed well-known directory endpoint.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Security is in the defaults</h2>
+      <p class="lead">AllowPrivateNetwork is off. Redirects are not followed. Directory responses are bounded and cached. Known test keys are rejected. Nonces are consumed atomically and invalid signatures never consume them. Signature lifetime and clock skew are enforced.</p>
+      <p>The code and tests are public on GitHub. Security reports are handled privately through GitHub private vulnerability reporting — please do not open public issues for vulnerabilities. <a href="[REPO_URL]/blob/main/SECURITY.md">Read the security policy</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Free for individuals. Fair for companies.</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Community</th><th>Commercial Standard</th><th>Commercial Enterprise</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Free</strong><br>Personal, educational and non-commercial use; 30-day evaluation in any organization</td>
+              <td><strong>$990 / year</strong> per legal entity<br>Production use, unlimited developers, updates and email support</td>
+              <td><strong>From $2,990 / year</strong><br>Priority support, integration help, custom SLA and multi-entity terms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="pricing.html">See full pricing and FAQ</a>
+        <a class="btn" href="commercial-license.html">Commercial License</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <details><summary>Is WebBotAuth official OpenAI or Cloudflare software?</summary><p>No. It is an independent implementation of the public Web Bot Auth specifications. It is not affiliated with or endorsed by OpenAI, Google, Cloudflare or any other bot operator.</p></details>
+      <details><summary>Do I need to buy a license to try it?</summary><p>No. Evaluation in any organization is free for 30 days under the Community License. If a company keeps using it in production after that, a Commercial License is required.</p></details>
+      <details><summary>Is this open source?</summary><p>It is source-available under a dual license: the Community License is free for individuals and non-commercial use, and a paid Commercial License covers business use. It is not an OSI-approved open-source license.</p></details>
+      <details><summary>Does the library prove a request came from a human or a bot?</summary><p>No. A valid signature proves control of a key published at the agent directory URL. Unsigned requests remain unsigned; browsers do not send Web Bot Auth signatures.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 [SELLER_LEGAL_NAME], [SELLER_ADDRESS], VAT ID [SELLER_TAX_ID]. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <div class="links">
+      <a href="[REPO_URL]">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

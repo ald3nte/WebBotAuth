@@ -10,5 +10,6 @@ TestResults/
 
 # Internal business, pricing and release-planning documents - never publish in the public repo.
 docs/release/
+docs/sales/
 docs/audit-and-plan.md
 docs/implementation-plan.md

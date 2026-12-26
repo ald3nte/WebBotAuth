@@ -6,14 +6,14 @@ using WebBotAuth;
 using WebBotAuth.AspNetCore;
 using WebBotAuth.HttpClient;
 
-Console.WriteLine("=== WebBotAuth — lokalne demo (bez internetu) ===");
+Console.WriteLine("=== WebBotAuth - local offline demo ===");
 Console.WriteLine();
 
 var time = new DemoTimeProvider(new DateTimeOffset(2026, 12, 26, 12, 0, 0, TimeSpan.Zero));
 var botKey = WebBotAuthKeyGenerator.GenerateEd25519();
 var agentUri = new Uri("https://bot.example/.well-known/http-message-signatures-directory");
 
-Console.WriteLine("[1] Bot generuje klucz prywatny (Ed25519) i publikuje klucz publiczny.");
+Console.WriteLine("[1] The bot generates an Ed25519 private key and publishes the public key.");
 Console.WriteLine($"    kid = {botKey.ComputeThumbprint()}");
 Console.WriteLine();
 
@@ -47,7 +47,7 @@ if (response.StatusCode != HttpStatusCode.OK || captured is null)
     throw new InvalidOperationException("Signing handler did not forward the request.");
 }
 
-Console.WriteLine("[2] Bot wysłał podpisane żądanie POST do https://origin.example/api/orders?page=2");
+Console.WriteLine("[2] The bot sent a signed POST to https://origin.example/api/orders?page=2");
 foreach (var (name, values) in captured.Headers)
 {
     if (name is "Signature-Agent" or "Signature-Input" or "Content-Digest")
@@ -66,20 +66,20 @@ Console.WriteLine();
 var resolver = new InMemoryWebBotAuthKeyResolver().Add(agentUri, botKey.ToPublic());
 var verifier = new WebBotAuthVerifier(new WebBotAuthVerificationOptions(), resolver, timeProvider: time);
 
-PrintResult("3. Poprawne żądanie", await verifier.VerifyAsync(captured));
+PrintResult("3. Valid request", await verifier.VerifyAsync(captured));
 
 var tamperedBody = HttpSignatureMessage.CreateRequest(
     "POST",
     captured.Uri,
     captured.Headers,
     Encoding.UTF8.GetBytes("{\"order\":999}"));
-PrintResult("4. Ktoś podmienił ciało żądania (podpis bez zmian)", await verifier.VerifyAsync(tamperedBody));
+PrintResult("4. Someone changed the request body (signature unchanged)", await verifier.VerifyAsync(tamperedBody));
 
 var tamperedMethod = HttpSignatureMessage.CreateRequest("PUT", captured.Uri, captured.Headers, captured.Body);
-PrintResult("5. Ktoś zmienił metodę POST na PUT", await verifier.VerifyAsync(tamperedMethod));
+PrintResult("5. Someone changed the method from POST to PUT", await verifier.VerifyAsync(tamperedMethod));
 
 // The first successful verification consumed the nonce, so the exact same signed request is now a replay.
-PrintResult("6. Ktoś wysyła to samo żądanie jeszcze raz (replay)", await verifier.VerifyAsync(captured));
+PrintResult("6. The same signed request is sent again (replay)", await verifier.VerifyAsync(captured));
 
 // Trust policy is separate from cryptographic validity: a valid signature from a non-allowlisted agent is rejected.
 var trustPolicyVerifier = new WebBotAuthVerifier(
@@ -90,14 +90,14 @@ var trustPolicyVerifier = new WebBotAuthVerifier(
     },
     resolver,
     timeProvider: time);
-PrintResult("7. Podpis poprawny, ale bot.example nie jest na liście zaufanych", await trustPolicyVerifier.VerifyAsync(captured));
+PrintResult("7. Signature is valid, but bot.example is not on the trusted list", await trustPolicyVerifier.VerifyAsync(captured));
 
 // Publish a signed well-known directory and read it back through WebBotAuthDirectoryKeyResolver.
 var directoryResponse = await CreateSignedDirectoryResponseAsync(botKey, agentUri, time);
 using var directoryResolver = new WebBotAuthDirectoryKeyResolver(
     new WebBotAuthDirectoryOptions
     {
-        AllowPrivateNetwork = true, // demo only: in production keep the default false
+        AllowPrivateNetwork = true, // demo only: keep the default false in production
         SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse,
     },
     new StubHandler(directoryResponse),
@@ -109,16 +109,16 @@ if (directoryResult.Status != WebBotAuthKeyResolutionStatus.Found || !directoryR
 }
 
 Console.WriteLine();
-Console.WriteLine("[8] Podpisany katalog well-known /.well-known/http-message-signatures-directory");
-Console.WriteLine($"    Status: {directoryResult.Status}, podpis odpowiedzi zweryfikowany: {directoryResult.ResponseSignatureVerified}");
+Console.WriteLine("[8] Signed well-known key directory /.well-known/http-message-signatures-directory");
+Console.WriteLine($"    Status: {directoryResult.Status}, directory response signature verified: {directoryResult.ResponseSignatureVerified}");
 Console.WriteLine();
-Console.WriteLine("Gotowe. Wszystko odbyło się lokalnie — żadne żądanie nie wyszło do internetu.");
+Console.WriteLine("Done. Everything ran locally - no network requests were made.");
 
 static void PrintResult(string label, WebBotAuthVerificationResult result)
 {
     var signature = result.Signatures.FirstOrDefault();
     Console.WriteLine($"{label}:");
-    Console.WriteLine($"    Outcome = {result.Outcome}, Code = {signature?.Code ?? "(brak)"}");
+    Console.WriteLine($"    Outcome = {result.Outcome}, Code = {signature?.Code ?? "(none)"}");
 }
 
 static async Task<HttpResponseMessage> CreateSignedDirectoryResponseAsync(JsonWebKey key, Uri agentUri, TimeProvider time)

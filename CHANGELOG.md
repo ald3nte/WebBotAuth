@@ -38,5 +38,9 @@ semantic versioning.
 - Test suite covering RFC 9421 and Web Bot Auth draft vectors, resolver
   behaviour, SSRF ranges, replay cache, handlers, middleware, directory
   endpoint and enterprise trust policy.
+- Repository & documentation: 10 guides (`docs/guides/`), release runbook,
+  security policy, support, contributing/CLA, code of conduct, issue/PR
+  templates, CI and Trusted Publishing release workflows, Dependabot, package
+  icon and third-party notices, static landing page under `site/`.
 
 [1.0.0]: https://www.nuget.org/packages/WebBotAuth/1.0.0

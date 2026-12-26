@@ -17,9 +17,9 @@ if (Test-Path -LiteralPath $output) {
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 
 $projects = @(
-    'src\WebBotAuth\WebBotAuth.csproj',
-    'src\WebBotAuth.HttpClient\WebBotAuth.HttpClient.csproj',
-    'src\WebBotAuth.AspNetCore\WebBotAuth.AspNetCore.csproj'
+    'src/WebBotAuth/WebBotAuth.csproj',
+    'src/WebBotAuth.HttpClient/WebBotAuth.HttpClient.csproj',
+    'src/WebBotAuth.AspNetCore/WebBotAuth.AspNetCore.csproj'
 )
 
 foreach ($project in $projects) {

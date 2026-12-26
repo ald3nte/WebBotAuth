@@ -1,0 +1,108 @@
+# Releasing WebBotAuth packages
+
+This runbook describes how to build, verify, sign and publish the three NuGet packages (`WebBotAuth`, `WebBotAuth.HttpClient`, `WebBotAuth.AspNetCore`).
+
+## Prerequisites
+
+- .NET SDK 9 (builds `net8.0` and `net9.0` targets).
+- PowerShell 7+ (`pwsh`) on Windows, Linux or macOS (Windows PowerShell 5.1 also works with `powershell -ExecutionPolicy Bypass -File`).
+- A nuget.org account with 2FA, owner of the packages, and a configured **Trusted Publishing** policy (recommended) or an API key with a maximum 30-day lifetime as fallback.
+- Real `RepositoryUrl` and `PackageProjectUrl` set in `Directory.Build.props`, and all placeholders in `README.md`, community files and `site/` replaced. `verify-packages.ps1` fails closed on missing/placeholder URLs unless you pass `-SkipPublicUrlCheck` for a layout-only pre-release check; `publish.ps1` never skips this check.
+
+## Trusted Publishing (preferred)
+
+NuGet API keys created after 2026-08-17 are limited to 30 days, and existing long-lived keys expired on 2026-11-01. Use GitHub Actions OIDC instead of storing a long-lived key.
+
+1. On nuget.org: **username → Trusted Publishing → Add policy**.
+   - Repository owner: `[GITHUB_OWNER]`
+   - Repository: `WebBotAuth`
+   - Workflow file: `release.yml` (file name only)
+   - Environment: `release`
+   - Scope: push new packages and package versions; glob: `WebBotAuth*`
+2. In GitHub: create an environment named `release` (Settings → Environments). Add required reviewers if you want a manual approval before publishing.
+3. Add a repository secret `NUGET_USER` with your **nuget.org username** (profile name, not email).
+4. The policy may be temporarily active for 7 days before the first publish (for private repositories); if no publish happens in that window, restart the window on nuget.org. A successful publish makes it permanently active.
+5. Dry-run the workflow before a real release: Actions → **Release NuGet packages** → Run workflow → set `publish` to `false`. It runs tests, packs and verifies packages without logging in or pushing.
+
+If Trusted Publishing cannot be configured before the first package exists, fall back to a manual push with a short-lived API key (scope: push new packages and package versions, glob `WebBotAuth*`, expiry ≤ 30 days). Remove the key after publishing, then fix Trusted Publishing for later versions.
+
+## Steps for a new version
+
+1. Decide the version (SemVer: patch/minor/major, optional `-preview.N` suffix) and update `<VersionPrefix>` in `Directory.Build.props`.
+2. Update `CHANGELOG.md` (move Unreleased items into the new version section).
+3. Update affected documentation in `docs/guides/` and `README.md`.
+4. Run locally:
+
+   ```bash
+   dotnet build WebBotAuth.sln -c Release
+   dotnet test tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj --nologo -v q
+   pwsh -NoProfile -File scripts/pack.ps1
+   pwsh -NoProfile -File scripts/verify-packages.ps1
+   dotnet run --project samples/WebBotAuth.LocalDemo
+   ```
+
+   Expected: build with 0 warnings/errors, 144/144 tests on both `net8.0` and `net9.0`, `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
+
+5. Commit `release: vX.Y.Z` and create a tag:
+
+   ```powershell
+   git tag vX.Y.Z
+   git push origin main --tags
+   ```
+
+6. The `release.yml` workflow builds, tests, packs, verifies and pushes `.nupkg` and `.snupkg` via Trusted Publishing. Watch the run.
+7. Check the package pages on nuget.org: README, icon, license, versions and symbols.
+8. Smoke-test from nuget.org in a clean folder and with a clean NuGet cache:
+
+   ```bash
+   cd ..
+   mkdir webbotauth-consumer
+   cd webbotauth-consumer
+   dotnet new console
+   dotnet add package WebBotAuth --version X.Y.Z
+   dotnet add package WebBotAuth.HttpClient --version X.Y.Z
+   dotnet add package WebBotAuth.AspNetCore --version X.Y.Z
+   ```
+
+   If the global packages folder cached a previous build of the same version (should not happen for a new version), run `dotnet nuget locals all --clear`.
+
+9. Create a GitHub Release from the tag with notes copied from `CHANGELOG.md` and links to NuGet.
+10. If this is the first release: send the prefix reservation request (below).
+11. Announce significant releases; patch releases usually need no announcement.
+
+## Manual publish (fallback)
+
+```bash
+export NUGET_API_KEY="your-short-lived-key"
+pwsh -NoProfile -File scripts/publish.ps1 -ApiKey "$NUGET_API_KEY"
+```
+
+On Windows PowerShell 5.1, use `$env:NUGET_API_KEY = "..."` and `powershell -ExecutionPolicy Bypass -File scripts\publish.ps1 -ApiKey $env:NUGET_API_KEY`.
+
+The script first verifies the packages, then pushes every `.nupkg` and `.snupkg` in `artifacts/` with `--skip-duplicate`. Never leave the API key in shell history, scripts or repository files; delete it on nuget.org after use.
+
+## Rules
+
+- **Never overwrite or republish an existing version.** NuGet versions are immutable. If a bug ships, bump the patch version and publish again; optionally unlist the bad version.
+- Do not delete tags or move them to another commit; create a new patch tag instead.
+- Keep the version in `CHANGELOG.md`, git tag, GitHub Release and NuGet identical.
+- Do not include secrets, generated `bin/`, `obj/` or internal documents in commits or packages. `scripts/verify-packages.ps1` checks package layout (DLLs, XML docs, README, LICENSE files, icon, third-party notices, symbols).
+- Internal documents (`docs/release/`, `docs/sales/`, `docs/audit-and-plan.md`, `docs/implementation-plan.md`) are git-ignored and must never be published.
+- Mark security fixes in `CHANGELOG.md` and follow `SECURITY.md` for advisories and customer notification.
+
+## Prefix reservation (optional, after first publish)
+
+Send an email to `account@nuget.org` with your nuget.org owner display name and request reservation of `WebBotAuth*` (which covers `WebBotAuth` as well as `WebBotAuth.*` such as `WebBotAuth.HttpClient` and `WebBotAuth.AspNetCore`). Explain that you maintain all three packages with consistent author, license file and README. There is no guarantee of approval; the release process does not depend on it. See https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation.
+
+## Landing page release
+
+`site/` is a static site deployed by `.github/workflows/pages.yml` (manual `workflow_dispatch` only until the pre-launch checklist is complete). Before enabling deployment publicly:
+
+1. Replace all placeholders:
+   - `site/`: `[DOMAIN]`, `[REPO_URL]`, `[DATE]`, `[SELLER_LEGAL_NAME]`, `[SELLER_ADDRESS]`, `[SELLER_TAX_ID]`, `[REGON]`, `[EMAIL_SALES]`, `[EMAIL_SUPPORT]`, `[EMAIL_SECURITY]`, `[EMAIL_PRIVACY]`, `[TERMS_VERSION]`, `[LICENSE_VERSION]`. Set `termsVersion` and `licenseVersion` in `site/assets/config.js` to the same document dates/versions. Remove the visible "Draft - pending legal review" notice from `terms.html`, `privacy.html` and `refunds.html` only after a lawyer has approved them.
+   - Community files: `[EMAIL_SECURITY]` in `SECURITY.md`, `[EMAIL_SUPPORT]` in `SUPPORT.md`, `[SELLER_LEGAL_NAME]` in `CLA.md`, `[EMAIL_CONDUCT]` in `CODE_OF_CONDUCT.md`; `[DOMAIN]` and `[EMAIL_SALES]` in `README.md`; `[GITHUB_OWNER]` in `docs/RELEASING.md`, `docs/guides/01-quickstart.md` and `.github/ISSUE_TEMPLATE/config.yml`; `[DOMAIN]` in `.github/ISSUE_TEMPLATE/config.yml`.
+   - `Directory.Build.props`: real `RepositoryUrl`, `PackageProjectUrl` and (optionally) real author/copyright details; update the licence contact text.
+2. Configure Paddle Billing in `site/assets/config.js` only after Paddle approval (G1): set `paddle.environment` to `sandbox` or `production`, `paddle.clientToken` (client-side token) and `paddle.priceId` (the Commercial Standard price ID, 990 USD/year). While any of these is empty, Buy buttons stay hidden and a "sales are opening soon" message is shown. The checkout page loads Paddle.js only on click, requires the terms/licence checkbox, and sends `terms_version`, `license_version`, `accepted_at` and `source` as Paddle `customData` on the transaction. Verify in Paddle that custom data appears on the created transaction/subscription and copy it into the license register (`TermsVersion`, `LicenseVersion`, `AcceptedAt`).
+3. Add the custom domain (`site/CNAME`), configure DNS records and enable HTTPS in GitHub Pages settings.
+4. Run a link check over `site/` and verify there are no visible placeholders or draft notices left (`Select-String -Path site\*.html,site\assets\*.js -Pattern '\[[A-Z_]+\]|Draft - pending'`).
+5. Optionally change the Pages workflow trigger from manual to `push` on `main` once the site is final.

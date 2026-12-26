@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$PackageDirectory
+    [string]$PackageDirectory,
+    [switch]$SkipPublicUrlCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,19 +11,31 @@ if ([string]::IsNullOrWhiteSpace($PackageDirectory)) {
 $directory = [System.IO.Path]::GetFullPath($PackageDirectory)
 
 $packages = @(
-    @{ Id = 'WebBotAuth'; Assembly = 'WebBotAuth.dll'; HasFramework = $false },
-    @{ Id = 'WebBotAuth.HttpClient'; Assembly = 'WebBotAuth.HttpClient.dll'; HasFramework = $false },
-    @{ Id = 'WebBotAuth.AspNetCore'; Assembly = 'WebBotAuth.AspNetCore.dll'; HasFramework = $true }
+    @{ Id = 'WebBotAuth'; Assembly = 'WebBotAuth.dll' },
+    @{ Id = 'WebBotAuth.HttpClient'; Assembly = 'WebBotAuth.HttpClient.dll' },
+    @{ Id = 'WebBotAuth.AspNetCore'; Assembly = 'WebBotAuth.AspNetCore.dll' }
 )
 
-$expectedLicenseAssets = @(
+$expectedRootAssets = @(
     'LICENSE.md',
     'licenses/LICENSE-COMMUNITY.md',
     'licenses/LICENSE-COMMERCIAL.md',
-    'README.md'
+    'README.md',
+    'icon.png',
+    'THIRD-PARTY-NOTICES.md'
 )
 
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+try {
+    [void][System.IO.Compression.ZipFile]
+}
+catch {
+    try {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
+    }
+    catch {
+        Add-Type -AssemblyName System.IO.Compression.ZipFile -ErrorAction Stop
+    }
+}
 
 foreach ($package in $packages) {
     $idPattern = '^' + [regex]::Escape($package.Id) + '\.\d[^\\/]*\.nupkg$'
@@ -42,20 +55,15 @@ foreach ($package in $packages) {
     try {
         $entries = $zip.Entries | ForEach-Object { $_.FullName }
         $missing = @()
-        foreach ($required in $expectedLicenseAssets) {
+        foreach ($required in $expectedRootAssets) {
             if ($entries -notcontains $required) { $missing += $required }
         }
 
         foreach ($tfm in @('net8.0', 'net9.0')) {
-            foreach ($file in @($package.Assembly, ($package.Assembly -replace '\.dll$', '.xml'))) {
-                $entry = "lib/$tfm/$file"
+            foreach ($fileName in @($package.Assembly, ($package.Assembly -replace '\.dll$', '.xml'))) {
+                $entry = "lib/$tfm/$fileName"
                 if ($entries -notcontains $entry) { $missing += $entry }
             }
-        }
-
-        if ($package.HasFramework -and ($entries -notcontains 'lib/net8.0/_._')) {
-            # Framework references do not require _._ placeholders, but keep the check explicit.
-            Write-Verbose "$($package.Id): no _._ placeholder (allowed for FrameworkReference packages)."
         }
 
         if ($missing.Count -gt 0) {
@@ -76,6 +84,24 @@ foreach ($package in $packages) {
         }
         if ($nuspecText -notmatch '<readme>README\.md</readme>') {
             throw "Package $($package.Id) nuspec does not declare README.md."
+        }
+        if ($nuspecText -notmatch '<icon>icon\.png</icon>') {
+            throw "Package $($package.Id) nuspec does not declare icon.png."
+        }
+        if ($nuspecText -notmatch '<releaseNotes>[^<]+</releaseNotes>') {
+            throw "Package $($package.Id) nuspec does not declare releaseNotes."
+        }
+
+        if (-not $SkipPublicUrlCheck) {
+            $projectUrlMatch = [regex]::Match($nuspecText, '<projectUrl>([^<]+)</projectUrl>')
+            $repoUrlMatch = [regex]::Match($nuspecText, '<repository\b[^>]*\burl="([^"]+)"')
+            $projectUrl = if ($projectUrlMatch.Success) { $projectUrlMatch.Groups[1].Value } else { '' }
+            $repoUrl = if ($repoUrlMatch.Success) { $repoUrlMatch.Groups[1].Value } else { '' }
+            $placeholderPattern = '(\[|\]|your-org|example\.com)'
+            if ([string]::IsNullOrWhiteSpace($projectUrl) -or $projectUrl -match $placeholderPattern -or
+                [string]::IsNullOrWhiteSpace($repoUrl) -or $repoUrl -match $placeholderPattern) {
+                throw "Package $($package.Id) is missing real public metadata: set RepositoryUrl and PackageProjectUrl in Directory.Build.props before publishing (gate G2). For a local layout-only check pass -SkipPublicUrlCheck; publish.ps1 never skips this check."
+            }
         }
         # SDK emits the deprecated placeholder licenseUrl alongside the modern file-based license.
         if ($nuspecText -notmatch '<licenseUrl>https://aka\.ms/deprecateLicenseUrl</licenseUrl>') {

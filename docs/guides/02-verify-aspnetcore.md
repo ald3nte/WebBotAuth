@@ -1,0 +1,199 @@
+# 02 — Verify requests in ASP.NET Core
+
+This guide adds Web Bot Auth verification to an existing ASP.NET Core 8/9/10 application.
+
+## 1. Install
+
+```bash
+dotnet add package WebBotAuth.AspNetCore --version 1.0.0
+```
+
+## 2. Register the directory resolver
+
+```csharp
+using WebBotAuth;
+using WebBotAuth.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddWebBotAuthDirectoryResolver(options =>
+{
+    // ValidatePresent (default): validate directory signatures when present; allow unsigned key sets.
+    // RequireProofForUse: only keys carrying a valid Appendix B possession proof may be used.
+    options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse;
+
+    // Keep these defaults in production:
+    // options.AllowPrivateNetwork = false;
+    // options.RequestTimeout = TimeSpan.FromSeconds(5);
+    // options.MaxResponseBytes = 256 * 1024;
+    // options.MaxKeys = 100;
+    // options.DefaultCacheDuration = TimeSpan.FromMinutes(5);
+    // options.NegativeCacheDuration = TimeSpan.FromSeconds(60);
+});
+
+var app = builder.Build();
+```
+
+`AddWebBotAuthDirectoryResolver` registers a singleton `WebBotAuthDirectoryKeyResolver` as `IWebBotAuthKeyResolver`. Only enable `AllowPrivateNetwork` in tests or trusted private deployments — never when directory URLs come from untrusted requests.
+
+## 3. Add the middleware
+
+```csharp
+app.UseForwardedHeaders(); // if behind a reverse proxy; see guide 09
+app.UseWebBotAuth(options =>
+{
+    options.Policy = WebBotAuthRequestPolicy.RequireVerified;
+
+    // Trust policy runs BEFORE any outbound directory fetch.
+    options.Verification.AllowedAgentHosts = new[] { "openai.com", ".trusted-partner.example" };
+    // Or pin exact agent identifiers:
+    // options.Verification.AllowedAgentIdentifiers = new[]
+    // {
+    //     "https://openai.com/.well-known/http-message-signatures-directory",
+    // };
+
+    // Optional strictness:
+    // options.Verification.RequireNonce = true;
+    // options.Verification.AllowedAlgorithms = new[] { HttpSignatureAlgorithm.Ed25519, HttpSignatureAlgorithm.EcdsaP256Sha256 };
+});
+
+app.MapGet("/protected", (HttpContext context) =>
+{
+    var result = context.GetWebBotAuthResult();
+    var signature = context.GetPrimaryWebBotAuthSignature();
+    return Results.Ok(new
+    {
+        outcome = result?.Outcome.ToString(),
+        agent = signature?.AgentIdentifier,
+        keyId = signature?.KeyId,
+        directorySigned = signature?.DirectoryResponseSigned,
+    });
+});
+
+app.Run();
+```
+
+`UseWebBotAuth` applies to every request that reaches it in the pipeline. With `RequireVerified`, scope it to protected routes (for example with `app.UseWhen(...)`) so public pages, health checks and your own signed directory endpoint are not rejected; if you use `UseWebBotAuthDirectory`, register it before `UseWebBotAuth` as the samples do.
+
+## 4. Results and HTTP responses
+
+`context.GetWebBotAuthResult()` returns `WebBotAuthVerificationResult`:
+
+| Property | Meaning |
+| --- | --- |
+| `Outcome` | `NotSigned`, `Invalid`, `Unverified`, or `Verified` |
+| `Signatures` | One result per signature label, plus malformed/missing value entries |
+| `PrimarySignature` | First `Verified` signature, if any |
+
+`WebBotAuthSignatureResult` exposes `Label`, `Outcome`, `Code` (see guide 08), `Detail`, `KeyId`, `Algorithm`, `AgentIdentifier`, `AgentFetchUrl`, `Nonce`, `Created`, `Expires`, `Key` (public material) and `DirectoryResponseSigned`.
+
+Recommended origin policy:
+
+| Outcome | Typical handling |
+| --- | --- |
+| `Verified` | Apply your allowlist/authorization; treat as the identified agent |
+| `NotSigned` | Normal web flow (page, API key auth, CAPTCHA or rate limit if other signals are suspicious) |
+| `Invalid` | Reject with `403` (tampering, spoofing, expired/replayed signature, forbidden agent) |
+| `Unverified` | Treat cautiously — key could not be resolved; `401`/`403`/challenge, not as verified |
+
+With `Policy = RequireVerified`, the middleware rejects non-verified requests automatically:
+
+- status `403` (configurable via `RejectionStatusCode`),
+- `WebBotAuth-Outcome: NotSigned | Invalid | Unverified`,
+- `Accept-Signature` header describing what the client should cover,
+- unless `OnRejected` is set, in which case your callback owns the response.
+
+`PassThrough` mode never rejects; it only attaches the result so downstream code decides.
+
+## 5. Reading result fields and logging
+
+```csharp
+app.Use(async (context, next) =>
+{
+    await next();
+    var result = context.GetWebBotAuthResult();
+    var primary = result?.PrimarySignature;
+    app.Logger.LogInformation(
+        "WebBotAuth outcome={Outcome} label={Label} code={Code} agent={Agent} key={KeyId} directorySigned={DirectorySigned}",
+        result?.Outcome,
+        primary?.Label,
+        primary?.Code ?? result?.Signatures.FirstOrDefault()?.Code,
+        primary?.AgentIdentifier,
+        primary?.KeyId,
+        primary?.DirectoryResponseSigned);
+});
+```
+
+Never log private keys, raw authorization headers or full bodies.
+
+## 6. Trust policy (required in production)
+
+A valid signature only proves possession of a key. Without a trust policy, **any** HTTPS agent URL can pass.
+
+```csharp
+options.Verification.AllowedAgentHosts = new[] { "openai.com", "chatgpt.com", "google.com" };
+```
+
+- Entry without a leading dot: exact host match.
+- Entry starting with `.` (e.g. `.partner.example`): any strict subdomain (`eu.partner.example` matches; `evilpartner.example` and `partner.example` do not).
+- `AllowedAgentIdentifiers`: exact normalized agent URLs (query removed); checked against the Signature-Agent identifier.
+- `AgentTrustValidator`: `Func<WebBotAuthAgentUrl, bool>` for custom rules (for example require the well-known path, or a specific query).
+- All configured checks must pass (AND). An empty collection denies every agent. `null` disables that check.
+
+See [07 — Trust policy and allowlists](07-trust-policy.md) for patterns and edge cases.
+
+## 7. Body size and Content-Digest
+
+The middleware buffers the request body up to `MaxBufferedBodyBytes` (default **1 MiB**) so it can validate a covered `Content-Digest` and still let downstream read the body. If the body is larger than the limit, the middleware passes no body to the verifier; a signature that covers `content-digest` then fails with `content_digest_body_missing`.
+
+```csharp
+options.MaxBufferedBodyBytes = 4 * 1024 * 1024; // raise consciously; memory cost per request
+```
+
+For large uploads, consider a separate endpoint or accept that body coverage has a configured bound. For GET/HEAD requests there is no body to buffer.
+
+## 8. Behind a reverse proxy
+
+`@authority` and `@target-uri` are derived from the scheme, host, path and query that the middleware sees. Behind a proxy, forwarded headers must be configured correctly:
+
+```csharp
+using Microsoft.AspNetCore.HttpOverrides;
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+        | ForwardedHeaders.XForwardedProto
+        | ForwardedHeaders.XForwardedHost;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+    // Add your proxy IPs/networks here instead of clearing blindly in production.
+});
+```
+
+Call `app.UseForwardedHeaders()` before `app.UseWebBotAuth()`. See [09 — Reverse proxy and hosting](09-reverse-proxy-and-hosting.md).
+
+## 9. Testing locally
+
+Without a real signed request:
+
+```bash
+curl -i https://localhost:5001/protected
+# HTTP/1.1 403 Forbidden
+# WebBotAuth-Outcome: NotSigned
+# Accept-Signature: sig1=("@authority" "@method" "@path" "signature-agent";key="sig1");created;expires;keyid;tag="web-bot-auth"
+```
+
+For a valid request, use the offline demo (`samples/WebBotAuth.LocalDemo`) or a bot using [03 — Sign requests with HttpClient](03-sign-httpclient.md) and a directory published with [04 — Publish a signed key directory](04-publish-key-directory.md).
+
+When testing against `http://localhost`, configure the resolver with `AllowPrivateNetwork = true` (dev only) and use an HTTPS tunnel or a test scheme/host that matches the signed URI.
+
+## Production checklist
+
+- [ ] `Policy = RequireVerified` for protected endpoints (or custom logic for `Unverified`/`NotSigned`).
+- [ ] Explicit trust policy (`AllowedAgentHosts`, `AllowedAgentIdentifiers` and/or `AgentTrustValidator`).
+- [ ] `AllowPrivateNetwork` left `false`.
+- [ ] `SignaturePolicy = RequireProofForUse` if you rely on Appendix B domain binding.
+- [ ] `UseForwardedHeaders` configured before `UseWebBotAuth` when behind a proxy.
+- [ ] Shared atomic `IWebBotAuthReplayCache` registered for multi-instance deployments (guide 06).
+- [ ] Logging of outcome/code without secrets; monitoring of `KeyResolutionFailed`/`Unverified` rates.
+- [ ] `MaxBufferedBodyBytes` sized for your request bodies.

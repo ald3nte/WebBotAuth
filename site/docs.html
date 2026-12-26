@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs — WebBotAuth</title>
+  <meta name="description" content="WebBotAuth guides: quickstart, ASP.NET Core verification, HttpClient signing, key directories, KMS/HSM, replay cache, trust policy and error codes.">
+  <link rel="canonical" href="https://[DOMAIN]/docs.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Docs — WebBotAuth">
+  <meta property="og:description" content="Guides and quickstarts for Web Bot Auth in .NET.">
+  <meta property="og:url" content="https://[DOMAIN]/docs.html">
+  <meta property="og:image" content="https://[DOMAIN]/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/config.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="32" height="32">WebBotAuth</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a><a href="docs.html" aria-current="page">Docs</a><a href="pricing.html">Pricing</a><a href="enterprise.html">Enterprise</a><a href="[REPO_URL]">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Documentation</p>
+      <h1>Guides for Web Bot Auth in .NET</h1>
+      <p class="lead">Practical, copy-paste guides. Start with the quickstart, then pick the scenario that matches your service.</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="grid">
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/01-quickstart.md"><h3>01 — Quickstart</h3><p>Offline demo, package installation, expected results.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/02-verify-aspnetcore.md"><h3>02 — Verify in ASP.NET Core</h3><p>Middleware, trust policy, outcomes, body limits, production checklist.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/03-sign-httpclient.md"><h3>03 — Sign with HttpClient</h3><p>Signing handler, Content-Digest, retries, chained signatures, key rotation.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/04-publish-key-directory.md"><h3>04 — Publish a key directory</h3><p>Well-known endpoint, signed proofs, rotation, caching.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/05-kms-hsm-signing.md"><h3>05 — KMS/HSM signing</h3><p>Implement IWebBotAuthAsyncSigner with a local simulator and cloud notes.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/06-distributed-replay-cache.md"><h3>06 — Distributed replay cache</h3><p>Redis SET NX, TTL, failure policy and DI.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/07-trust-policy.md"><h3>07 — Trust policy</h3><p>Agent identifiers, host patterns, custom validators and signed directory proofs.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/08-content-digest-and-errors.md"><h3>08 — Content-Digest and error codes</h3><p>Body buffering limits, complete reason-code table and troubleshooting.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/09-reverse-proxy-and-hosting.md"><h3>09 — Reverse proxy and hosting</h3><p>Forwarded headers, CDN rules, egress and directory caching.</p></a>
+        <a class="card" href="[REPO_URL]/blob/main/docs/guides/10-security-model-and-compatibility.md"><h3>10 — Security model and compatibility</h3><p>What the library does and does not do, defaults, algorithms and versions.</p></a>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="[REPO_URL]">View source on GitHub</a>
+        <a class="btn" href="[REPO_URL]/blob/main/docs/RELEASING.md">Release runbook</a>
+        <a class="btn" href="[REPO_URL]/blob/main/SECURITY.md">Security policy</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>© 2026 [SELLER_LEGAL_NAME], [SELLER_ADDRESS], VAT ID [SELLER_TAX_ID]. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <div class="links">
+      <a href="[REPO_URL]">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
