@@ -366,8 +366,8 @@ License. If unsure, commercial use requires the Commercial License.
 | Plan | Price | Who it is for | Get started |
 | --- | --- | --- | --- |
 | **Community** | Free | Individuals: personal, educational, hobby and non-commercial open-source use; 30-day evaluation in any organization | Use under `LICENSE-COMMUNITY.md` |
-| **Commercial Standard** | **$990 / year** per legal entity | Production business use, unlimited developers, updates and email support (initial response target 2 business days) | [Buy Commercial Standard](https://webbotauth.codeblinders.dev/pricing.html) or contact `sales@codeblinders.dev` |
-| **Commercial Enterprise** | **From $2,990 / year** | Priority support (1 business day), multi-entity coverage, integration support and custom terms | [Contact sales](mailto:sales@codeblinders.dev) |
+| **Commercial Standard** | **$199 / year** per legal entity | Production business use, unlimited developers, updates and email support (initial response target 2 business days) | [Buy Commercial Standard](https://webbotauth.codeblinders.dev/pricing.html) or contact `sales@codeblinders.dev` |
+| **Commercial Enterprise** | **From $899 / year** | Priority support (1 business day), multi-entity coverage, integration support and custom terms | [Contact sales](mailto:sales@codeblinders.dev) |
 
 Commercial licenses are annual (12 months) with a perpetual fallback for versions
 delivered during the paid term; the first purchase can be refunded within 14 days.
