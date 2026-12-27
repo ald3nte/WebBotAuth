@@ -28,8 +28,6 @@ transaction.
    available to the Licensee during a paid term.
    "Term" means the paid 12-month period stated in the purchase confirmation,
    license certificate or Order Form, unless the Order Form states otherwise.
-   [OWNER CONFIRMATION REQUIRED: confirm whether the standard Term is 12
-   months with automatic annual renewal.]
 
 2. GRANT OF RIGHTS
    Subject to payment of the applicable fees and compliance with this License,
@@ -111,13 +109,13 @@ transaction.
 
 6. TERM, RENEWAL AND PERPETUAL FALLBACK
    The Term is the 12-month period stated in the purchase confirmation,
-   license certificate or Order Form. Commercial Standard subscriptions are
-   expected to renew automatically for successive 12-month terms unless
-   cancelled before the renewal date through Paddle or as stated in the
-   Order Form. Updates, new versions and support are provided only during an
-   active paid Term. [OWNER CONFIRMATION REQUIRED: confirm automatic annual
-   renewal, renewal price mechanism and pre-renewal notice; these must match
-   the Paddle configuration and the Terms.]
+   license certificate or Order Form. Commercial Standard subscriptions renew
+   automatically for successive 12-month terms unless cancelled before the
+   renewal date through Paddle or as stated in the Order Form. Updates, new
+   versions and support are provided only during an active paid Term.
+   [OWNER CONFIRMATION REQUIRED: confirm the renewal price mechanism and
+   pre-renewal notice; these must match the Paddle configuration and the
+   Terms.]
    After the Term expires or is not renewed (and provided the Licensee has
    paid all fees due), the Licensee retains a perpetual fallback right to
    continue using the Delivered Versions under this Commercial License,
