@@ -9,7 +9,7 @@ license until reviewed and approved by a lawyer.]
 
 This Commercial License is granted by Dawid Alejski, operating under the
 business name CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel,
-Poland, NIP 7773396742 (the "Licensor"), to the legal entity
+Poland, NIP 7773396742 (the "Licensor"), to the person or legal entity
 identified in the applicable purchase confirmation, license certificate or
 Enterprise Order Form (the "Licensed Entity" or "Licensee") that has paid the
 applicable commercial fee. These terms apply unless a separately signed
