@@ -69,7 +69,7 @@
   <section class="alt">
     <div class="wrap">
       <h2>Acceptance before payment</h2>
-      <p>WebBotAuth Commercial Standard is licensed under the Commercial License and offered under the Terms of Service. Both documents are versioned; the versions you accept are shown below and must be archived as immutable copies for the acceptance record. [OWNER CONFIRMATION REQUIRED: implement immutable archived versions or hashes of the accepted Terms and Commercial License, and store the order reference and acceptance timestamp without excessive data.]</p>
+      <p>WebBotAuth Commercial Standard is licensed under the Commercial License and offered under the Terms of Service. Both documents are versioned; the versions you accept are shown below. The exact SHA-256 hashes of the accepted Terms and Commercial License files are attached to the Paddle checkout as custom order data and recorded in our license register together with the acceptance timestamp, checkout reference and purchaser confirmation.</p>
       <ul class="checks">
         <li><a href="terms.html">Terms of Service</a> — version [TERMS_VERSION]</li>
         <li><a href="commercial-license.html">Commercial License</a> — version [LICENSE_VERSION] (full text: <a href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">LICENSE-COMMERCIAL.md</a>)</li>
@@ -92,10 +92,9 @@
       </div>
 
       <p id="checkout-message" class="notice" role="status" aria-live="polite">Sales are opening soon. Please contact sales@codeblinders.dev for a manual invoice or quote.</p>
-      <p class="notice">[OWNER CONFIRMATION REQUIRED: update site/assets/site.js so the payment button requires BOTH checkboxes (#purchaser-confirm and #accept-terms), and include the additional acceptance data in customData. The current site.js only checks the Terms/License checkbox.]</p>
 
-      <p class="small">After you tick the boxes and continue, Paddle's secure checkout will open to complete payment. Paddle is the merchant of record for self-service purchases and issues the invoice/receipt. Your acceptance (terms version, license version, timestamp and source) is attached to the checkout as custom order data and recorded in our license register. Your license certificate will be sent by email within 1 business day after payment is confirmed.</p>
-      <p class="small">The checkboxes are unchecked by default. Online sales are not open until the payment configuration is enabled. [LEGAL REVIEW REQUIRED: confirm the clickwrap, purchaser confirmation, consumer/JDG status handling and digital-content consent in the final checkout flow.]</p>
+      <p class="small">After you tick the boxes and continue, Paddle's secure checkout will open to complete payment. Paddle is the merchant of record for self-service purchases and issues the invoice/receipt. Your acceptance (document versions and SHA-256 hashes, timestamp, checkout reference, purchaser confirmation and source) is attached to the checkout as custom order data and recorded in our license register. Your license certificate will be sent by email within 1 business day after payment is confirmed.</p>
+      <p class="small">The checkboxes are unchecked by default and both are required before the payment button is enabled. Online sales are not open until the payment configuration and document hash values are set. [LEGAL REVIEW REQUIRED: confirm the clickwrap, purchaser confirmation, consumer/JDG status handling and digital-content consent in the final checkout flow.]</p>
     </div>
   </section>
 </main>
