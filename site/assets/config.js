@@ -12,8 +12,8 @@
 window.WEBBOTAUTH_CONFIG = {
   paddle: {
     environment: "sandbox", // "sandbox" or "production"
-    clientToken: "",        // Paddle client-side token (test_... or live_...)
-    priceId: ""             // Paddle price ID for Commercial Standard (pri_...)
+    clientToken: "test_331edfc423e220099e5d8bd3cd8", // Paddle client-side token (test_... or live_...)
+    priceId: "pri_01mavz5e492hxs5m79wb9ezmj5" // Paddle price ID for Commercial Standard (pri_...)
   },
   termsVersion: "2026-12-27",
   licenseVersion: "2026-12-27",
