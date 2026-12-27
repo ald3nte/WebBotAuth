@@ -35,6 +35,7 @@
 <main id="main">
   <section class="hero">
     <div class="wrap">
+      <p class="notice">Draft — checkout text pending legal review; sales are not open yet.</p>
       <p class="eyebrow">Checkout</p>
       <h1>Commercial Standard — checkout</h1>
       <p class="lead">Review your order and accept the Terms of Service and Commercial License before continuing to payment.</p>
@@ -48,29 +49,36 @@
         <table>
           <thead><tr><th>Item</th><th>Details</th></tr></thead>
           <tbody>
-            <tr><th>Product</th><td><strong>WebBotAuth Commercial Standard</strong></td></tr>
-            <tr><th>Price</th><td><strong>$199 / year</strong> (USD), per legal entity, for a 12-month term</td></tr>
-            <tr><th>Licensed entity</th><td>1 legal entity. Affiliates are not included unless listed in your order or certificate.</td></tr>
-            <tr><th>Developers</th><td>Unlimited within the licensed entity.</td></tr>
-            <tr><th>Term and renewal</th><td>12 months. The subscription renews annually unless cancelled in Paddle before the renewal date.</td></tr>
-            <tr><th>Updates and support</th><td>All releases during the 12-month term; commercial email support (initial response target 2 business days, 9:00–17:00 CET on business days).</td></tr>
-            <tr><th>Refunds</th><td>14 days from your first purchase. Renewals follow Paddle's Refund Policy and applicable law. See the <a href="refunds.html">Refund Policy</a>.</td></tr>
-            <tr><th>License certificate</th><td>Sent by email within 1 business day after payment. No license key is required in v1.</td></tr>
-            <tr><th>Payment and taxes</th><td>Paddle acts as merchant of record. Applicable taxes and local currency are calculated by Paddle at checkout.</td></tr>
+            <tr><th>Product</th><td><strong>WebBotAuth Commercial Standard</strong> (digital license)</td></tr>
+            <tr><th>Price</th><td><strong>$199 / year</strong> (USD), per Licensed Entity, for the initial 12-month term. Applicable taxes and local currency are calculated by Paddle at checkout.</td></tr>
+            <tr><th>Licensed Entity</th><td>The legal entity identified in the checkout/certificate. Affiliates, subsidiaries and other group entities are not covered unless expressly listed in your Order Form or certificate.</td></tr>
+            <tr><th>Developers</th><td>Unlimited within the Licensed Entity; employees and contractors may use it solely for the benefit of that entity.</td></tr>
+            <tr><th>Term and automatic renewal</th><td>12 months initially. The subscription automatically renews for successive 12-month terms at the renewal price displayed by Paddle before renewal, unless cancelled before the renewal date. [OWNER CONFIRMATION REQUIRED: confirm renewal price mechanism, Paddle reminder schedule and cancellation configuration.]</td></tr>
+            <tr><th>How to cancel</th><td>Cancel future renewals at any time in Paddle through the link in your receipt or the Paddle customer portal. Cancellation takes effect at the end of the current paid term; the license remains active until then, and the perpetual fallback right applies to versions delivered during the paid term. [LEGAL REVIEW REQUIRED: confirm Paddle customer portal link and cancellation flow.]</td></tr>
+            <tr><th>Updates and support</th><td>All releases during the paid 12-month term; commercial email support (initial response target 2 business days, 9:00–17:00 CET on business days; operational target, not a resolution guarantee).</td></tr>
+            <tr><th>Refunds and withdrawal</th><td>Voluntary 14-day refund on your first purchase; renewals follow Paddle's Refund Policy and applicable law. Statutory consumer rights are not limited. See the <a href="refunds.html">Refund Policy</a> and <a href="terms.html">Terms of Service</a>.</td></tr>
+            <tr><th>License certificate and delivery</th><td>After payment is confirmed, the license certificate is sent by email within 1 business day. Digital delivery; no license key is required in v1.</td></tr>
+            <tr><th>Payment and taxes</th><td>Payment is completed at Paddle's secure checkout. For self-service purchases, Paddle acts as merchant of record and issues the invoice/receipt; Paddle's terms also govern the payment transaction. [LEGAL REVIEW REQUIRED: confirm Paddle's role, invoice/tax treatment and renewal terms with Paddle and the accountant.]</td></tr>
           </tbody>
         </table>
       </div>
+      <p>By clicking the payment button you are placing an order with an obligation to pay USD 199 for the initial 12-month term, plus applicable taxes calculated by Paddle. The subscription will renew automatically for successive 12-month terms unless cancelled before renewal in Paddle. [LEGAL REVIEW REQUIRED: confirm order-button wording (obligation to pay) and pre-contract information requirements for consumers.]</p>
     </div>
   </section>
 
   <section class="alt">
     <div class="wrap">
       <h2>Acceptance before payment</h2>
-      <p>WebBotAuth Commercial Standard is licensed under the Commercial License and sold under the Terms of Service. Both documents are versioned; the versions you accept are shown below.</p>
+      <p>WebBotAuth Commercial Standard is licensed under the Commercial License and offered under the Terms of Service. Both documents are versioned; the versions you accept are shown below and must be archived as immutable copies for the acceptance record. [OWNER CONFIRMATION REQUIRED: implement immutable archived versions or hashes of the accepted Terms and Commercial License, and store the order reference and acceptance timestamp without excessive data.]</p>
       <ul class="checks">
         <li><a href="terms.html">Terms of Service</a> — version [TERMS_VERSION]</li>
         <li><a href="commercial-license.html">Commercial License</a> — version [LICENSE_VERSION] (full text: <a href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">LICENSE-COMMERCIAL.md</a>)</li>
       </ul>
+
+      <label class="check" for="b2b-confirm">
+        <input type="checkbox" id="b2b-confirm" name="b2b-confirm">
+        <span>I confirm that I am purchasing WebBotAuth on behalf of a business or professional activity and that the licensed entity details provided are accurate. I understand that this confirmation does not remove any mandatory rights I may have under applicable law.</span>
+      </label>
 
       <label class="check" for="accept-terms">
         <input type="checkbox" id="accept-terms" name="accept-terms">
@@ -78,21 +86,22 @@
       </label>
 
       <div class="actions">
-        <button class="btn btn-primary" id="continue-to-checkout" type="button" disabled>Continue to payment</button>
+        <button class="btn btn-primary" id="continue-to-checkout" type="button" disabled>Continue to payment — USD 199/year</button>
         <a class="btn" href="pricing.html">Back to pricing</a>
       </div>
 
       <p id="checkout-message" class="notice" role="status" aria-live="polite">Sales are opening soon. Please contact sales@codeblinders.dev for a manual invoice or quote.</p>
+      <p class="notice">[OWNER CONFIRMATION REQUIRED: update site/assets/site.js so the payment button requires BOTH checkboxes (business-purchaser confirmation and Terms/License acceptance), and include the additional acceptance data in customData. The current site.js only checks the Terms/License checkbox.]</p>
 
-      <p class="small">After you tick the box and continue, Paddle's secure checkout will open to complete payment. Paddle is the merchant of record and issues your invoice/receipt. Your acceptance (terms version, license version and timestamp) is attached to the checkout as custom order data and recorded in our license register. Your license certificate will be sent by email within 1 business day after payment.</p>
-      <p class="small">The checkbox is unchecked by default. The payment button is enabled only after you accept both documents and online sales are open.</p>
+      <p class="small">After you tick the boxes and continue, Paddle's secure checkout will open to complete payment. Paddle is the merchant of record for self-service purchases and issues the invoice/receipt. Your acceptance (terms version, license version, timestamp and source) is attached to the checkout as custom order data and recorded in our license register. Your license certificate will be sent by email within 1 business day after payment is confirmed.</p>
+      <p class="small">The checkboxes are unchecked by default. Online sales are not open until the payment configuration is enabled. [LEGAL REVIEW REQUIRED: confirm the clickwrap, B2B confirmation and consumer/JDG status handling in the final checkout flow.]</p>
     </div>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, VAT ID 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
     <div class="links">
       <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
     </div>

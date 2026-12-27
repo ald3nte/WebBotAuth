@@ -35,9 +35,10 @@
 <main id="main">
   <section class="hero">
     <div class="wrap">
+      <p class="notice">Draft — pending legal review; this page is a summary. The full LICENSE-COMMERCIAL.md governs.</p>
       <p class="eyebrow">Licensing</p>
       <h1>Commercial License</h1>
-      <p class="lead">The Commercial License grants a company, organization or sole proprietorship the right to use WebBotAuth in production, modify it internally and use it in commercial products and internal business systems for the licensed entity.</p>
+      <p class="lead">The Commercial License grants the Licensed Entity named in the applicable purchase confirmation, license certificate or Enterprise Order Form the right to use WebBotAuth in production, modify it internally and use it in commercial products and internal business systems for that entity.</p>
       <div class="actions">
         <a class="btn btn-primary" href="pricing.html">See pricing</a>
         <a class="btn" href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">Read the full license text</a>
@@ -50,13 +51,13 @@
     <div class="wrap">
       <h2>What the license grants</h2>
       <ul class="checks">
-        <li>The right to use WebBotAuth in production for one legal entity, including employees and contractors working for that entity.</li>
-        <li>The right to modify the library internally and use it in commercial products and internal business systems of the licensed entity.</li>
-        <li>All updates released during the 12-month term.</li>
-        <li>Commercial email support with the initial response target for your tier (see <a href="pricing.html">pricing</a>).</li>
-        <li>A license certificate and an invoice/receipt from Paddle, our merchant of record.</li>
+        <li>The right to use WebBotAuth in production for one Licensed Entity named in the purchase confirmation, certificate or Order Form, including employees and contractors working solely for the benefit of that entity.</li>
+        <li>The right to modify the library internally and use it in commercial products and internal business systems of the Licensed Entity.</li>
+        <li>All updates and new versions released during the 12-month paid term, plus commercial email support with the initial response target for your tier (see <a href="pricing.html">pricing</a>).</li>
+        <li>A license certificate. For self-service Paddle transactions, Paddle as merchant of record issues the invoice/receipt; for direct Enterprise transactions, the invoice is issued as stated in the Order Form.</li>
         <li>Access to the same public NuGet packages and GitHub source; <strong>no license key is required in v1</strong>.</li>
       </ul>
+      <p>[OWNER CONFIRMATION REQUIRED: confirm the Licensor identity and whether Paddle or the Seller issues the invoice/receipt in each checkout configuration; see the legal review report.]</p>
     </div>
   </section>
 
@@ -67,28 +68,29 @@
         <table>
           <thead><tr><th>Item</th><th>Commercial Standard</th></tr></thead>
           <tbody>
-            <tr><th>Licensed entity</th><td>One legal entity — a company, organization or sole proprietorship. Affiliates and other entities are not covered unless they are listed in your order or certificate.</td></tr>
-            <tr><th>Developers</th><td>Unlimited within the licensed entity.</td></tr>
-            <tr><th>Term</th><td>12 months from purchase. Standard subscriptions renew annually unless cancelled in Paddle before the renewal date.</td></tr>
-            <tr><th>Updates</th><td>All releases delivered during the paid 12-month term.</td></tr>
-            <tr><th>Support</th><td>Commercial email support with the response target for your tier, during 9:00–17:00 CET on business days.</td></tr>
-            <tr><th>After expiry</th><td>A perpetual fallback right lets you keep using versions delivered during the paid term, without new updates or support. Renew to stay current and supported.</td></tr>
+            <tr><th>Licensed Entity</th><td>The specific legal entity named in the purchase confirmation, license certificate or Order Form. Affiliates, subsidiaries, parent companies and other group entities are not covered unless expressly identified there.</td></tr>
+            <tr><th>Employees and contractors</th><td>May use the Software solely for the benefit of the Licensed Entity; the Licensed Entity remains responsible for their compliance.</td></tr>
+            <tr><th>Developers</th><td>Unlimited within the Licensed Entity.</td></tr>
+            <tr><th>Term and renewal</th><td>12 months from purchase. Standard subscriptions renew annually unless cancelled in Paddle before the renewal date. [OWNER CONFIRMATION REQUIRED: confirm automatic renewal, renewal price and notice.]</td></tr>
+            <tr><th>Updates and support</th><td>All releases delivered during the paid 12-month term; commercial email support with the response target for your tier during 9:00–17:00 CET on business days.</td></tr>
+            <tr><th>After expiry / perpetual fallback</th><td>After the paid term ends and all fees due are paid, the perpetual fallback right lets the Licensed Entity keep using the versions delivered during the paid term under the Commercial License, without new updates, new versions or support. Renew to stay current and supported.</td></tr>
             <tr><th>Price</th><td><strong>$199 / year</strong> for Commercial Standard. Enterprise licensing starts from $899 / year — <a href="enterprise.html">see Enterprise</a>.</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="small">Prices are listed in USD per legal entity for a 12-month term. Applicable taxes and local currency are calculated by Paddle at checkout.</p>
+      <p class="small">Prices are listed in USD per Licensed Entity for a 12-month term. Applicable taxes and local currency are calculated by Paddle at checkout for Paddle transactions. [LEGAL REVIEW REQUIRED: confirm consistency between this summary, LICENSE-COMMERCIAL.md and the Terms, including the perpetual fallback and distribution scope.]</p>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>Restrictions</h2>
+      <h2>Restrictions and third-party components</h2>
       <ul class="checks">
-        <li>No standalone redistribution of WebBotAuth as a competing SDK or competing library.</li>
+        <li>No standalone redistribution of WebBotAuth as a competing SDK, competing library or API product whose primary functionality is substantially equivalent to WebBotAuth's core signing and verification functionality.</li>
         <li>No sublicensing, resale or transfer of the license to third parties except as expressly permitted in the Commercial License.</li>
-        <li>No use of the software for machine-learning training without our prior written permission.</li>
-        <li>Rights that are not expressly granted are reserved. The code is source-available under the project's dual license; it is not an OSI-approved license.</li>
+        <li>No use of the Software's source code, documentation or artifacts to train or improve machine-learning models without prior written permission. This does not restrict using AI-assisted coding tools to write applications that use the Software. [LEGAL REVIEW REQUIRED: scope and enforceability of the ML restriction.]</li>
+        <li>Third-party components (for example BouncyCastle.Cryptography, MIT) remain subject to their own licenses and notice requirements.</li>
+        <li>Rights that are not expressly granted are reserved. The code is source-available under the project's dual license; it is not an OSI-approved open-source license.</li>
       </ul>
     </div>
   </section>
@@ -96,8 +98,8 @@
   <section class="alt">
     <div class="wrap">
       <h2>Warranty and liability</h2>
-      <p>Warranty and liability terms are set out in the full Commercial License. Nothing in the Commercial License excludes or limits rights that cannot be excluded or limited by law, including mandatory consumer rights.</p>
-      <p class="notice">This page is a summary; the full LICENSE-COMMERCIAL.md and your order/certificate govern.</p>
+      <p>Warranty and liability terms are set out in the full Commercial License. To the maximum extent permitted by law, the Software is provided "AS IS" and the Licensor's aggregate liability is limited as stated there. Nothing in the Commercial License excludes or limits rights or liability that cannot be excluded or limited by law, including mandatory consumer rights where applicable.</p>
+      <p class="notice">This page is a summary; the full LICENSE-COMMERCIAL.md and your Order Form/certificate govern. [LEGAL REVIEW REQUIRED: verify that this summary matches the full Commercial License after legal review.]</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">Full Commercial License on GitHub</a>
         <a class="btn" href="pricing.html">Pricing and FAQ</a>
@@ -110,7 +112,7 @@
     <div class="wrap">
       <h2>Community License</h2>
       <p>WebBotAuth is source-available under a dual license. The Community License is free for natural persons using WebBotAuth for personal, educational, hobby or non-commercial projects.</p>
-      <p>Every organization may also evaluate WebBotAuth free of charge for 30 days under the Community License. After 30 days, production or business use requires a Commercial License. The Community License does not permit commercial or business use.</p>
+      <p>Every organization may also evaluate WebBotAuth free of charge for 30 days under the Community License. [OWNER CONFIRMATION REQUIRED: confirm whether this evaluation is limited to development, testing and evaluation or also permits production use.] After 30 days, production or business use requires a Commercial License. The Community License does not permit commercial or business use.</p>
       <div class="actions">
         <a class="btn" href="pricing.html">Compare licenses</a>
         <a class="btn" href="https://github.com/ald3nte/WebBotAuth">View source on GitHub</a>
@@ -121,7 +123,7 @@
 
 <footer class="site">
   <div class="wrap">
-    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, VAT ID 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
     <div class="links">
       <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
     </div>
