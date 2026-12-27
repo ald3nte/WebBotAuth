@@ -70,7 +70,7 @@
         continueBtn.disabled = true;
         if (message) {
           message.hidden = false;
-          message.textContent = "Sales are opening soon. Please contact " + (cfg.salesEmail || "sales@[DOMAIN]") + " for a manual invoice or quote.";
+          message.textContent = "Sales are opening soon. Please contact " + (cfg.salesEmail || "sales@codeblinders.dev") + " for a manual invoice or quote.";
         }
         return;
       }
@@ -101,7 +101,7 @@
       }).catch(function () {
         if (message) {
           message.hidden = false;
-          message.textContent = "Checkout could not be loaded. Please check your connection or contact " + (cfg.salesEmail || "sales@[DOMAIN]") + " for a manual invoice.";
+          message.textContent = "Checkout could not be loaded. Please check your connection or contact " + (cfg.salesEmail || "sales@codeblinders.dev") + " for a manual invoice.";
         }
         continueBtn.disabled = false;
       });

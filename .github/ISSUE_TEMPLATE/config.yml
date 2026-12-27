@@ -10,5 +10,5 @@ contact_links:
     url: https://github.com/[GITHUB_OWNER]/WebBotAuth/discussions
     about: Ask usage questions or share ideas in Discussions.
   - name: Commercial licensing and support
-    url: mailto:sales@[DOMAIN]
+    url: mailto:sales@codeblinders.dev
     about: Questions about Commercial licenses, invoices or Enterprise support.

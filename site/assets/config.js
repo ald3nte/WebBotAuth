@@ -14,6 +14,6 @@ window.WEBBOTAUTH_CONFIG = {
   },
   termsVersion: "[TERMS_VERSION]",
   licenseVersion: "[LICENSE_VERSION]",
-  salesEmail: "sales@[DOMAIN]",
-  supportEmail: "support@[DOMAIN]"
+  salesEmail: "sales@codeblinders.dev",
+  supportEmail: "support@codeblinders.dev"
 };

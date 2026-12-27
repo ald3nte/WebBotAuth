@@ -15,7 +15,7 @@ WebBotAuth is a security-critical library. Please report vulnerabilities private
 
 Preferred: use GitHub **private vulnerability reporting** in this repository: **Security → Report a vulnerability**. This creates a private advisory visible only to you and the maintainers.
 
-If private reporting is unavailable, email **`[EMAIL_SECURITY]`** with the subject `WebBotAuth security report`. Never send private keys, production secrets or customer data.
+If private reporting is unavailable, email **`security@codeblinders.dev`** with the subject `WebBotAuth security report`. Never send private keys, production secrets or customer data.
 
 Please include:
 
