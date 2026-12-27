@@ -53,12 +53,11 @@ transaction.
       equivalent to WebBotAuth's core HTTP message signing and Web Bot Auth
       verification functionality, unless expressly authorized in writing by
       the Licensor.
-   b) Source-code redistribution: [OWNER CONFIRMATION REQUIRED: state whether
-      the Licensee may distribute its own application source code that
-      contains or reproduces the Software's source code. Recommended default:
-      distribution of the Software's source code, modified or unmodified, is
-      not permitted unless separately agreed in writing; compiled application
-      distribution is permitted under Section 3(a).]
+   b) Source-code redistribution: The Licensee may not distribute the
+      Software's source code, modified or unmodified, or its own application
+      source code to the extent it contains or reproduces the Software's source
+      code, unless separately agreed in writing by the Licensor. Distribution
+      of compiled applications is permitted under Section 3(a).
    c) Modified library: The Licensee may modify the Software for internal use
       within the Licensed Entity. External distribution of a modified Software
       library is permitted only as part of a compiled application under
