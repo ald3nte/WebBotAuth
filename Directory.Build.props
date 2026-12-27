@@ -20,10 +20,8 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Description>Web Bot Auth (RFC 9421 profile) for .NET: sign and verify bot HTTP requests with JWKS key discovery.</Description>
-    <Copyright>Copyright (c) 2026 WebBotAuth Contributors</Copyright>
-    <!-- Before publishing to nuget.org set RepositoryUrl and PackageProjectUrl to your real repository, e.g.
-    <RepositoryUrl>https://github.com/your-org/WebBotAuth</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/your-org/WebBotAuth</PackageProjectUrl>
-    -->
+    <Copyright>Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI</Copyright>
+    <RepositoryUrl>https://github.com/ald3nte/WebBotAuth</RepositoryUrl>
+    <PackageProjectUrl>https://webbotauth.codeblinders.dev</PackageProjectUrl>
   </PropertyGroup>
 </Project>

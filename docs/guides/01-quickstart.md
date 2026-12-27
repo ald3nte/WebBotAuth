@@ -8,7 +8,7 @@ This guide runs entirely offline and takes about five minutes. You will sign a r
 - Windows, Linux or macOS.
 
 ```bash
-git clone https://github.com/[GITHUB_OWNER]/WebBotAuth.git
+git clone https://github.com/ald3nte/WebBotAuth.git
 cd WebBotAuth
 dotnet --version
 ```

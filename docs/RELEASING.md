@@ -14,7 +14,7 @@ This runbook describes how to build, verify, sign and publish the three NuGet pa
 NuGet API keys created after 2026-08-17 are limited to 30 days, and existing long-lived keys expired on 2026-11-01. Use GitHub Actions OIDC instead of storing a long-lived key.
 
 1. On nuget.org: **username → Trusted Publishing → Add policy**.
-   - Repository owner: `[GITHUB_OWNER]`
+   - Repository owner: `ald3nte`
    - Repository: `WebBotAuth`
    - Workflow file: `release.yml` (file name only)
    - Environment: `release`
@@ -98,11 +98,9 @@ Send an email to `account@nuget.org` with your nuget.org owner display name and 
 
 `site/` is a static site deployed by `.github/workflows/pages.yml` (manual `workflow_dispatch` only until the pre-launch checklist is complete). Before enabling deployment publicly:
 
-1. Replace all placeholders:
-   - `site/`: `[REPO_URL]`, `[DATE]`, `[TERMS_VERSION]`, `[LICENSE_VERSION]` (domain `webbotauth.codeblinders.dev`, seller details, and emails `sales@…`, `support@…`, `security@…`, `privacy@…` are already filled). Set `termsVersion` and `licenseVersion` in `site/assets/config.js` to the same document dates/versions. Remove the visible "Draft - pending legal review" notice from `terms.html`, `privacy.html` and `refunds.html` only after a lawyer has approved them.
-   - Community files: `[GITHUB_OWNER]` in `docs/RELEASING.md`, `docs/guides/01-quickstart.md` and `.github/ISSUE_TEMPLATE/config.yml`; `[REPO_URL]` where it appears. Seller details, emails and the domain are already filled in `README.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md` and `CLA.md`.
-   - `Directory.Build.props`: real `RepositoryUrl`, `PackageProjectUrl` and (optionally) real author/copyright details; update the licence contact text.
+1. Placeholders left to replace before public launch: `[DATE]`, `[TERMS_VERSION]`, `[LICENSE_VERSION]` in `site/` (and the matching `termsVersion` / `licenseVersion` in `site/assets/config.js`). Domain `webbotauth.codeblinders.dev`, seller details, emails (`sales@`, `support@`, `security@`, `privacy@`, `conduct@codeblinders.dev`), GitHub owner `ald3nte`, `RepositoryUrl` and `PackageProjectUrl` are already filled. Remove the visible "Draft - pending legal review" notice from `terms.html`, `privacy.html` and `refunds.html` only after a lawyer has approved them.
+   - In `Directory.Build.props`, update the licence contact text if needed; author/copyright details are filled.
 2. Configure Paddle Billing in `site/assets/config.js` only after Paddle approval (G1): set `paddle.environment` to `sandbox` or `production`, `paddle.clientToken` (client-side token) and `paddle.priceId` (the Commercial Standard price ID, 990 USD/year). While any of these is empty, Buy buttons stay hidden and a "sales are opening soon" message is shown. The checkout page loads Paddle.js only on click, requires the terms/licence checkbox, and sends `terms_version`, `license_version`, `accepted_at` and `source` as Paddle `customData` on the transaction. Verify in Paddle that custom data appears on the created transaction/subscription and copy it into the license register (`TermsVersion`, `LicenseVersion`, `AcceptedAt`).
-3. `site/CNAME` already contains `webbotauth.codeblinders.dev`. In Cloudflare DNS add a `CNAME` record `webbotauth` → `<GITHUB_OWNER>.github.io` (DNS only / grey cloud), set the GitHub Pages custom domain to `webbotauth.codeblinders.dev` and enable HTTPS.
+3. `site/CNAME` already contains `webbotauth.codeblinders.dev`. In Cloudflare DNS add a `CNAME` record `webbotauth` → `ald3nte.github.io` (DNS only / grey cloud), set the GitHub Pages custom domain to `webbotauth.codeblinders.dev` and enable HTTPS.
 4. Run a link check over `site/` and verify there are no visible placeholders or draft notices left (`Select-String -Path site\*.html,site\assets\*.js -Pattern '\[[A-Z_]+\]|Draft - pending'`).
 5. Optionally change the Pages workflow trigger from manual to `push` on `main` once the site is final.
