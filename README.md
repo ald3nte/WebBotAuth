@@ -352,7 +352,7 @@ WebBotAuth uses a **dual-license** model:
 
 - **Community License** — free for individuals for personal, educational, hobby
   and non-commercial open-source use, plus a 30-day evaluation period in any
-  organization. See `LICENSE-COMMUNITY.md`.
+  organization (including a production pilot). See `LICENSE-COMMUNITY.md`.
 - **Commercial License** — required for any business or organizational use,
   including companies, JDGs/sole proprietorships, freelancing, client work,
   internal business tools, paid products, SaaS and managed services. See
@@ -365,7 +365,7 @@ License. If unsure, commercial use requires the Commercial License.
 
 | Plan | Price | Who it is for | Get started |
 | --- | --- | --- | --- |
-| **Community** | Free | Individuals: personal, educational, hobby and non-commercial open-source use; 30-day evaluation in any organization | Use under `LICENSE-COMMUNITY.md` |
+| **Community** | Free | Individuals: personal, educational, hobby and non-commercial open-source use; 30-day evaluation in any organization (including a production pilot) | Use under `LICENSE-COMMUNITY.md` |
 | **Commercial Standard** | **$199 / year** per legal entity | Production business use, unlimited developers, updates and email support (initial response target 2 business days) | [Buy Commercial Standard](https://webbotauth.codeblinders.dev/pricing.html) or contact `sales@codeblinders.dev` |
 | **Commercial Enterprise** | **From $899 / year** | Priority support (1 business day), multi-entity coverage, integration support and custom terms | [Contact sales](mailto:sales@codeblinders.dev) |
 

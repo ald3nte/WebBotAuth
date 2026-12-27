@@ -14,10 +14,8 @@ full license text governs.
 
 1. **Community License (free)** — for natural persons using WebBotAuth for
    personal, educational, hobby or non-commercial open-source projects, and for
-   a 30-day evaluation in an organization. See `LICENSE-COMMUNITY.md`.
-   [OWNER CONFIRMATION REQUIRED: confirm whether the 30-day organizational
-   evaluation is limited to development/testing/evaluation or also permits
-   production use.]
+   a 30-day evaluation in an organization (including a production pilot). See
+   `LICENSE-COMMUNITY.md`.
 
 2. **Commercial License (paid)** — required for business or commercial use by a
    company, organization, sole proprietorship (JDG), or other legal entity,
@@ -36,7 +34,7 @@ Quick examples
 | --- | --- |
 | Individual building a personal bot, learning RFC 9421, or a hobby project | Community (free) |
 | Individual contributing to a non-commercial open-source project | Community (free) |
-| Organization evaluating WebBotAuth for up to 30 days | Community (free during evaluation) |
+| Organization evaluating WebBotAuth for up to 30 days (including a production pilot) | Community (free during evaluation) |
 | Individual or JDG using WebBotAuth for paid client work, freelancing or a revenue-generating side project | Commercial (paid) |
 | JDG or company using WebBotAuth in production, internally or in a product | Commercial (paid) |
 | SaaS, API service or managed platform that incorporates WebBotAuth | Commercial (paid) |

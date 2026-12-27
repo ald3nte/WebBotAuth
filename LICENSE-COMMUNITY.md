@@ -12,11 +12,10 @@ modification and redistribution are permitted only subject to this License.
    a) personal, educational or hobby projects, including open-source projects
       that are not commercial offerings;
    b) a trial or evaluation of up to thirty (30) calendar days in any
-      organization, to decide whether to purchase a Commercial License;
-      [OWNER CONFIRMATION REQUIRED: specify whether this evaluation is limited
-      to development, testing and evaluation, or also permits production use.
-      Until confirmed, the conservative interpretation is non-production
-      evaluation only.]
+      organization, including use in a production pilot or production
+      environment, solely to decide whether to purchase a Commercial License;
+      after the 30-day period, continued business or production use requires a
+      Commercial License;
    c) non-commercial research.
 
    Business or commercial use by or for the benefit of any company,
@@ -75,7 +74,8 @@ modification and redistribution are permitted only subject to this License.
    termination you must stop using and distributing the Software and destroy
    or remove copies in your possession or control, except to the extent
    applicable law requires retention. Transitioning from a permitted
-   evaluation to business or production use requires a Commercial License.
+   business or production use after the 30-day evaluation period requires a
+   Commercial License.
    [LEGAL REVIEW REQUIRED: termination and cure mechanics, and treatment of
    copies required for legal compliance.]
 
