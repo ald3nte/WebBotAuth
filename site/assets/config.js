@@ -15,10 +15,10 @@ window.WEBBOTAUTH_CONFIG = {
     clientToken: "",        // Paddle client-side token (test_... or live_...)
     priceId: ""             // Paddle price ID for Commercial Standard (pri_...)
   },
-  termsVersion: "[TERMS_VERSION]",
-  licenseVersion: "[LICENSE_VERSION]",
-  termsHash: "b21dc6ce7c92c0184a233450fd9edef269b3183e3aa7c6839de7438524728d96",
-  licenseHash: "371a008d0ea64ce38e8de157a9c8e04bb799ff5953fec92fc06ceb56aac402f9",
+  termsVersion: "2026-12-27",
+  licenseVersion: "2026-12-27",
+  termsHash: "d178e6304cff19b84cfc44aad727851197880bd817379e8ee66291e95a6a7380",
+  licenseHash: "6efbeace864512f5783c72c3aeeb84a26f1b679981d34c6822c29c3e4a6fb14e",
   salesEmail: "sales@codeblinders.dev",
   supportEmail: "support@codeblinders.dev"
 };

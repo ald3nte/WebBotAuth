@@ -3,9 +3,8 @@ WebBotAuth Commercial License
 
 Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
 
-License version: [LICENSE_VERSION] (draft)
-[DRAFT — pending legal review. Do not rely on this document as a final
-license until reviewed and approved by a lawyer.]
+License version: 2026-12-27
+Effective date: 2026-12-27
 
 This Commercial License is granted by Dawid Alejski, operating under the
 business name CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel,
@@ -60,8 +59,7 @@ transaction.
       within the Licensed Entity. External distribution of a modified Software
       library is permitted only as part of a compiled application under
       Section 3(a), not as a standalone library or competing SDK, unless
-      separately agreed in writing. [LEGAL REVIEW REQUIRED: scope of
-      derivative-work rights and redistribution of modified versions.]
+      separately agreed in writing.
    d) Employees and contractors: The Licensee may allow its employees and
       contractors to use the Software solely for the benefit of the Licensed
       Entity. The Licensee remains responsible for ensuring that such persons
@@ -88,8 +86,6 @@ transaction.
    d) use the Software in violation of applicable laws or export controls;
    e) distribute the Software in a way that competes with the Software as a
       standalone library, SDK or API product.
-   [LEGAL REVIEW REQUIRED: enforceability and precise scope of restrictions
-   (c), (e) and export-control clause (d).]
 
 5. FEES, TAXES AND RECORDS
    Fees are payable according to the Paddle checkout confirmation, purchase
@@ -101,11 +97,9 @@ transaction.
    (unless there is reasonable evidence of a material breach), and limited to
    information reasonably necessary to verify compliance without access to
    confidential information unrelated to the Software.
-   [LEGAL REVIEW REQUIRED: audit clause scope, notice mechanics and whether
-   the clause is enforceable in the target markets.]
-   [LEGAL REVIEW REQUIRED: confirm tax/invoicing treatment with the Seller's
-   accountant and Paddle terms; Paddle is merchant of record for purchases
-   through Paddle checkout.]
+   Fees are paid through Paddle checkout for purchases through Paddle checkout,
+   and Paddle as merchant of record handles applicable taxes and invoicing as
+   described in the Terms of Service.
 
 6. TERM, RENEWAL AND PERPETUAL FALLBACK
    The Term is the 12-month period stated in the purchase confirmation,
@@ -116,22 +110,17 @@ transaction.
    Unless the Order Form states otherwise, renewals are charged at the
    Licensor's then-current list price applicable at the time of renewal. The
    Licensor will give any advance notice of a price change required by
-   applicable law or the payment provider's terms. [LEGAL REVIEW REQUIRED:
-   confirm pre-renewal notice and price-change requirements under Polish/EU law
-   and Paddle policies.]
+   applicable law or the payment provider's terms.
    After the Term expires or is not renewed (and provided the Licensee has
    paid all fees due), the Licensee retains a perpetual fallback right to
    continue using the Delivered Versions under this Commercial License,
-   without new updates, new versions or support. [LEGAL REVIEW REQUIRED:
-   confirm this perpetual fallback wording and its interaction with
-   termination for breach.]
+   without new updates, new versions or support.
    The Licensor may terminate this License if the Licensee materially
    breaches it and fails to cure the breach within thirty (30) days of
    written notice. On termination for material breach, the Licensee's rights
    under this License, including the perpetual fallback right, may terminate
    to the extent permitted by law. Sections 4, 5, 7, 8, 9, 10 and 11 survive
-   termination to the extent applicable. [LEGAL REVIEW REQUIRED: termination
-   and survival mechanics.]
+   termination to the extent applicable.
 
 7. WARRANTY
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -145,8 +134,6 @@ transaction.
    Internet-Draft will remain backward-compatible or that the draft will be
    adopted as an RFC without changes. A separately signed agreement may
    contain negotiated warranty, support or security commitments.
-   [LEGAL REVIEW REQUIRED: warranty disclaimers, compatibility and IETF draft
-   disclaimers, and any non-waivable statutory guarantees.]
 
 8. LIMITATION OF LIABILITY
    TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
@@ -159,8 +146,6 @@ transaction.
    excluded or limited under applicable law, including liability for
    intentional misconduct, gross negligence, or mandatory rights of consumers
    where applicable.
-   [LEGAL REVIEW REQUIRED: limitation cap, exclusions, consumer/JDG
-   protections and mandatory liability exceptions under Polish/EU law.]
 
 9. THIRD-PARTY COMPONENTS
    The Software may include or depend on third-party components distributed
@@ -177,17 +162,13 @@ transaction.
     the Licensor's registered seat in Poland shall have exclusive jurisdiction
     over disputes, subject to mandatory law. Nothing in this clause deprives
     a consumer of mandatory protections or jurisdiction rights under
-    applicable law. [LEGAL REVIEW REQUIRED: governing law and jurisdiction
-    for customers in the EU, UK and USA; Rome I and Brussels I bis analysis;
-    whether the Licensor's seat is Witobel, Poland.]
+    applicable law.
 
 11. ENTIRE AGREEMENT AND SEVERABILITY
     This License, together with the applicable Order Form and any signed
     agreement, constitutes the entire agreement regarding the Software and
     supersedes prior representations. If any provision is held unenforceable,
     the remainder shall remain in effect to the extent permitted by law.
-    [LEGAL REVIEW REQUIRED: entire-agreement, order-of-precedence and
-    severability wording.]
 
 12. CONTACT
     For commercial licensing, contact sales@codeblinders.dev. Keep the

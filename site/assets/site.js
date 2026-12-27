@@ -72,13 +72,14 @@
       if (buyEnabled) { el.setAttribute("hidden", ""); } else { el.removeAttribute("hidden"); }
     });
 
-    // Checkout acceptance gate: both the purchaser confirmation and the
-    // Terms/License acceptance checkbox are required.
+    // Checkout acceptance gate: purchaser confirmation, Terms/License
+    // acceptance and the immediate-performance consent are all required.
     var accept = document.getElementById("accept-terms");
     var purchaser = document.getElementById("purchaser-confirm");
+    var consumerConsent = document.getElementById("consumer-consent");
     var continueBtn = document.getElementById("continue-to-checkout");
     var message = document.getElementById("checkout-message");
-    if (!accept || !purchaser || !continueBtn) { return; }
+    if (!accept || !purchaser || !consumerConsent || !continueBtn) { return; }
 
     function update() {
       if (!buyEnabled) {
@@ -90,14 +91,15 @@
         return;
       }
       if (message) { message.hidden = true; }
-      continueBtn.disabled = !(accept.checked && purchaser.checked);
+      continueBtn.disabled = !(accept.checked && purchaser.checked && consumerConsent.checked);
     }
 
     accept.addEventListener("change", update);
     purchaser.addEventListener("change", update);
+    consumerConsent.addEventListener("change", update);
 
     continueBtn.addEventListener("click", function () {
-      if (!accept.checked || !purchaser.checked || !buyEnabled) { return; }
+      if (!accept.checked || !purchaser.checked || !consumerConsent.checked || !buyEnabled) { return; }
 
       var acceptedAt = new Date().toISOString();
       var checkoutReference = newCheckoutReference();
@@ -114,6 +116,7 @@
             accepted_at: acceptedAt,
             checkout_reference: checkoutReference,
             purchaser_confirmed: true,
+            immediate_performance_consent: true,
             source: "website_checkout"
           }
         });

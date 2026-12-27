@@ -51,8 +51,6 @@ modification and redistribution are permitted only subject to this License.
       copyright holder. This does not restrict using AI-assisted coding tools
       to write applications that use the Software, provided you do not train
       such models on the Software's source code or artifacts.
-      [LEGAL REVIEW REQUIRED: scope and enforceability of the ML restriction
-      and the AI-assisted coding carve-out.]
    d) Trademarks: This License does not grant permission to use the trade
       names, trademarks, service marks or product names of the copyright
       holders, except as required for reasonable and customary use in
@@ -73,11 +71,8 @@ modification and redistribution are permitted only subject to this License.
    This License terminates automatically upon any breach of its terms. Upon
    termination you must stop using and distributing the Software and destroy
    or remove copies in your possession or control, except to the extent
-   applicable law requires retention. Transitioning from a permitted
-   business or production use after the 30-day evaluation period requires a
-   Commercial License.
-   [LEGAL REVIEW REQUIRED: termination and cure mechanics, and treatment of
-   copies required for legal compliance.]
+   applicable law requires retention. Continuing business or production use
+   after the 30-day evaluation period requires a Commercial License.
 
 5. NO WARRANTY AND LIMITATION OF LIABILITY
    TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED
@@ -87,13 +82,13 @@ modification and redistribution are permitted only subject to this License.
    HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
    ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-   [LEGAL REVIEW REQUIRED: consumer/non-waivable liability rules, if the
-   Community License could ever apply to a consumer in a way that triggers
-   mandatory rules.]
+   Nothing in this License excludes or limits liability that cannot be
+   excluded or limited under applicable law.
 
 6. GOVERNING LAW
-   [LEGAL REVIEW REQUIRED: governing law and jurisdiction clause to be added
-   after review; the License is currently silent on governing law.]
+   This License is governed by the laws of Poland, without regard to
+   conflict-of-law rules. Nothing in this License deprives a consumer of
+   mandatory protections under the law of the consumer's habitual residence.
 
 For commercial licensing, contact sales@codeblinders.dev or see
 https://webbotauth.codeblinders.dev/pricing.html.
