@@ -113,9 +113,12 @@ transaction.
    automatically for successive 12-month terms unless cancelled before the
    renewal date through Paddle or as stated in the Order Form. Updates, new
    versions and support are provided only during an active paid Term.
-   [OWNER CONFIRMATION REQUIRED: confirm the renewal price mechanism and
-   pre-renewal notice; these must match the Paddle configuration and the
-   Terms.]
+   Unless the Order Form states otherwise, renewals are charged at the
+   Licensor's then-current list price applicable at the time of renewal. The
+   Licensor will give any advance notice of a price change required by
+   applicable law or the payment provider's terms. [LEGAL REVIEW REQUIRED:
+   confirm pre-renewal notice and price-change requirements under Polish/EU law
+   and Paddle policies.]
    After the Term expires or is not renewed (and provided the Licensee has
    paid all fees due), the Licensee retains a perpetual fallback right to
    continue using the Delivered Versions under this Commercial License,
