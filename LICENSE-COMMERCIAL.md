@@ -103,9 +103,9 @@ transaction.
    confidential information unrelated to the Software.
    [LEGAL REVIEW REQUIRED: audit clause scope, notice mechanics and whether
    the clause is enforceable in the target markets.]
-   [OWNER CONFIRMATION REQUIRED: confirm tax/invoice treatment with your
-   accountant (Paddle merchant-of-record transactions vs direct Enterprise
-   invoices).]
+   [LEGAL REVIEW REQUIRED: confirm tax/invoicing treatment with the Seller's
+   accountant and Paddle terms; Paddle is merchant of record for purchases
+   through Paddle checkout.]
 
 6. TERM, RENEWAL AND PERPETUAL FALLBACK
    The Term is the 12-month period stated in the purchase confirmation,
