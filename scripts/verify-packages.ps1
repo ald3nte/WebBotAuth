@@ -53,7 +53,9 @@ foreach ($package in $packages) {
 
     $zip = [System.IO.Compression.ZipFile]::OpenRead($path)
     try {
-        $entries = $zip.Entries | ForEach-Object { $_.FullName }
+        # Normalize path separators: MSBuild on Windows can emit backslash-separated
+        # entry names, while NuGet/zip consumers on Linux expect forward slashes.
+        $entries = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
         $missing = @()
         foreach ($required in $expectedRootAssets) {
             if ($entries -notcontains $required) { $missing += $required }
@@ -110,7 +112,7 @@ foreach ($package in $packages) {
 
         $symbolZip = [System.IO.Compression.ZipFile]::OpenRead($symbolPath)
         try {
-            $symbolEntries = $symbolZip.Entries | ForEach-Object { $_.FullName }
+            $symbolEntries = $symbolZip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
             foreach ($tfm in @('net8.0', 'net9.0')) {
                 $pdb = "lib/$tfm/$($package.Assembly -replace '\.dll$', '.pdb')"
                 if ($symbolEntries -notcontains $pdb) {
