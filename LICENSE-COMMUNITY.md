@@ -1,11 +1,7 @@
 WebBotAuth Community License (Non-Commercial / Individuals)
 ===========================================================
 
-Copyright (c) 2026 WebBotAuth Contributors. All rights reserved.
-
-> [OWNER CONFIRMATION REQUIRED: confirm copyright holder / Licensor identity
-> before publication. This is a source-available license, not an OSI-approved
-> open-source license.]
+Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
 
 This Community License governs free use of WebBotAuth (the "Software"). It is
 a source-available license, not an OSI-approved open-source license. Use,

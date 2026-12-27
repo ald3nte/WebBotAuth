@@ -1,19 +1,15 @@
 WebBotAuth Commercial License
 =============================
 
-Copyright (c) 2026 WebBotAuth Contributors. All rights reserved.
+Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
 
 License version: [LICENSE_VERSION] (draft)
 [DRAFT — pending legal review. Do not rely on this document as a final
 license until reviewed and approved by a lawyer.]
 
-> [OWNER CONFIRMATION REQUIRED: confirm the identity of the Licensor and that
-> the Licensor owns or controls all rights in the Software. Recommended wording
-> once confirmed: "This Commercial License is granted by Dawid Alejski,
-> operating under the business name CODE BLINDERS DAWID ALEJSKI, Poland (the
-> 'Licensor')."]
-
-This Commercial License is granted by the Licensor to the legal entity
+This Commercial License is granted by Dawid Alejski, operating under the
+business name CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel,
+Poland, NIP 7773396742 (the "Licensor"), to the legal entity
 identified in the applicable purchase confirmation, license certificate or
 Enterprise Order Form (the "Licensed Entity" or "Licensee") that has paid the
 applicable commercial fee. These terms apply unless a separately signed
@@ -32,8 +28,8 @@ transaction.
    available to the Licensee during a paid term.
    "Term" means the paid 12-month period stated in the purchase confirmation,
    license certificate or Order Form, unless the Order Form states otherwise.
-   [OWNER CONFIRMATION REQUIRED: confirm the exact Licensor identity and
-   whether the standard Term is 12 months with automatic annual renewal.]
+   [OWNER CONFIRMATION REQUIRED: confirm whether the standard Term is 12
+   months with automatic annual renewal.]
 
 2. GRANT OF RIGHTS
    Subject to payment of the applicable fees and compliance with this License,

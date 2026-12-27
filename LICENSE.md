@@ -1,12 +1,7 @@
 WebBotAuth Dual License
 =======================
 
-Copyright (c) 2026 WebBotAuth Contributors. All rights reserved.
-
-> [OWNER CONFIRMATION REQUIRED: confirm the correct copyright holder /
-> Licensor, and confirm that the project owns or controls all rights in the
-> code, tests, documentation and other materials before publication. Do not
-> replace this notice until that is confirmed.]
+Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
 
 IMPORTANT: WebBotAuth is **source-available** software. It is **not**
 distributed under an OSI-approved open-source license. Use, modification and
