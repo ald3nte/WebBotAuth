@@ -3,7 +3,7 @@
 By submitting a contribution (code, documentation or other material) to WebBotAuth, you ("Contributor") agree to the following terms:
 
 1. You retain copyright ownership of your contribution.
-2. You grant `[SELLER_LEGAL_NAME]` and its successors a perpetual, worldwide, non-exclusive, royalty-free, irrevocable copyright and patent license to reproduce, modify, prepare derivative works of, publicly display, distribute and sublicense your contribution as part of WebBotAuth under both the WebBotAuth Community License and the WebBotAuth Commercial License (and any future versions of them).
+2. You grant `CODE BLINDERS DAWID ALEJSKI` and its successors a perpetual, worldwide, non-exclusive, royalty-free, irrevocable copyright and patent license to reproduce, modify, prepare derivative works of, publicly display, distribute and sublicense your contribution as part of WebBotAuth under both the WebBotAuth Community License and the WebBotAuth Commercial License (and any future versions of them).
 3. You represent that you are legally entitled to grant this license and that the contribution is your original work or you have included proper attribution and licenses for third-party material.
 4. To the extent permitted by applicable law, you waive any moral rights in the contribution that would prevent the uses above.
 5. Contributions are provided "AS IS", without warranty of any kind.
