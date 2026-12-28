@@ -45,6 +45,7 @@ app.UseWebBotAuth(options =>
     options.Policy = WebBotAuthRequestPolicy.RequireVerified;
 
     // Trust policy runs BEFORE any outbound directory fetch.
+    // Use hosts from provider documentation; see guide 00 for the live list checked 2026-12-28.
     options.Verification.AllowedAgentHosts = new[] { "chatgpt.com", ".trusted-partner.example" };
     // Or pin exact agent identifiers:
     // options.Verification.AllowedAgentIdentifiers = new[]
@@ -133,6 +134,8 @@ A valid signature only proves possession of a key. Without a trust policy, **any
 ```csharp
 options.Verification.AllowedAgentHosts = new[] { "chatgpt.com" };
 ```
+
+Need the actual host strings? See [00 — Start here: where do I get an agent's key directory?](00-start-here.md#where-do-i-get-an-agents-key-directory) for the live list checked 2026-12-28 (`chatgpt.com`, `agent.bot.goog`, `www.meta.com`, …), how to verify a directory with `curl`, and the compatibility notes for providers that send a bare origin or use non-thumbprint key IDs.
 
 - Entry without a leading dot: exact host match.
 - Entry starting with `.` (e.g. `.partner.example`): any strict subdomain (`eu.partner.example` matches; `evilpartner.example` and `partner.example` do not).

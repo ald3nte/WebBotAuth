@@ -27,6 +27,17 @@ All configured checks must pass (logical AND). A rejected agent gets `Outcome = 
 
 `WebBotAuthAgentUrl.IsWellKnown` is true only when the path is exactly `/.well-known/http-message-signatures-directory` and there is no trailing slash. Query parameters on that URL (e.g. `?tenant=eu`) still count as well-known.
 
+## Where do the host values come from?
+
+Use the operator's official documentation, not a guess. For `AllowedAgentHosts` take only the hostname — no `https://`, no path, no wildcard:
+
+```csharp
+// Examples of hosts that published a directory on 2026-12-28:
+options.Verification.AllowedAgentHosts = new[] { "chatgpt.com", "www.meta.com", "agent.bot.goog" };
+```
+
+The live key-directory table (with exact directory URLs, `curl` checks, providers without a directory, and current WebBotAuth 1.0.0 compatibility caveats) is in [00 — Start here](00-start-here.md#where-do-i-get-an-agents-key-directory). Remember that a host matching the allowlist is only permission to *try* verification; the directory fetch, key lookup, signature and directory-proof rules must still succeed.
+
 ## Recommended patterns
 
 ### 1. Known operators + signed directory proofs

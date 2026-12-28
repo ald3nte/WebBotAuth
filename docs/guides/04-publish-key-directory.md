@@ -6,6 +6,8 @@ Bots publish their public keys at an HTTPS URL named in `Signature-Agent`. The r
 https://<agent-host>/.well-known/http-message-signatures-directory
 ```
 
+In draft-01, the value your bot puts in `Signature-Agent` is the URL where the JWKS is served directly — normally the full well-known URL above. Some live agents send only `https://<agent-host>` and expect verifiers to append the well-known path; that older pattern is not automatically expanded by WebBotAuth 1.0.0's resolver. See [00 — Start here](00-start-here.md#reality-check-live-providers-vs-webbotauth-100s-strict-resolver) for the live compatibility snapshot.
+
 ## 1. Serve the directory in ASP.NET Core
 
 ```csharp

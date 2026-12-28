@@ -16,6 +16,7 @@
 - **It does not protect against a compromised signer host or leaked private key.**
 - **It does not assign URL identity to redistributed key material without a valid proof**; for direct resolution, possession of a well-known directory over TLS binds the URL to the domain. Check `DirectoryResponseSigned` when you require Appendix B proof for the specific key.
 - **It does not stop replay of signatures without a nonce.** Built-in signing generates a nonce, but you should enable `RequireNonce = true` for policy requiring every agent to send one, and use a shared replay cache in multi-instance deployments.
+- **It does not make non-conforming live agents conform.** WebBotAuth 1.0.0 implements draft-01 strictly. Some live operators send a bare origin in `Signature-Agent` instead of the directory URL, use short non-thumbprint `kid` values, or sign directory responses without the draft-01 proof coverage. The default resolver rejects those variations. See [00 — Start here](00-start-here.md#reality-check-live-providers-vs-webbotauth-100s-strict-resolver) for the live compatibility table, workaround and fallback guidance.
 
 ## Standards status
 

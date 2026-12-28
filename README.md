@@ -18,6 +18,18 @@ SSRF-hardened key discovery.
 
 ---
 
+## New to Web Bot Auth? Start here
+
+Web Bot Auth lets bots and AI agents prove who sent a request. The agent signs each request with a private key, and its operator publishes the matching public keys in a public **key directory** on its own HTTPS domain. Your app checks the signature, so a random script can no longer pose as a known agent just by copying a `User-Agent` header.
+
+**WebBotAuth** handles the hard parts in .NET: RFC 9421 signatures, key directories, SSRF-safe fetching, replay protection, trust allowlists and ASP.NET Core / `HttpClient` integration. It verifies **identity** — it is not a CAPTCHA, WAF or "good bot" score, and it only works for agents that sign requests and publish keys.
+
+- **[Start here: plain-language brief, live provider key directories (checked 2026-12-28), and what to do when an agent has no directory](docs/guides/00-start-here.md)**
+- [Quickstart](docs/guides/01-quickstart.md) — run the offline demo in five minutes
+- [Trust policy and allowlists](docs/guides/07-trust-policy.md) — decide which verified agents you actually trust
+
+---
+
 ## Why this library exists
 
 Verified bot traffic became a first-class web infrastructure requirement in 2025–2026:
@@ -306,7 +318,7 @@ Consumers on .NET 10 use the `net9.0` assets. No `global.json` is required.
 
 ## Documentation
 
-- [Guides](docs/guides/README.md): quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies and security model.
+- [Guides](docs/guides/README.md): plain-language brief and live agent directories, quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies and security model.
 - [Releasing](docs/RELEASING.md): trusted publishing, release runbook and landing page deployment.
 - [Security policy](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [CLA](CLA.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)

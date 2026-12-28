@@ -2,6 +2,8 @@
 
 This guide runs entirely offline and takes about five minutes. You will sign a request, verify it, see four attack scenarios rejected, and round-trip a signed key directory.
 
+New to Web Bot Auth, or looking for a live provider's key directory URL / `AllowedAgentHosts` value? Read [00 — Start here](00-start-here.md) first for the plain-language brief, live directory table and current compatibility notes.
+
 ## Prerequisites
 
 - .NET SDK 9.0 or later (builds the `net8.0` and `net9.0` targets).
