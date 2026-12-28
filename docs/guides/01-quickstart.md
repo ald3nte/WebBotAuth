@@ -100,6 +100,33 @@ Bot (private key)                                   Origin
                                               Verified / Invalid / Unverified / NotSigned
 ```
 
+## Optional: record your Commercial License ID in code
+
+Commercial customers can record the certificate number (for example `WBA-2026-0001`) in WebBotAuth options for audit. `LicenseId` is **informational only**: the library does not validate it, does not contact any server, and does not block Community or evaluation use.
+
+**ASP.NET Core — verification middleware (`UseWebBotAuth`):**
+
+```csharp
+app.UseWebBotAuth(options =>
+{
+    options.LicenseId = "WBA-2026-0001"; // from your license certificate
+    options.Policy = WebBotAuthRequestPolicy.RequireVerified;
+});
+```
+
+**HttpClient — signing handler (`WebBotAuthSigningHandlerOptions`):**
+
+```csharp
+using var signingHandler = new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions
+{
+    LicenseId = "WBA-2026-0001", // from your license certificate
+    Key = privateKey,
+    SignatureAgent = agentUrl,
+});
+```
+
+The same property is available on `WebBotAuthDirectoryOptions` (resolver), `WebBotAuthDirectoryEndpointOptions`, `WebBotAuthSigningOptions` and `WebBotAuthVerificationOptions`.
+
 ## Next steps
 
 - [Security model and limitations](10-security-model-and-compatibility.md) — what this does and does not guarantee.
