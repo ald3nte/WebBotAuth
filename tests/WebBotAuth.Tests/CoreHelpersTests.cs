@@ -172,7 +172,9 @@ public sealed class CoreHelpersTests
     }
 
     [Theory]
-    [InlineData("https://example.com", "https://example.com/", "https://example.com/")]
+    [InlineData("https://example.com", "https://example.com/.well-known/http-message-signatures-directory", "https://example.com/.well-known/http-message-signatures-directory")]
+    [InlineData("https://example.com?x=1", "https://example.com/.well-known/http-message-signatures-directory?x=1", "https://example.com/.well-known/http-message-signatures-directory")]
+    [InlineData("https://example.com/", "https://example.com/.well-known/http-message-signatures-directory", "https://example.com/.well-known/http-message-signatures-directory")]
     [InlineData("HTTPS://Example.COM:443/a/./b/../c?b=2&a=%7e", "https://example.com/a/c?b=2&a=~", "https://example.com/a/c")]
     [InlineData("https://example.com:8443/path?x=%2f%41", "https://example.com:8443/path?x=%2FA", "https://example.com:8443/path")]
     [InlineData("https://example.com/a%20b/", "https://example.com/a%20b/", "https://example.com/a%20b/")]
@@ -213,6 +215,10 @@ public sealed class CoreHelpersTests
         Assert.False(trailing!.IsWellKnown);
         Assert.True(WebBotAuthAgentUrls.TryCreate("https://example.com/directory", out var normal, out _));
         Assert.False(normal!.IsWellKnown);
+        Assert.True(WebBotAuthAgentUrls.TryCreate("https://example.com", out var origin, out _));
+        Assert.True(origin!.IsWellKnown);
+        Assert.Equal("https://example.com/.well-known/http-message-signatures-directory", origin.Identifier);
+        Assert.Equal("https://example.com/.well-known/http-message-signatures-directory", origin.FetchUri.AbsoluteUri);
     }
 
     [Fact]

@@ -33,7 +33,7 @@ Rules and behaviour:
 | `unsupported_message_kind` | A response was signed instead of a request | This profile verifies requests only |
 | `missing_required_parameter` | Missing or wrong-typed `created`, `expires`, `keyid` or `tag` | Profile requires integer `created`/`expires` and string `keyid`/`tag` |
 | `invalid_parameter` | `created >= expires`, out-of-range timestamp, non-string `alg`, etc. | Fix clock/signing options/parameter types |
-| `invalid_keyid` | `keyid` is not a 43-character base64url SHA-256 thumbprint | Use `JsonWebKey.ComputeThumbprint()` (default); do not set a custom `KeyId` |
+| `invalid_keyid` | `keyid` is empty/too long, or not a 43-character base64url SHA-256 thumbprint when `StrictDraft01 = true` | Use a thumbprint or an operator key label (`kid`); strict mode requires a thumbprint |
 | `invalid_tag` | `tag` is not `web-bot-auth` | Signer sets the correct tag by default |
 | `signature_created_in_future` | `created` is later than `now + AllowedClockSkew` | Synchronize clocks (NTP); check time zones |
 | `signature_expired` | `now > expires + AllowedClockSkew` | Generate a fresh signature; check clock skew |
@@ -52,8 +52,8 @@ Rules and behaviour:
 | `content_digest_usage_invalid` | `content-digest` covered with `req` or `tr` on a request | Cover `content-digest` without those parameters |
 | `signature_base_error` | Signature base cannot be derived (missing covered header, invalid component parameter, duplicate equivalent component, etc.) | Align covered components with the actual request; duplicate identifier with reordered parameters is rejected per RFC 9421 |
 | `key_resolution_failed` | Directory fetch or validation failed (DNS, TLS, timeout, redirect, media type, SSRF block, invalid directory signature) | Check `Signature-Agent` URL, public HTTPS, egress, content type, directory proof |
-| `key_not_found` | Directory fetched but no valid key for `keyid` (or key filtered by `use`/`nbf`/`exp`) | Publish the key; in well-known directories `kid` must equal thumbprint |
-| `invalid_key` | Key malformed or computed thumbprint differs from `keyid` | Fix JWK; ensure `kid` is the thumbprint |
+| `key_not_found` | Directory fetched but no valid key for `keyid` (or key filtered by `use`/`nbf`/`exp`; strict well-known directories require thumbprint `kid`; ambiguous `kid` labels are rejected) | Publish the key; check thumbprint/`kid` and key validity |
+| `invalid_key` | Key malformed or resolved key thumbprint/`kid` does not match `keyid` | Fix JWK; use the thumbprint or the exact key label |
 | `test_key_rejected` | Key matches a published RFC 9421 test key | Do not use published test keys in production; disable rejection only in tests |
 | `incompatible_key` | Key type/curve does not match algorithm | Match key and algorithm (e.g. EC P-256 → `ecdsa-p256-sha256`) |
 | `signature_mismatch` | Cryptographic verification failed | Do not modify covered fields after signing; check key and proxy/canonicalization |

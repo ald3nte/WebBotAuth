@@ -41,7 +41,7 @@ public sealed class WebBotAuthDraftVectorTests
         Assert.Equal("sig2", signature.Label);
         Assert.Equal(RsaKeyId, signature.KeyId);
         Assert.Equal(HttpSignatureAlgorithm.RsaPssSha512, signature.Algorithm);
-        Assert.Equal("https://signature-agent.test/", signature.AgentIdentifier);
+        Assert.Equal("https://signature-agent.test/.well-known/http-message-signatures-directory", signature.AgentIdentifier);
         Assert.Equal(CreatedAt.ToUnixTimeSeconds(), signature.Created);
         Assert.Equal(4889289600, signature.Expires);
         Assert.False(signature.DirectoryResponseSigned);

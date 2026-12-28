@@ -29,7 +29,7 @@ Think of it as a passport, not a security guard: the signature proves who signed
 - **It does not recognise a model or brand by itself.** You decide which agent hosts/identifiers you trust. WebBotAuth checks the cryptography; your allowlist decides whether `chatgpt.com` or `agent.bot.goog` is welcome.
 - **It does not replace authorization.** `Verified` means "signed by a key published at this URL", not "may read customer data" or "can ignore rate limits". Keep authentication, permissions and quotas.
 - **It is not a WAF, CAPTCHA, IP reputation system or analytics tool.** Keep normal bot protection for everything else.
-- **It is not magic for agents that use non-standard formats.** See [Reality check](#reality-check-live-providers-vs-webbotauth-100s-strict-resolver) below for current live-provider caveats.
+- **It does not require you to learn provider quirks.** WebBotAuth accepts full directory URLs and origin-only `Signature-Agent` values, verifies the directory-proof shapes deployed by live operators, and supports operator key labels such as Google's short `kid` out of the box. You configure trust policy, not format workarounds. Use `StrictDraft01` if you need draft-01-only syntax.
 
 ---
 
@@ -57,7 +57,7 @@ Think of it as a passport, not a security guard: the signature proves who signed
 
 2. **The agent signs the request.** The signature covers the parts listed in `Signature-Input`, for example `@authority` (the host), `@method`, `@path`, and its own `signature-agent` header. If a request has a body, a `Content-Digest` header lets the verifier check the body was not changed.
 
-3. **Your app reads `Signature-Agent`.** It tells the verifier where the agent's public keys live. In the current draft (`draft-ietf-webbotauth-httpsig-protocol-01`), this value is the directory URL itself. Older deployments and some live operators send only the origin (for example `https://chatgpt.com`) and expect the verifier to append the well-known path — see the reality check below.
+3. **Your app reads `Signature-Agent`.** It tells the verifier where the agent's public keys live. Draft-01 uses the directory URL itself; some live operators send only the origin (for example `https://chatgpt.com`). WebBotAuth accepts both and automatically resolves an origin-only value to `/.well-known/http-message-signatures-directory` on that host.
 
 4. **Trust is checked before any network call.** WebBotAuth checks `AllowedAgentHosts` / `AllowedAgentIdentifiers` first. An unknown host is rejected with `untrusted_signature_agent` and its directory is never fetched. This is both policy and SSRF protection.
 
@@ -111,7 +111,7 @@ All rows below returned `200` with `Content-Type: application/http-message-signa
 
 **OpenAI note:** `openai.com` is **not** the ChatGPT cloud browser directory. OpenAI's crawlers (GPTBot, OAI-SearchBot, etc.) are separate from the signed cloud browser; the directory lives on `chatgpt.com`.
 
-**Google note:** Google calls its Web Bot Auth usage experimental and signs only a subset of `Google-Agent` requests. Its directory and header format have compatibility caveats; read the reality check before relying on it.
+**Google note:** Google calls its Web Bot Auth usage experimental and signs only a subset of `Google-Agent` requests. WebBotAuth handles Google's origin-only `Signature-Agent`, short non-thumbprint `kid` labels and directory proof automatically.
 
 ### Live directories checked — no directory found at these hosts
 
@@ -168,8 +168,8 @@ Quick checklist for a directory:
 - [ ] `200 OK`, no redirect
 - [ ] Correct media type
 - [ ] JSON `keys` array, asymmetric keys only (Ed25519, ECDSA or RSA)
-- [ ] In a draft-01 well-known directory, each `kid` equals the key's JWK SHA-256 thumbprint
 - [ ] Directory response proof verifies if you require possession proofs (`RequireProofForUse`)
+- [ ] In strict draft-01 mode (`StrictDraft01 = true`), each well-known `kid` equals the key's JWK SHA-256 thumbprint
 - [ ] Keys have sensible `use`, `nbf`/`exp` values (if present)
 
 ### How to find the host for a new provider
@@ -196,7 +196,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddWebBotAuthDirectoryResolver(options =>
 {
     // Default ValidatePresent checks directory proofs when the provider sends one.
-    // RequireProofForUse is stricter: only keys with a valid draft-01 proof are usable.
+    // RequireProofForUse is stricter: only keys carrying a valid possession proof are usable.
     options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.ValidatePresent;
 });
 
@@ -262,87 +262,22 @@ Use a layered fallback:
 
 ---
 
-## Reality check: live providers vs WebBotAuth 1.0.0's strict resolver
+## Live provider compatibility (built in)
 
-WebBotAuth 1.0.0 implements **draft-01 strictly**. The live ecosystem still has earlier variations, so the directory **existing** does not automatically mean the built-in resolver can fetch and validate it today.
+You do not have to configure provider-specific workarounds. WebBotAuth verifies the formats live operators actually send, cryptographically and with the same security checks:
 
-Three differences matter:
+- **`Signature-Agent` styles:** full directory URL (draft-01), legacy bare String (`"https://chatgpt.com"`), Dictionary origin (`g="https://agent.bot.goog"`), and Dictionary full URL. Origin-only values resolve to the well-known directory on the same host; `AllowedAgentHosts` and `AllowedAgentIdentifiers` work consistently.
+- **Directory proof shapes:** draft-01 (`@authority;req` + `content-digest`), legacy `@authority;req` without a digest (Meta, DuckDuckGo, Exa, Google, Fossick, Muse), and request-style `@authority` proofs (You.com, Browserbase). Signatures, timestamps, algorithms, key matching and any covered `content-digest` are still verified.
+- **Key IDs:** RFC 7638 thumbprints or operator key labels such as Google's six-character `kid` values. Matching is thumbprint-first and only falls back to a unique exact `kid`; ambiguous labels are rejected.
+- **Default policy:** `ValidatePresent` and `RequireProofForUse` both resolve all 11 live directories listed above, including the origin-only and legacy-proof providers. `SignaturePolicy = Ignore` remains available as an explicit escape hatch but is not needed for live providers.
 
-1. **Bare-origin `Signature-Agent`.** Draft-01 expects `Signature-Agent` to be the directory URL itself. Some live services (OpenAI's cloud browser in its published examples, Google-Agent) send only an origin such as `https://chatgpt.com` or `https://agent.bot.goog` and expect the verifier to append `/.well-known/http-message-signatures-directory`. WebBotAuth 1.0.0 fetches the URL as sent, so an origin-only value returns HTML and key resolution fails.
-2. **Non-draft directory proofs.** Meta, DuckDuckGo, Exa, You.com and others sign their directory responses, but their proof may omit `content-digest` or `@authority;req` required by draft-01. The default `ValidatePresent` rejects those; `SignaturePolicy = Ignore` accepts the key set over HTTPS without validating the directory response proof.
-3. **Non-thumbprint `kid`.** Google's directory uses short `kid` values (for example `mhxuPw`) instead of RFC 7638 thumbprints. The built-in resolver rejects a well-known directory whose `kid` is not the key thumbprint.
+Live check (2026-12-28) using [`samples/WebBotAuth.ProviderCheck`](../../samples/WebBotAuth.ProviderCheck/Program.cs): all 11 providers returned `Found (proof OK)` with `ValidatePresent`, with `RequireProofForUse`, and when called with the origin-only URL. Some directories sign only specific keys with a possession proof; if a provider does not prove every key, the default `ValidatePresent` is the most compatible choice.
 
-### Matrix: directory resolution with WebBotAuth 1.0.0 (checked 2026-12-28)
+### If you want strict draft-01 only
 
-Tested by calling `WebBotAuthDirectoryKeyResolver.ResolveAsync` against each live directory URL with a key ID from that directory.
+Set `StrictDraft01 = true` on `WebBotAuthVerificationOptions` and/or `WebBotAuthDirectoryOptions` to restore strict draft-01 syntax: thumbprint `keyid` required, non-thumbprint `kid` rejected in well-known directories, and directory proofs must use strict draft-01 coverage (`@authority;req` + `content-digest`). The default is `false` (interoperable).
 
-| Directory URL used | Default (`ValidatePresent` / `RequireProofForUse`) | `SignaturePolicy = Ignore` | Note |
-| --- | --- | --- | --- |
-| `https://chatgpt.com/.well-known/…` | ✅ Found (proof valid) | ✅ Found | Works when the request carries the full well-known URL |
-| `https://chatgpt.com` (bare origin) | ❌ `Content-Type 'text/html'` | ❌ same | Built-in resolver does not append the well-known path |
-| `https://www.meta.com/.well-known/…` | ❌ proof must cover `content-digest` | ✅ Found | Use `www.meta.com`, not redirecting `meta.com` |
-| `https://agent.bot.goog/.well-known/…` | ❌ `kid` is not a thumbprint | ❌ same | Not supported by the built-in resolver in 1.0.0 |
-| `https://you.com/.well-known/…` | ❌ proof must cover `@authority;req` | ✅ Found | |
-| `https://assistbot.duckduckgo.com/.well-known/…` | ❌ proof must cover `content-digest` | ✅ Found | |
-| `https://crawler.exa.ai/.well-known/…` | ❌ proof must cover `content-digest` | ✅ Found | |
-| `https://shapbot.parallel.ai/.well-known/…` | ✅ Found | ✅ Found | |
-| `https://www.browserbase.com/.well-known/…` | ❌ proof must cover `@authority;req` | ✅ Found | |
-| `https://muse.ai/.well-known/…` | ❌ proof must cover `content-digest` | ✅ Found | |
-| `https://fossick.bot/.well-known/…` | ❌ proof must cover `content-digest` | ✅ Found | |
-| `https://enfilade.guide/.well-known/…` | ✅ Found | ✅ Found | |
-
-`SignaturePolicy = Ignore` still uses HTTPS, host allowlisting, SSRF protection, bounded responses and the request signature itself — but it no longer checks the directory response's possession proof. Use it only when you accept that trade-off for a provider you trust, and prefer strict validation when the provider supports it.
-
-### Workaround for providers that send a bare origin
-
-If a trusted provider sends only `https://<host>` in `Signature-Agent` and publishes keys at `/.well-known/http-message-signatures-directory`, you can map the origin to the well-known URL with a small `IWebBotAuthKeyResolver` wrapper. The trust allowlist still checks the original host first.
-
-```csharp
-using WebBotAuth;
-
-public sealed class OriginAwareDirectoryResolver(WebBotAuthDirectoryKeyResolver inner)
-    : IWebBotAuthKeyResolver, IDisposable
-{
-    public ValueTask<WebBotAuthKeyResolution> ResolveAsync(
-        Uri agentUrl,
-        string keyId,
-        CancellationToken cancellationToken = default)
-    {
-        if (agentUrl.AbsolutePath == "/" && string.IsNullOrEmpty(agentUrl.Query))
-        {
-            var directoryUri = new UriBuilder(agentUrl)
-            {
-                Path = WebBotAuthAgentUrls.WellKnownPath,
-                Query = string.Empty,
-            }.Uri;
-            return inner.ResolveAsync(directoryUri, keyId, cancellationToken);
-        }
-
-        return inner.ResolveAsync(agentUrl, keyId, cancellationToken);
-    }
-
-    public void Dispose() => inner.Dispose();
-}
-```
-
-Register it instead of `AddWebBotAuthDirectoryResolver()`:
-
-```csharp
-builder.Services.AddSingleton<IWebBotAuthKeyResolver>(_ =>
-    new OriginAwareDirectoryResolver(new WebBotAuthDirectoryKeyResolver(
-        new WebBotAuthDirectoryOptions
-        {
-            // Keep ValidatePresent for OpenAI's compliant directory.
-            // Use Ignore for providers whose directory proof is non-draft-01 (Meta, You.com, ...).
-            SignaturePolicy = WebBotAuthDirectorySignaturePolicy.ValidatePresent,
-        })));
-```
-
-Caveats for this workaround:
-
-- `AllowedAgentIdentifiers` sees the original `Signature-Agent` value (`https://chatgpt.com/` for an origin-only request), so prefer `AllowedAgentHosts` when using origin-only providers.
-- This is a bridge for the current transition period. Remove it when the provider sends the full directory URL, or when a newer WebBotAuth version adds native compatibility.
-- Google-Agent is not fixed by this wrapper alone: it also needs the short-`kid` and proof differences handled. Keep Google's documented IP/User-Agent fallback until support is added.
+Security boundaries do not change: you still need an explicit `AllowedAgentHosts` / `AllowedAgentIdentifiers` allowlist in production, SSRF/redirect/media-type/size limits stay on, and test keys, bad signatures, bad digests and expired proofs are rejected.
 
 ---
 
@@ -352,7 +287,7 @@ Caveats for this workaround:
 - [ ] Read the provider's official documentation; do not guess the host.
 - [ ] Verify the directory with `curl` (200, correct media type, JSON `keys`).
 - [ ] Configure an explicit `AllowedAgentHosts` or `AllowedAgentIdentifiers`; never use `*.com` or `*`.
-- [ ] Check the compatibility matrix before relying on an origin-only or non-thumbprint provider.
+- [ ] Use the default interoperable mode; set `StrictDraft01 = true` only if your compliance policy requires strict draft-01 syntax.
 - [ ] Keep fallback verification (IP/UA/auth/rate limits) for unsigned and unsupported agents.
 - [ ] Handle `Verified`, `Invalid`, `Unverified` and `NotSigned` separately.
 - [ ] Log `Outcome`, `Code`, `AgentIdentifier` and `KeyId`; never log private keys or full request bodies.

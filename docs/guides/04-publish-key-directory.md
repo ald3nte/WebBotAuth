@@ -6,7 +6,7 @@ Bots publish their public keys at an HTTPS URL named in `Signature-Agent`. The r
 https://<agent-host>/.well-known/http-message-signatures-directory
 ```
 
-In draft-01, the value your bot puts in `Signature-Agent` is the URL where the JWKS is served directly — normally the full well-known URL above. Some live agents send only `https://<agent-host>` and expect verifiers to append the well-known path; that older pattern is not automatically expanded by WebBotAuth 1.0.0's resolver. See [00 — Start here](00-start-here.md#reality-check-live-providers-vs-webbotauth-100s-strict-resolver) for the live compatibility snapshot.
+In draft-01, the value your bot puts in `Signature-Agent` is the URL where the JWKS is served directly — normally the full well-known URL above. WebBotAuth also accepts origin-only values and resolves them to the well-known directory automatically, and its signing handler normalizes an origin `SignatureAgent` to the full directory URL. Publishing the full URL keeps you compatible with strict draft-01 verifiers too. See [00 — Start here](00-start-here.md#live-provider-compatibility-built-in) for details.
 
 ## 1. Serve the directory in ASP.NET Core
 
@@ -89,7 +89,7 @@ Because clients pin signatures by `keyid` (thumbprint), two keys can coexist saf
 
 | Problem | Error seen by verifiers | Fix |
 | --- | --- | --- |
-| `kid` in a well-known directory is not the key thumbprint | Directory fetch fails: `A key in a well-known directory has a kid that is not its JWK SHA-256 thumbprint` | Let the endpoint build the JWKS (it sets `kid` itself) |
+| `kid` in a well-known directory is not the key thumbprint | Strict draft-01 verifiers (including `StrictDraft01 = true`) reject it; interoperable WebBotAuth accepts operator key labels | Let the endpoint build the JWKS (it sets `kid` to the thumbprint) for widest compatibility |
 | Symmetric (`oct`) key in directory | Directory fetch fails: symmetric keys are forbidden | Publish asymmetric keys only |
 | Wrong content type | `Directory response has an unacceptable Content-Type` | Serve `application/http-message-signatures-directory+json` on the well-known path |
 | HTTP instead of HTTPS | `Signature-Agent URL must use the https scheme` | Use HTTPS with a trusted certificate |

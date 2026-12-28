@@ -112,7 +112,12 @@ public sealed class WebBotAuthSigningHandler : DelegatingHandler
             ? (_options.IncludeContentDigest ? body : null)
             : (_options.IncludeEmptyContentDigest ? body : null);
 
-        var member = WebBotAuthSigner.FormatSignatureAgentMember(_options.Signing.Label, _options.SignatureAgent);
+        if (!WebBotAuthAgentUrls.TryCreate(_options.SignatureAgent, out var normalizedAgent, out var agentError))
+        {
+            throw new InvalidOperationException(agentError ?? "The configured Signature-Agent URL is invalid.");
+        }
+
+        var member = WebBotAuthSigner.FormatSignatureAgentMember(_options.Signing.Label, normalizedAgent!.FetchUri);
         message.Headers.Add(WebBotAuthConstants.SignatureAgentHeader, member);
 
         var signed = _options.Signer is not null

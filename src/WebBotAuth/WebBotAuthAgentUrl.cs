@@ -52,6 +52,14 @@ public static class WebBotAuthAgentUrls
         var path = "/" + NormalizePercentEncoding(rawPath.TrimStart('/'));
         var query = NormalizePercentEncoding(rawQuery);
 
+        // Legacy/deployed agents commonly send only the origin (for example "https://chatgpt.com")
+        // and expect the verifier to resolve the well-known directory on that host. Treat a root
+        // path as an origin-only reference and canonicalize it to the well-known directory URL.
+        if (string.Equals(path, "/", StringComparison.Ordinal))
+        {
+            path = WellKnownPath;
+        }
+
         var identifier = schemeAndServer + path;
         var fetch = query.Length > 0 ? identifier + "?" + query : identifier;
         if (!Uri.TryCreate(fetch, UriKind.Absolute, out var fetchUri))

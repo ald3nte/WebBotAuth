@@ -186,9 +186,16 @@ public sealed class WebBotAuthVerifier
             return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.InvalidTag, "The 'tag' parameter must be 'web-bot-auth'.");
         }
 
-        if (!IsThumbprint(keyIdValue))
+        if (_options.StrictDraft01)
         {
-            return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.InvalidKeyId, "The 'keyid' parameter must be a base64url JWK SHA-256 thumbprint.");
+            if (!IsThumbprint(keyIdValue))
+            {
+                return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.InvalidKeyId, "The 'keyid' parameter must be a base64url JWK SHA-256 thumbprint.");
+            }
+        }
+        else if (keyIdValue.Length is 0 or > 256)
+        {
+            return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.InvalidKeyId, "The 'keyid' parameter must be a non-empty string of at most 256 characters.");
         }
 
         if (createdValue is < 0 or > MaxUnixSeconds || expiresValue is < 0 or > MaxUnixSeconds)
@@ -358,9 +365,10 @@ public sealed class WebBotAuthVerifier
             return Fail(WebBotAuthOutcome.Unverified, WebBotAuthReasonCodes.InvalidKey, ex.Message);
         }
 
-        if (!string.Equals(actualThumbprint, keyIdValue, StringComparison.Ordinal))
+        if (!string.Equals(actualThumbprint, keyIdValue, StringComparison.Ordinal)
+            && (_options.StrictDraft01 || !string.Equals(key.Kid, keyIdValue, StringComparison.Ordinal)))
         {
-            return Fail(WebBotAuthOutcome.Unverified, WebBotAuthReasonCodes.InvalidKey, "The resolved key thumbprint does not match the keyid parameter.");
+            return Fail(WebBotAuthOutcome.Unverified, WebBotAuthReasonCodes.InvalidKey, "The resolved key does not match the keyid parameter.");
         }
 
         if (_options.RejectKnownTestKeys && KnownTestKeys.IsKnownTestKey(key))

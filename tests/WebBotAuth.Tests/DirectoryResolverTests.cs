@@ -343,15 +343,28 @@ public sealed class DirectoryResolverTests
     }
 
     [Fact]
-    public async Task Resolve_WellKnownDirectory_RequiresKidToBeThumbprint()
+    public async Task Resolve_WellKnownDirectory_AcceptsOperatorKidLabels_AndStrictModeRequiresThumbprint()
     {
         var time = new ManualTimeProvider(T0);
 
-        // A published key whose kid is not its thumbprint makes the whole well-known directory invalid.
+        // A published key whose operator label is not its thumbprint is accepted in the default
+        // interoperable mode; strict draft-01 mode rejects the directory.
         var wrongKid = Key1.Value.ToPublic();
-        wrongKid.Kid = Key2.Value.ComputeThumbprint();
+        wrongKid.Kid = "operator-label";
         using (var handler = new StubHttpMessageHandler(_ => Ok(Jwks(wrongKid))))
         using (var resolver = new WebBotAuthDirectoryKeyResolver(Options(handler: handler, time: time), handler, time))
+        {
+            var result = await resolver.ResolveAsync(new Uri(WellKnownUrl), wrongKid.ComputeThumbprint());
+            Assert.True(result.Status == WebBotAuthKeyResolutionStatus.Found, result.Error);
+            var byOperatorLabel = await resolver.ResolveAsync(new Uri(WellKnownUrl), "operator-label");
+            Assert.True(byOperatorLabel.Status == WebBotAuthKeyResolutionStatus.Found, byOperatorLabel.Error);
+        }
+
+        using (var handler = new StubHttpMessageHandler(_ => Ok(Jwks(wrongKid))))
+        using (var resolver = new WebBotAuthDirectoryKeyResolver(
+            Options(handler: handler, time: time, configure: options => options.StrictDraft01 = true),
+            handler,
+            time))
         {
             var result = await resolver.ResolveAsync(new Uri(WellKnownUrl), wrongKid.ComputeThumbprint());
             Assert.Equal(WebBotAuthKeyResolutionStatus.Failed, result.Status);
@@ -367,9 +380,8 @@ public sealed class DirectoryResolverTests
             var result = await resolver.ResolveAsync(new Uri(WellKnownUrl), Key1.Value.ComputeThumbprint());
             Assert.Equal(WebBotAuthKeyResolutionStatus.Found, result.Status);
 
-            // In a well-known directory the lookup is by thumbprint only.
-            var byOldKid = await resolver.ResolveAsync(new Uri(WellKnownUrl), "some-kid");
-            Assert.Equal(WebBotAuthKeyResolutionStatus.NotFound, byOldKid.Status);
+            var byUnknown = await resolver.ResolveAsync(new Uri(WellKnownUrl), "some-kid");
+            Assert.Equal(WebBotAuthKeyResolutionStatus.NotFound, byUnknown.Status);
         }
     }
 

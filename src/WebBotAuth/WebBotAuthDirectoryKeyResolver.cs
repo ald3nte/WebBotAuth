@@ -52,6 +52,12 @@ public sealed class WebBotAuthDirectoryOptions
     /// <summary>Reject published RFC 9421 test keys, including keys published in directories.</summary>
     public bool RejectKnownTestKeys { get; set; } = true;
 
+    /// <summary>
+    /// Enforce strict draft-01 directory rules only: well-known key IDs must be thumbprints and directory
+    /// proofs must use the strict draft-01 coverage/profile. Defaults to false for live interoperability.
+    /// </summary>
+    public bool StrictDraft01 { get; set; }
+
     internal void Validate()
     {
         if (RequestTimeout < TimeSpan.FromMilliseconds(100) || RequestTimeout > TimeSpan.FromMinutes(2))
@@ -462,7 +468,7 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                     return FetchOutcome.Failed("Key directories must not publish symmetric keys.");
                 }
 
-                if (wellKnown && key.Kid is not null && !string.Equals(key.Kid, key.ComputeThumbprint(), StringComparison.Ordinal))
+                if (_options.StrictDraft01 && wellKnown && key.Kid is not null && !string.Equals(key.Kid, key.ComputeThumbprint(), StringComparison.Ordinal))
                 {
                     return FetchOutcome.Failed("A key in a well-known directory has a kid that is not its JWK SHA-256 thumbprint.");
                 }
@@ -638,6 +644,7 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
     private WebBotAuthKeyResolution Lookup(CachedDirectory cached, string keyId, DateTimeOffset now)
     {
         var nowSeconds = now.ToUnixTimeSeconds();
+        var kidMatches = new List<(JsonWebKey Key, string Thumbprint, bool Verified)>();
         foreach (var key in cached.Keys.Keys)
         {
             if (key.Kty == "oct")
@@ -670,14 +677,6 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 continue;
             }
 
-            var match = cached.WellKnown
-                ? string.Equals(thumbprint, keyId, StringComparison.Ordinal)
-                : string.Equals(key.Kid, keyId, StringComparison.Ordinal) || string.Equals(thumbprint, keyId, StringComparison.Ordinal);
-            if (!match)
-            {
-                continue;
-            }
-
             var verified = cached.VerifiedThumbprints.Contains(thumbprint);
             if (_options.SignaturePolicy == WebBotAuthDirectorySignaturePolicy.RequireProofForUse && !verified)
             {
@@ -689,7 +688,28 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 continue;
             }
 
-            return WebBotAuthKeyResolution.Found(key, verified);
+            if (string.Equals(thumbprint, keyId, StringComparison.Ordinal))
+            {
+                return WebBotAuthKeyResolution.Found(key, verified);
+            }
+
+            var kidMatch = cached.WellKnown
+                ? !_options.StrictDraft01 && string.Equals(key.Kid, keyId, StringComparison.Ordinal)
+                : string.Equals(key.Kid, keyId, StringComparison.Ordinal);
+            if (kidMatch)
+            {
+                kidMatches.Add((key, thumbprint, verified));
+            }
+        }
+
+        if (kidMatches.Count == 1)
+        {
+            return WebBotAuthKeyResolution.Found(kidMatches[0].Key, kidMatches[0].Verified);
+        }
+
+        if (kidMatches.Count > 1)
+        {
+            return WebBotAuthKeyResolution.NotFound($"The key id '{keyId}' is ambiguous in the directory for '{cached.Identifier}'.");
         }
 
         return WebBotAuthKeyResolution.NotFound($"No key with id '{keyId}' is available in the directory for '{cached.Identifier}'.");
@@ -783,31 +803,52 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 return false;
             }
 
-            var coversAuthority = input.CoveredComponents.Any(component =>
-                component.Name == "@authority" && component.Parameters.Count == 1
-                && component.Parameters.TryGetValue("req", out var req) && req is true);
-            if (!coversAuthority)
+            if (_options.StrictDraft01)
             {
-                error = "Directory signature must cover @authority;req.";
-                return false;
+                var coversAuthority = input.CoveredComponents.Any(component =>
+                    component.Name == "@authority" && component.Parameters.Count == 1
+                    && component.Parameters.TryGetValue("req", out var req) && req is true);
+                if (!coversAuthority)
+                {
+                    error = "Directory signature must cover @authority;req.";
+                    return false;
+                }
+
+                var coversDigest = input.CoveredComponents.Any(component =>
+                    string.Equals(component.Name, WebBotAuthConstants.ContentDigestHeader, StringComparison.OrdinalIgnoreCase)
+                    && component.Parameters.Count == 0);
+                if (!coversDigest)
+                {
+                    error = "Directory signature must cover content-digest.";
+                    return false;
+                }
+
+                if (!ContentDigest.TryValidate(headers, body, out var digestError))
+                {
+                    error = digestError;
+                    return false;
+                }
+            }
+            else
+            {
+                var coversBinding = input.CoveredComponents.Any(component =>
+                    component.Name is "@authority" or "@target-uri");
+                if (!coversBinding)
+                {
+                    error = "Directory signature must cover @authority or @target-uri.";
+                    return false;
+                }
+
+                var coversDigest = input.CoveredComponents.Any(component =>
+                    string.Equals(component.Name, WebBotAuthConstants.ContentDigestHeader, StringComparison.OrdinalIgnoreCase));
+                if (coversDigest && !ContentDigest.TryValidate(headers, body, out var digestError))
+                {
+                    error = digestError;
+                    return false;
+                }
             }
 
-            var coversDigest = input.CoveredComponents.Any(component =>
-                string.Equals(component.Name, WebBotAuthConstants.ContentDigestHeader, StringComparison.OrdinalIgnoreCase)
-                && component.Parameters.Count == 0);
-            if (!coversDigest)
-            {
-                error = "Directory signature must cover content-digest.";
-                return false;
-            }
-
-            if (!ContentDigest.TryValidate(headers, body, out var digestError))
-            {
-                error = digestError;
-                return false;
-            }
-
-            JsonWebKey? key = null;
+            var keyMatches = new List<(JsonWebKey Key, string Thumbprint)>();
             foreach (var candidate in keys.Keys)
             {
                 if (candidate.Kty == "oct")
@@ -815,28 +856,44 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                     continue;
                 }
 
-                string thumbprint;
+                string candidateThumbprint;
                 try
                 {
-                    thumbprint = candidate.ComputeThumbprint();
+                    candidateThumbprint = candidate.ComputeThumbprint();
                 }
                 catch (Exception)
                 {
                     continue;
                 }
 
-                if (string.Equals(thumbprint, keyId, StringComparison.Ordinal))
+                var keyIdMatches = string.Equals(candidateThumbprint, keyId, StringComparison.Ordinal)
+                    || (!_options.StrictDraft01 && string.Equals(candidate.Kid, keyId, StringComparison.Ordinal));
+                if (keyIdMatches)
                 {
-                    key = candidate;
-                    break;
+                    keyMatches.Add((candidate, candidateThumbprint));
                 }
             }
 
-            if (key is null)
+            if (keyMatches.Count == 0)
             {
                 error = $"Directory signature references keyid '{keyId}' which is not published in the directory.";
                 return false;
             }
+
+            var chosen = keyMatches.FirstOrDefault(match => string.Equals(match.Thumbprint, keyId, StringComparison.Ordinal));
+            if (chosen.Key is null)
+            {
+                if (keyMatches.Count > 1)
+                {
+                    error = $"Directory signature keyid '{keyId}' is ambiguous.";
+                    return false;
+                }
+
+                chosen = keyMatches[0];
+            }
+
+            var key = chosen.Key;
+            var keyThumbprint = chosen.Thumbprint;
 
             if (_options.RejectKnownTestKeys && KnownTestKeys.IsKnownTestKey(key))
             {
@@ -868,14 +925,37 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             }
 
             string signatureBase;
-            try
+            if (_options.StrictDraft01)
             {
-                signatureBase = HttpSignatureBase.Create(response, input);
+                try
+                {
+                    signatureBase = HttpSignatureBase.Create(response, input);
+                }
+                catch (SignatureBaseException ex)
+                {
+                    error = ex.Message;
+                    return false;
+                }
             }
-            catch (SignatureBaseException ex)
+            else
             {
-                error = ex.Message;
-                return false;
+                try
+                {
+                    signatureBase = HttpSignatureBase.Create(response, input);
+                }
+                catch (SignatureBaseException responseError)
+                {
+                    try
+                    {
+                        var requestMessage = HttpSignatureMessage.CreateRequest("GET", fetchUri, headers, body);
+                        signatureBase = HttpSignatureBase.Create(requestMessage, input);
+                    }
+                    catch (SignatureBaseException requestError)
+                    {
+                        error = responseError.Message + " / " + requestError.Message;
+                        return false;
+                    }
+                }
             }
 
             if (!HttpSignatureCrypto.VerifySignatureBase(signatureBase, key, algorithm, signature.Value))
@@ -884,7 +964,7 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 return false;
             }
 
-            verified.Add(keyId);
+            verified.Add(keyThumbprint);
         }
 
         return true;

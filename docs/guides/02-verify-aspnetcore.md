@@ -18,9 +18,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddWebBotAuthDirectoryResolver(options =>
 {
-    // ValidatePresent (default): validate directory signatures when present; allow unsigned key sets.
-    // RequireProofForUse: only keys carrying a valid Appendix B possession proof may be used.
-    options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse;
+    // ValidatePresent (default): validate directory signatures when present; works with live providers.
+    // RequireProofForUse: only keys carrying a valid possession proof may be used.
+    options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.ValidatePresent;
 
     // Keep these defaults in production:
     // options.AllowPrivateNetwork = false;
@@ -135,7 +135,7 @@ A valid signature only proves possession of a key. Without a trust policy, **any
 options.Verification.AllowedAgentHosts = new[] { "chatgpt.com" };
 ```
 
-Need the actual host strings? See [00 — Start here: where do I get an agent's key directory?](00-start-here.md#where-do-i-get-an-agents-key-directory) for the live list checked 2026-12-28 (`chatgpt.com`, `agent.bot.goog`, `www.meta.com`, …), how to verify a directory with `curl`, and the compatibility notes for providers that send a bare origin or use non-thumbprint key IDs.
+Need the actual host strings? See [00 — Start here: where do I get an agent's key directory?](00-start-here.md#where-do-i-get-an-agents-key-directory) for the live list checked 2026-12-28 (`chatgpt.com`, `agent.bot.goog`, `www.meta.com`, …) and how to verify a directory with `curl`. Origin-only `Signature-Agent` values, legacy directory proofs and short `kid` labels are handled automatically; see [live provider compatibility](00-start-here.md#live-provider-compatibility-built-in).
 
 - Entry without a leading dot: exact host match.
 - Entry starting with `.` (e.g. `.partner.example`): any strict subdomain (`eu.partner.example` matches; `evilpartner.example` and `partner.example` do not).

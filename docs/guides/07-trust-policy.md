@@ -25,7 +25,7 @@ All configured checks must pass (logical AND). A rejected agent gets `Outcome = 
 | `AllowedAgentHosts` | collection of hostnames or `null` | Entry without leading dot: exact host match (case-insensitive, trailing dot ignored). Entry starting with `.`: any strict subdomain (`eu.openai.com` matches `.openai.com`, but `openai.com` and `evilopenai.com` do not). Empty collection denies all. |
 | `AgentTrustValidator` | `Func<WebBotAuthAgentUrl, bool>` | Custom predicate on the normalized `WebBotAuthAgentUrl` (`FetchUri`, `Identifier`, `IsWellKnown`). Return `false` to reject. |
 
-`WebBotAuthAgentUrl.IsWellKnown` is true only when the path is exactly `/.well-known/http-message-signatures-directory` and there is no trailing slash. Query parameters on that URL (e.g. `?tenant=eu`) still count as well-known.
+`WebBotAuthAgentUrl.IsWellKnown` is true when the path is exactly `/.well-known/http-message-signatures-directory` and there is no trailing slash, or when an origin-only `Signature-Agent` value (for example `https://chatgpt.com`) is canonicalized to that path. Query parameters on that URL (e.g. `?tenant=eu`) still count as well-known.
 
 ## Where do the host values come from?
 
@@ -36,7 +36,7 @@ Use the operator's official documentation, not a guess. For `AllowedAgentHosts` 
 options.Verification.AllowedAgentHosts = new[] { "chatgpt.com", "www.meta.com", "agent.bot.goog" };
 ```
 
-The live key-directory table (with exact directory URLs, `curl` checks, providers without a directory, and current WebBotAuth 1.0.0 compatibility caveats) is in [00 — Start here](00-start-here.md#where-do-i-get-an-agents-key-directory). Remember that a host matching the allowlist is only permission to *try* verification; the directory fetch, key lookup, signature and directory-proof rules must still succeed.
+The live key-directory table (with exact directory URLs, `curl` checks, providers without a directory, and built-in live interoperability notes) is in [00 — Start here](00-start-here.md#where-do-i-get-an-agents-key-directory). Remember that a host matching the allowlist is only permission to *try* verification; the directory fetch, key lookup, signature and directory-proof rules must still succeed.
 
 ## Recommended patterns
 
@@ -56,7 +56,7 @@ app.UseWebBotAuth(options =>
 });
 ```
 
-`RequireProofForUse` validates Appendix B possession proofs and refuses keys without one. Combine with `DirectoryResponseSigned` when you want to know whether the specific key had a proof.
+`RequireProofForUse` validates possession proofs and refuses keys without one. It works with the deployed proof variants too, but some providers sign only specific keys in a multi-key directory; the default `ValidatePresent` is more compatible when you do not control which key the agent signs with. Combine with `DirectoryResponseSigned` when you want to know whether the specific key had a proof.
 
 ### 2. Allowlist exact agent identifiers
 

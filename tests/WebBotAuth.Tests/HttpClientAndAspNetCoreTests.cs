@@ -80,6 +80,36 @@ public sealed class HttpClientAndAspNetCoreTests
     }
 
     [Fact]
+    public async Task SigningHandler_NormalizesOriginSignatureAgentToWellKnownDirectory()
+    {
+        var time = new ManualTimeProvider(T0);
+        HttpSignatureMessage? captured = null;
+        var terminal = new StubHttpMessageHandler(request =>
+        {
+            captured = HttpSignatureMessage.FromHttpRequestMessage(request);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        using var handler = new WebBotAuthSigningHandler(
+            new WebBotAuthSigningHandlerOptions
+            {
+                Key = BotEdKey.Value,
+                SignatureAgent = new Uri("https://bot.example"),
+            },
+            time,
+            terminal);
+        using var client = new System.Net.Http.HttpClient(handler);
+
+        await client.GetAsync("https://origin.example/feed");
+
+        Assert.NotNull(captured);
+        Assert.True(captured!.Headers.TryGetValues(WebBotAuthConstants.SignatureAgentHeader, out var values));
+        Assert.Equal(
+            "sig1=\"https://bot.example/.well-known/http-message-signatures-directory\"",
+            Assert.Single(values));
+    }
+
+    [Fact]
     public async Task SigningHandler_SupportsShouldSignPredicateEmptyDigestAndChainedHandlers()
     {
         var time = new ManualTimeProvider(T0);

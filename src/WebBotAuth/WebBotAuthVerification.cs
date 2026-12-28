@@ -19,6 +19,12 @@ public sealed class WebBotAuthVerificationOptions
     public bool RejectKnownTestKeys { get; set; } = true;
 
     /// <summary>
+    /// Enforce strict draft-01 syntax only: require thumbprint key IDs and reject deployed legacy key-id forms.
+    /// Defaults to false so live agents that use operator key labels remain verifiable.
+    /// </summary>
+    public bool StrictDraft01 { get; set; }
+
+    /// <summary>
     /// Accept the legacy bare String Signature-Agent form in addition to the Dictionary form.
     /// The Dictionary form is required when signing.
     /// </summary>

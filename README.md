@@ -71,6 +71,7 @@ and 10 applications (the .NET 10 SDK selects the `net9.0` asset).
   coverage, legacy bare String `Signature-Agent` verification compatibility
   (`AcceptLegacySignatureAgentString`, on by default; disable for strict
   Dictionary-only verification), Content-Digest usage.
+- **Live interoperability out of the box**: origin-only `Signature-Agent` values (for example `https://chatgpt.com`, `https://agent.bot.goog`) resolve to the host's well-known directory; deployed legacy directory-proof shapes (including request-style `@authority` proofs) are verified cryptographically; operator key labels such as Google's short `kid` match after thumbprint lookup fails; `StrictDraft01` restores draft-01-only syntax when required.
 - **Chained signatures**: when a signature covers `"signature";key="X"`, the
   signer automatically adds `"signature-input";key="X"` and every component
   identifier listed by the inner signature, and the verifier enforces this
@@ -86,8 +87,9 @@ and 10 applications (the .NET 10 SDK selects the `net9.0` asset).
   isolation, and an SSRF guard blocking private/loopback/link-local/reserved
   addresses by default.
 - **Signed directory responses (Appendix B)**: `http-message-signatures-directory`
-  possession proofs covered by `@authority;req` + `content-digest`, validated
-  with the published key; policy choices `Ignore`, `ValidatePresent` and
+  possession proofs are verified with the published key, including deployed
+  legacy variants (`@authority;req` without `content-digest`, request-style
+  `@authority` proofs); policy choices `Ignore`, `ValidatePresent` and
   `RequireProofForUse`; `DirectoryResponseSigned` result flag.
 - **Replay protection**: atomic in-memory nonce cache by default, pluggable
   `IWebBotAuthReplayCache` for Redis or distributed stores; invalid signatures
@@ -155,7 +157,9 @@ builder.Services
     .AddWebBotAuthDirectoryResolver(options =>
     {
         // Keep defaults in production: private network fetches are blocked.
-        options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.RequireProofForUse;
+        // ValidatePresent validates proofs when present and works with live providers out of the box.
+        // Use RequireProofForUse when every key you rely on must carry a possession proof.
+        options.SignaturePolicy = WebBotAuthDirectorySignaturePolicy.ValidatePresent;
     });
 
 var app = builder.Build();
@@ -319,6 +323,7 @@ Consumers on .NET 10 use the `net9.0` assets. No `global.json` is required.
 ## Documentation
 
 - [Guides](docs/guides/README.md): plain-language brief and live agent directories, quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies and security model.
+- [Provider directory check sample](samples/WebBotAuth.ProviderCheck/Program.cs): live verification of the known provider directories.
 - [Releasing](docs/RELEASING.md): trusted publishing, release runbook and landing page deployment.
 - [Security policy](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [CLA](CLA.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)

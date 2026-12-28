@@ -294,7 +294,7 @@ public sealed class SigningAndVerifierPolicyTests
         Assert.Equal(WebBotAuthReasonCodes.MissingRequiredParameter, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 60};tag=\"web-bot-auth\""));
         Assert.Equal(WebBotAuthReasonCodes.MissingRequiredParameter, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 60};keyid=\"{kid}\""));
         Assert.Equal(WebBotAuthReasonCodes.InvalidTag, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 60};keyid=\"{kid}\";tag=\"other\""));
-        Assert.Equal(WebBotAuthReasonCodes.InvalidKeyId, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 60};keyid=\"short-kid\";tag=\"web-bot-auth\""));
+        Assert.Equal(WebBotAuthReasonCodes.KeyNotFound, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 60};keyid=\"short-kid\";tag=\"web-bot-auth\""));
         Assert.Equal(WebBotAuthReasonCodes.InvalidParameter, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now};keyid=\"{kid}\";tag=\"web-bot-auth\""));
         Assert.Equal(WebBotAuthReasonCodes.LifetimeExceeded, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now};expires={now + 601};keyid=\"{kid}\";tag=\"web-bot-auth\""));
         Assert.Equal(WebBotAuthReasonCodes.SignatureCreatedInFuture, await VerifyRawInputAsync($"sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created={now + 31};expires={now + 90};keyid=\"{kid}\";tag=\"web-bot-auth\""));

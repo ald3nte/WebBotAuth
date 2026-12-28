@@ -6,6 +6,7 @@
 - Validates JWK/JWKS key material and RFC 7638 / OKP JWK thumbprints, `Content-Digest` (RFC 9530) and the profile's required signature parameters.
 - Discovers keys via HTTPS `Signature-Agent` directories with bounded fetches, SSRF filtering and caching; validates Appendix B possession proofs when configured.
 - Enforces timestamps, lifetime, clock skew, profile coverage, `Signature-Agent` binding, test-key rejection, algorithm allowlists and atomic nonce replay protection.
+- Interoperates with deployed draft variants: canonicalizes origin-only `Signature-Agent` values to the well-known directory, verifies legacy directory-proof coverage (including request-style proofs), and matches operator key labels such as short `kid` values. Set `StrictDraft01 = true` to opt out.
 
 ## What it does NOT do
 
@@ -16,7 +17,7 @@
 - **It does not protect against a compromised signer host or leaked private key.**
 - **It does not assign URL identity to redistributed key material without a valid proof**; for direct resolution, possession of a well-known directory over TLS binds the URL to the domain. Check `DirectoryResponseSigned` when you require Appendix B proof for the specific key.
 - **It does not stop replay of signatures without a nonce.** Built-in signing generates a nonce, but you should enable `RequireNonce = true` for policy requiring every agent to send one, and use a shared replay cache in multi-instance deployments.
-- **It does not make non-conforming live agents conform.** WebBotAuth 1.0.0 implements draft-01 strictly. Some live operators send a bare origin in `Signature-Agent` instead of the directory URL, use short non-thumbprint `kid` values, or sign directory responses without the draft-01 proof coverage. The default resolver rejects those variations. See [00 — Start here](00-start-here.md#reality-check-live-providers-vs-webbotauth-100s-strict-resolver) for the live compatibility table, workaround and fallback guidance.
+- **It does not replace trust policy or manufacture identity for unsigned agents.** WebBotAuth verifies deployed wire variations (origin-only `Signature-Agent`, legacy directory-proof coverage, operator key labels) when a valid signature and keys exist. It still requires an explicit allowlist in production, and agents that do not sign or publish keys remain `NotSigned`; see [00 — Start here](00-start-here.md#live-provider-compatibility-built-in) for fallback guidance.
 
 ## Standards status
 
@@ -32,6 +33,7 @@ The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-http
 | `MaxSignatureLifetime` | 24 hours (`null` disables) |
 | `RejectKnownTestKeys` | `true` |
 | `AcceptLegacySignatureAgentString` | `true` (set `false` for strict draft-01 Dictionary-only verification) |
+| `StrictDraft01` | `false` (set `true` to require thumbprint `keyid` and strict draft-01 syntax only) |
 | `DefaultRsaAlgorithm` | `rsa-pss-sha512` |
 | `RequireNonce` | `false` |
 | `EnableReplayProtection` | `true` |
@@ -54,6 +56,7 @@ The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-http
 | `NegativeCacheDuration` | 60 seconds (max 5 minutes) |
 | `AllowPrivateNetwork` | `false` |
 | `SignaturePolicy` | `ValidatePresent` |
+| `StrictDraft01` | `false` (set `true` to reject operator `kid` labels and legacy proof coverage) |
 | `RejectKnownTestKeys` | `true` |
 
 ### Middleware (`WebBotAuthMiddlewareOptions`)
