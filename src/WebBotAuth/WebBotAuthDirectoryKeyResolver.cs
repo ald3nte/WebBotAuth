@@ -23,10 +23,7 @@ public enum WebBotAuthDirectorySignaturePolicy
 /// <summary>Bounds and policy for fetching JWKS key directories named by untrusted Signature-Agent values.</summary>
 public sealed class WebBotAuthDirectoryOptions
 {
-    /// <summary>
-    /// Optional WebBotAuth Commercial License ID (for example "WBA-2026-0001") for customer records and audit.
-    /// Informational only: the library does not validate it, contact any server, or block Community use.
-    /// </summary>
+    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate.</summary>
     public string? LicenseId { get; set; }
 
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromSeconds(5);

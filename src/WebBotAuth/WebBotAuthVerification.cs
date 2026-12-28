@@ -3,10 +3,7 @@ namespace WebBotAuth;
 /// <summary>Verification policy for the Web Bot Auth HTTP Message Signatures profile.</summary>
 public sealed class WebBotAuthVerificationOptions
 {
-    /// <summary>
-    /// Optional WebBotAuth Commercial License ID (for example "WBA-2026-0001") for customer records and audit.
-    /// Informational only: the library does not validate it, contact any server, or block Community use.
-    /// </summary>
+    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate.</summary>
     public string? LicenseId { get; set; }
 
     /// <summary>Tolerance applied to created/expires comparisons. Default 60 seconds.</summary>

@@ -100,9 +100,9 @@ Bot (private key)                                   Origin
                                               Verified / Invalid / Unverified / NotSigned
 ```
 
-## Optional: record your Commercial License ID in code
+## Record your Commercial License ID in code
 
-Commercial customers can record the certificate number (for example `WBA-2026-0001`) in WebBotAuth options for audit. `LicenseId` is **informational only**: the library does not validate it, does not contact any server, and does not block Community or evaluation use.
+Commercial license holders record their certificate number (for example `WBA-2026-0001`) in the WebBotAuth options they configure.
 
 **ASP.NET Core — verification middleware (`UseWebBotAuth`):**
 
