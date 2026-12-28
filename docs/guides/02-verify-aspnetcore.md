@@ -45,11 +45,11 @@ app.UseWebBotAuth(options =>
     options.Policy = WebBotAuthRequestPolicy.RequireVerified;
 
     // Trust policy runs BEFORE any outbound directory fetch.
-    options.Verification.AllowedAgentHosts = new[] { "openai.com", ".trusted-partner.example" };
+    options.Verification.AllowedAgentHosts = new[] { "chatgpt.com", ".trusted-partner.example" };
     // Or pin exact agent identifiers:
     // options.Verification.AllowedAgentIdentifiers = new[]
     // {
-    //     "https://openai.com/.well-known/http-message-signatures-directory",
+    //     "https://chatgpt.com/.well-known/http-message-signatures-directory",
     // };
 
     // Optional strictness:
@@ -131,7 +131,7 @@ Never log private keys, raw authorization headers or full bodies.
 A valid signature only proves possession of a key. Without a trust policy, **any** HTTPS agent URL can pass.
 
 ```csharp
-options.Verification.AllowedAgentHosts = new[] { "openai.com", "chatgpt.com", "google.com" };
+options.Verification.AllowedAgentHosts = new[] { "chatgpt.com" };
 ```
 
 - Entry without a leading dot: exact host match.

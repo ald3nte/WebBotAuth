@@ -7,10 +7,10 @@
 WebBotAuth runs trust checks **before any outbound directory fetch**:
 
 ```csharp
-options.Verification.AllowedAgentHosts = new[] { "openai.com", "google.com", ".trusted-partner.example" };
+options.Verification.AllowedAgentHosts = new[] { "chatgpt.com", ".trusted-partner.example" };
 options.Verification.AllowedAgentIdentifiers = new[]
 {
-    "https://openai.com/.well-known/http-message-signatures-directory",
+    "https://chatgpt.com/.well-known/http-message-signatures-directory",
 };
 options.Verification.AgentTrustValidator = agent => agent.IsWellKnown;
 ```
@@ -40,7 +40,7 @@ builder.Services.AddWebBotAuthDirectoryResolver(options =>
 app.UseWebBotAuth(options =>
 {
     options.Policy = WebBotAuthRequestPolicy.RequireVerified;
-    options.Verification.AllowedAgentHosts = new[] { "openai.com", "google.com" };
+    options.Verification.AllowedAgentHosts = new[] { "chatgpt.com" };
     options.Verification.AgentTrustValidator = agent => agent.IsWellKnown;
 });
 ```
@@ -54,7 +54,7 @@ Pin the full well-known URL rather than the whole domain when only one deploymen
 ```csharp
 options.Verification.AllowedAgentIdentifiers = new[]
 {
-    "https://openai.com/.well-known/http-message-signatures-directory",
+    "https://chatgpt.com/.well-known/http-message-signatures-directory",
     "https://assistant.example/.well-known/http-message-signatures-directory",
 };
 ```

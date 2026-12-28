@@ -8,7 +8,7 @@ using WebBotAuth.AspNetCore;
 // This sample generates an ephemeral key and allows loopback directory fetches ONLY when
 // WEBBOTAUTH_ALLOW_PRIVATE_NETWORK=true (development). In production provide a key via
 // WEBBOTAUTH_KEY_FILE (or KMS/HSM), keep AllowPrivateNetwork=false and configure
-// WEBBOTAUTH_ALLOWED_AGENT_HOSTS as a comma-separated list, e.g. "openai.com,google.com".
+// WEBBOTAUTH_ALLOWED_AGENT_HOSTS as a comma-separated list of exact provider hosts, e.g. "chatgpt.com" (check the provider documentation).
 
 var key = LoadOrCreateKey();
 Console.WriteLine("Public JWKS published at /.well-known/http-message-signatures-directory:");

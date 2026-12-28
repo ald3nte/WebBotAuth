@@ -151,7 +151,7 @@ var app = builder.Build();
 app.UseWebBotAuth(options =>
 {
     options.Policy = WebBotAuthRequestPolicy.RequireVerified;
-    options.Verification.AllowedAgentHosts = new[] { "openai.com", "chatgpt.com", "google.com" };
+    options.Verification.AllowedAgentHosts = new[] { "chatgpt.com" };
     // Optional strictness: reject signatures without a nonce (leave off if agents omit nonces).
     // options.Verification.RequireNonce = true;
 });
