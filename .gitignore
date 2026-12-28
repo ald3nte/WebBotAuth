@@ -8,6 +8,8 @@ TestResults/
 .idea/
 *.binlog
 samples/**/Properties/launchSettings.json
+node_modules/
+.wrangler/
 
 # Internal business, pricing and release-planning documents - never publish in the public repo.
 docs/release/
