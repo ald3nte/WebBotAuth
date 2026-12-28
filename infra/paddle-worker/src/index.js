@@ -216,6 +216,102 @@ function normalizePastedSecret(value) {
     .trim();
 }
 
+export function renderLicenseEmailHtml(license, managementHtml, env = {}) {
+  const siteUrl = (env.PUBLIC_SITE_URL || "https://webbotauth.codeblinders.dev").replace(/\/+$/, "");
+  const support = env.SUPPORT_EMAIL || "support@codeblinders.dev";
+  const admin = env.ADMIN_EMAIL || "sales@codeblinders.dev";
+  const licensee = license.licensed_entity || license.customer_name || license.customer_email;
+  const greeting = license.customer_name ? `Hi ${license.customer_name},` : "Hello,";
+  const amount = `${moneyFromCents(license.amount_cents)} ${license.currency_code || "USD"}`;
+  const row = (label, value) =>
+    `<tr><td style="padding:7px 14px 7px 0;color:#5b6475;font-size:13px;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:7px 0;color:#111;font-size:13px;vertical-align:top;">${escapeHtml(value)}</td></tr>`;
+  const licenseIdEsc = escapeHtml(license.license_id);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Your WebBotAuth license ${licenseIdEsc}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f2f5fb;font-family:Arial,Helvetica,sans-serif;color:#111;">
+  <div style="max-width:680px;margin:0 auto;">
+    <div style="background:#2d4fbb;color:#ffffff;padding:24px 28px;border-radius:14px 14px 0 0;">
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;">WebBotAuth</div>
+      <h1 style="margin:6px 0 0;font-size:25px;line-height:1.25;">Your Commercial License is ready</h1>
+    </div>
+    <div style="background:#ffffff;border:1px solid #dfe4ee;border-top:0;border-radius:0 0 14px 14px;padding:24px 28px;">
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">${escapeHtml(greeting)}<br>Thank you for purchasing <strong>WebBotAuth Commercial Standard</strong>. Your license certificate is ready.</p>
+
+      <div style="background:#f3f6ff;border:2px solid #2d4fbb;border-radius:10px;padding:18px 20px;margin:18px 0;text-align:center;">
+        <div style="font-size:12px;letter-spacing:.08em;color:#5b6475;text-transform:uppercase;">Your license ID</div>
+        <div style="font-family:Consolas,Menlo,monospace;font-size:30px;font-weight:bold;letter-spacing:.04em;color:#1b2f7a;margin:6px 0;">${licenseIdEsc}</div>
+        <div style="font-size:13px;line-height:1.5;color:#44506a;">Enter this License ID in your WebBotAuth configuration (see below).</div>
+      </div>
+
+      <h2 style="font-size:18px;margin:22px 0 8px;">How to use your license ID</h2>
+      <ol style="margin:0 0 18px;padding-left:22px;font-size:14px;line-height:1.65;">
+        <li><strong>Keep it with your order.</strong> Quote it in emails to support or sales and when renewing — it identifies your license in our register.</li>
+        <li><strong>Record it in your code.</strong> Add your License ID to your WebBotAuth configuration:
+          <pre style="margin:8px 0;padding:12px 14px;background:#f4f6fa;border:1px solid #dfe4ee;border-radius:8px;font-family:Consolas,Menlo,monospace;font-size:13px;overflow:auto;">options.LicenseId = "${licenseIdEsc}";</pre>
+          <span style="color:#44506a;">Set it wherever WebBotAuth is configured: <code>UseWebBotAuth</code>, <code>AddWebBotAuthDirectoryResolver</code>, <code>WebBotAuthSigningHandlerOptions</code> and the other options classes.</span>
+        </li>
+        <li><strong>Install and start building.</strong> Add <code>WebBotAuth.AspNetCore</code> for an origin or <code>WebBotAuth.HttpClient</code> for a bot/agent. See the <a href="${escapeHtml(siteUrl)}/docs.html" style="color:#2d4fbb;">quickstart guide</a>; your full certificate is attached to this email.</li>
+      </ol>
+
+      <h2 style="font-size:18px;margin:22px 0 8px;">License summary</h2>
+      <table style="border-collapse:collapse;width:100%;font-size:13px;">
+        ${row("License ID", license.license_id)}
+        ${row("Tier", license.tier || "Commercial Standard")}
+        ${row("Licensed Entity", licensee)}
+        ${row("Email", license.customer_email)}
+        ${row("Amount paid", amount)}
+        ${row("Term", `${license.term_start} to ${license.term_end} (12 months)`)}
+        ${license.invoice_number ? row("Invoice number", license.invoice_number) : ""}
+        ${row("Purchase reference", license.paddle_transaction_id)}
+        ${row("Terms / License version", `${license.terms_version || ""} / ${license.license_version || ""}`)}
+      </table>
+
+      ${managementHtml || ""}
+
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#44506a;">Questions about using or installing WebBotAuth? Contact <a href="mailto:${escapeHtml(support)}" style="color:#2d4fbb;">${escapeHtml(support)}</a> or <a href="mailto:${escapeHtml(admin)}" style="color:#2d4fbb;">${escapeHtml(admin)}</a>. See also the <a href="${escapeHtml(siteUrl)}/commercial-license.html" style="color:#2d4fbb;">Commercial License</a>, <a href="${escapeHtml(siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> and <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">Refund Policy</a>.</p>
+    </div>
+    <div style="padding:16px 28px 0;font-size:11px;line-height:1.5;color:#6b7280;">
+      CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland · NIP 7773396742 · VAT ID PL7773396742<br>
+      WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.
+    </div>
+  </div>
+</body></html>`;
+}
+
+export function renderLicenseEmailText(license, managementText, env = {}) {
+  const siteUrl = (env.PUBLIC_SITE_URL || "https://webbotauth.codeblinders.dev").replace(/\/+$/, "");
+  const support = env.SUPPORT_EMAIL || "support@codeblinders.dev";
+  const admin = env.ADMIN_EMAIL || "sales@codeblinders.dev";
+  const licensee = license.licensed_entity || license.customer_name || license.customer_email;
+  const amount = `${moneyFromCents(license.amount_cents)} ${license.currency_code || "USD"}`;
+  return `YOUR LICENSE ID: ${license.license_id}
+Enter this License ID in your WebBotAuth configuration (see below).
+
+HOW TO USE YOUR LICENSE ID
+1. Keep it with your order and quote it in emails to support/sales or when renewing.
+2. Record it in code as options.LicenseId = "${license.license_id}"; (UseWebBotAuth, AddWebBotAuthDirectoryResolver, WebBotAuthSigningHandlerOptions, etc.).
+3. Install WebBotAuth.AspNetCore (origin) or WebBotAuth.HttpClient (bot). Quickstart: ${siteUrl}/docs.html
+
+LICENSE SUMMARY
+License ID:         ${license.license_id}
+Tier:               ${license.tier || "Commercial Standard"}
+Licensed Entity:    ${license.customer_email ? licensee : licensee}
+Email:              ${license.customer_email}
+Amount paid:        ${amount}
+Term:               ${license.term_start} to ${license.term_end} (12 months)
+${license.invoice_number ? `Invoice number:     ${license.invoice_number}\n` : ""}Purchase reference: ${license.paddle_transaction_id}
+Terms / License:    ${license.terms_version || ""} / ${license.license_version || ""}
+${managementText || ""}
+Questions? ${support} or ${admin}
+Commercial License: ${siteUrl}/commercial-license.html
+Terms of Service:   ${siteUrl}/terms.html
+Refund Policy:      ${siteUrl}/refunds.html
+
+CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland · NIP 7773396742 · VAT ID PL7773396742
+Your full certificate is attached (WebBotAuth-License-${license.license_id}.txt and .html).
+`;
+}
+
 async function paddleFetch(env, path, init = {}) {
   const apiKey = normalizePastedSecret(env.PADDLE_API_KEY);
   if (!apiKey) throw new Error("PADDLE_API_KEY is not configured");
@@ -310,19 +406,20 @@ async function sendLicenseEmail(env, license) {
     ? [admin]
     : [];
   const management = await buildManagementSection(env, license);
-  const htmlBody = String(license.certificate_html).includes("</body>")
-    ? String(license.certificate_html).replace("</body>", `${management.html}</body>`)
-    : `${license.certificate_html}${management.html}`;
   const response = await sendEmail(env, {
     to: license.customer_email,
     bcc: bccAdmin,
-    subject: `Your WebBotAuth Commercial License Certificate (${license.license_id})`,
-    html: htmlBody,
-    text: `${license.certificate_text}\n${management.text}\nYour certificate is also attached as a text file (WebBotAuth-License-${license.license_id}.txt).\n`,
+    subject: `Your WebBotAuth license ${license.license_id} — certificate and next steps`,
+    html: renderLicenseEmailHtml(license, management.html, env),
+    text: renderLicenseEmailText(license, management.text, env),
     attachments: [
       {
         filename: `WebBotAuth-License-${license.license_id}.txt`,
         content: toBase64Utf8(license.certificate_text),
+      },
+      {
+        filename: `WebBotAuth-Certificate-${license.license_id}.html`,
+        content: toBase64Utf8(license.certificate_html),
       },
     ],
   });

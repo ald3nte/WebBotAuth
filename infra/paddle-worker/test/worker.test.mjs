@@ -10,6 +10,8 @@ import {
   buildCertificateData,
   renderCertificateText,
   renderCertificateHtml,
+  renderLicenseEmailHtml,
+  renderLicenseEmailText,
   escapeHtml,
   toBase64Utf8,
 } from "../src/index.js";
@@ -104,6 +106,48 @@ test("certificate data and rendering include accepted order and license details"
   assert.match(html, /2027-12-27/);
   assert.doesNotMatch(html, /ACME <Sp/);
   assert.equal(escapeHtml("<a href=\"x\">&'"), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
+});
+
+test("license email clearly highlights the License ID and explains how to use it", () => {
+  const license = {
+    license_id: "WBA-2026-0001",
+    customer_email: "buyer@example.com",
+    customer_name: "ACME <Sp. z o.o.>",
+    licensed_entity: "ACME <Sp. z o.o.>",
+    tier: "Commercial Standard",
+    amount_cents: 19900,
+    currency_code: "USD",
+    term_start: "2026-12-28",
+    term_end: "2027-12-27",
+    invoice_number: "169599-10005",
+    paddle_transaction_id: "txn_01test",
+    terms_version: "2026-12-27",
+    license_version: "2026-12-27",
+  };
+  const managementHtml = '<div id="manage">Manage your subscription</div>';
+  const managementText = "Manage your subscription: https://example.test/manage";
+  const html = renderLicenseEmailHtml(license, managementHtml, {
+    PUBLIC_SITE_URL: "https://webbotauth.codeblinders.dev",
+    SUPPORT_EMAIL: "support@codeblinders.dev",
+    ADMIN_EMAIL: "sales@codeblinders.dev",
+  });
+  assert.match(html, /Your license ID/);
+  assert.match(html, /WBA-2026-0001/);
+  assert.match(html, /Enter this License ID in your WebBotAuth configuration/);
+  assert.match(html, /options\.LicenseId = "WBA-2026-0001";/);
+  assert.match(html, /ACME &lt;Sp\. z o\.o\.&gt;/);
+  assert.match(html, /Manage your subscription/);
+  assert.match(html, /2026-12-28 to 2027-12-27/);
+
+  const text = renderLicenseEmailText(license, managementText, {
+    PUBLIC_SITE_URL: "https://webbotauth.codeblinders.dev",
+    SUPPORT_EMAIL: "support@codeblinders.dev",
+    ADMIN_EMAIL: "sales@codeblinders.dev",
+  });
+  assert.match(text, /YOUR LICENSE ID: WBA-2026-0001/);
+  assert.match(text, /Enter this License ID in your WebBotAuth configuration/);
+  assert.match(text, /options\.LicenseId = "WBA-2026-0001";/);
+  assert.match(text, /Manage your subscription: https:\/\/example\.test\/manage/);
 });
 
 test("toBase64Utf8 round-trips Polish characters", () => {
