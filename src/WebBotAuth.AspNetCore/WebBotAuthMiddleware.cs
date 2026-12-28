@@ -40,6 +40,12 @@ public enum WebBotAuthRequestPolicy
 /// <summary>Options for <see cref="WebBotAuthMiddleware"/>.</summary>
 public sealed class WebBotAuthMiddlewareOptions
 {
+    /// <summary>
+    /// Optional WebBotAuth Commercial License ID (for example "WBA-2026-0001") for customer records and audit.
+    /// Informational only: the library does not validate it, contact any server, or block Community use.
+    /// </summary>
+    public string? LicenseId { get; set; }
+
     public WebBotAuthRequestPolicy Policy { get; set; } = WebBotAuthRequestPolicy.PassThrough;
 
     public WebBotAuthVerificationOptions Verification { get; set; } = new();

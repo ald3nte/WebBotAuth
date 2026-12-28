@@ -11,6 +11,12 @@ namespace WebBotAuth.AspNetCore;
 /// <summary>Options for serving the signed Web Bot Auth key directory at the well-known URI.</summary>
 public sealed class WebBotAuthDirectoryEndpointOptions
 {
+    /// <summary>
+    /// Optional WebBotAuth Commercial License ID (for example "WBA-2026-0001") for customer records and audit.
+    /// Informational only: the library does not validate it, contact any server, or block Community use.
+    /// </summary>
+    public string? LicenseId { get; set; }
+
     /// <summary>Private keys whose public halves are published and which sign the directory response.</summary>
     public required IReadOnlyList<JsonWebKey> SigningKeys { get; init; }
 

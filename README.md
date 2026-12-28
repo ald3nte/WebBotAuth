@@ -373,6 +373,25 @@ Commercial licenses are annual (12 months) with a perpetual fallback for version
 delivered during the paid term; the first purchase can be refunded within 14 days.
 See the [pricing page](https://webbotauth.codeblinders.dev/pricing.html) and `LICENSE-COMMERCIAL.md` for details.
 
+### Optional Commercial License ID in code
+
+Commercial customers can record their certificate number for audit in any
+WebBotAuth options object:
+
+```csharp
+builder.Services.AddWebBotAuthDirectoryResolver(options =>
+{
+    options.LicenseId = "WBA-2026-0001"; // from your license certificate
+});
+```
+
+`LicenseId` is an optional, informational setting only. It is not a license key:
+the library does not validate it, does not contact any server, and never blocks
+Community or evaluation use. It is available on `WebBotAuthSigningOptions`,
+`WebBotAuthVerificationOptions`, `WebBotAuthDirectoryOptions`,
+`WebBotAuthMiddlewareOptions`, `WebBotAuthDirectoryEndpointOptions` and
+`WebBotAuthSigningHandlerOptions`.
+
 BouncyCastle.Cryptography (MIT) is used for Ed25519 and is distributed under its
 own license.
 
