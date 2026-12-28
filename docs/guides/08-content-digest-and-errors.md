@@ -25,7 +25,7 @@ Rules and behaviour:
 | Code | Meaning | Typical cause and fix |
 | --- | --- | --- |
 | `verified` | Signature valid and policy passed | Success |
-| `not_signed` | No `Signature-Input` or `Signature` header | Unsigned traffic; handle with normal web policy |
+| `not_signed` | No `Signature-Input` or `Signature` header | Unsigned traffic (browsers, `ChatGPT-User` search fetcher, third-party/API clients); handle with normal web policy |
 | `malformed_headers` | Invalid Structured Field syntax in signature headers | Typos, non-canonical base64, duplicate labels, wrong field type |
 | `too_many_signatures` | More signatures than `MaxSignaturesPerMessage` | Reduce signatures or raise limit deliberately |
 | `missing_signature_value` | `Signature-Input` label has no `Signature` value | Incomplete headers (proxy truncation, broken client) |

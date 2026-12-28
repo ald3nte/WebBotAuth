@@ -22,7 +22,7 @@ SSRF-hardened key discovery.
 
 Web Bot Auth lets bots and AI agents prove who sent a request. The agent signs each request with a private key, and its operator publishes the matching public keys in a public **key directory** on its own HTTPS domain. Your app checks the signature, so a random script can no longer pose as a known agent just by copying a `User-Agent` header.
 
-**WebBotAuth** handles the hard parts in .NET: RFC 9421 signatures, key directories, SSRF-safe fetching, replay protection, trust allowlists and ASP.NET Core / `HttpClient` integration. It verifies **identity** — it is not a CAPTCHA, WAF or "good bot" score, and it only works for agents that sign requests and publish keys.
+**WebBotAuth** handles the hard parts in .NET: RFC 9421 signatures, key directories, SSRF-safe fetching, replay protection, trust allowlists and ASP.NET Core / `HttpClient` integration. It verifies **identity** — it is not a CAPTCHA, WAF or "good bot" score, and it only works for agents that sign requests and publish keys. Ordinary ChatGPT web search (`ChatGPT-User`), API calls and third-party apps using GPT/Claude/Gemini models do **not** sign their requests (`NotSigned`): the model name does not make a request signed.
 
 - **[Start here: plain-language brief, live provider key directories (checked 2026-12-28), and what to do when an agent has no directory](docs/guides/00-start-here.md)**
 - [Quickstart](docs/guides/01-quickstart.md) — run the offline demo in five minutes

@@ -18,6 +18,7 @@
 - **It does not assign URL identity to redistributed key material without a valid proof**; for direct resolution, possession of a well-known directory over TLS binds the URL to the domain. Check `DirectoryResponseSigned` when you require Appendix B proof for the specific key.
 - **It does not stop replay of signatures without a nonce.** Built-in signing generates a nonce, but you should enable `RequireNonce = true` for policy requiring every agent to send one, and use a shared replay cache in multi-instance deployments.
 - **It does not replace trust policy or manufacture identity for unsigned agents.** WebBotAuth verifies deployed wire variations (origin-only `Signature-Agent`, legacy directory-proof coverage, operator key labels) when a valid signature and keys exist. It still requires an explicit allowlist in production, and agents that do not sign or publish keys remain `NotSigned`; see [00 — Start here](00-start-here.md#live-provider-compatibility-built-in) for fallback guidance.
+- **It does not turn ordinary model traffic into signed traffic.** The model name (GPT Luna, Claude, Gemini, etc.) does not sign requests; the client/operator does. Standard ChatGPT web search (`ChatGPT-User`), DataForSEO LLM Responses, OpenCode/IDE agents and API clients remain `NotSigned` unless that client implements Web Bot Auth. Only signed cloud browser/agent traffic or your own signing agent reaches `Verified`; see [which requests actually get signed](00-start-here.md#which-requests-actually-get-signed-the-part-that-surprises-people).
 
 ## Standards status
 

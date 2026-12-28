@@ -76,6 +76,24 @@ Think of it as a passport, not a security guard: the signature proves who signed
 
    A valid signature is a **positive signal**. An unsigned request is not automatically malicious: browsers do not sign, many clients do not sign yet, and some operators only sign a subset of requests.
 
+### Which requests actually get signed? (the part that surprises people)
+
+Web Bot Auth signs **requests made by a client or agent that implements Web Bot Auth**. A model name does not sign anything: GPT, Claude or Gemini is just the model a client calls.
+
+| Where the request comes from | What you will usually see | Typical result |
+| --- | --- | --- |
+| Normal browser, `curl`, your own script | no `Signature` / `Signature-Input` / `Signature-Agent` | `NotSigned` |
+| Ordinary ChatGPT chat / web search, DataForSEO LLM Responses with `web_search` | `ChatGPT-User/1.0`, no signature headers | `NotSigned` |
+| Third-party app using a model (OpenCode with GPT Luna, IDE agents, API clients) | the app's own `User-Agent` (for example `OpenCode-User/1.0`); no signature unless that app implements Web Bot Auth | `NotSigned` |
+| OpenAI ChatGPT **cloud browser / agent** (for example ChatGPT Work cloud browser on paid plans) | may send `Signature-Agent` with `chatgpt.com` and signature headers on supported traffic | `Verified` (or `Invalid` / `Unverified`; still `NotSigned` if that visit is unsigned) |
+| Google-Agent (experimental subset), Meta and other operators that sign | `Signature-Agent` and signature headers on participating requests | `Verified` / `Invalid` / `Unverified` |
+| Your own agent using `WebBotAuthSigningHandler` + `UseWebBotAuthDirectory` | full Web Bot Auth | `Verified` |
+
+- A published directory proves the operator can sign some traffic; it does **not** mean every request from that company is signed. OpenAI's `chatgpt.com` directory is for ChatGPT cloud browser traffic, not for the `ChatGPT-User` search fetcher or for `GPTBot` / `OAI-SearchBot` crawlers.
+- Changing the model in a third-party app does not change the sender. If OpenCode fetches a page, the request is from OpenCode; if you call a model API, it is from your process. Only the client/operator can sign it by implementing Web Bot Auth and publishing keys.
+- Use IP/User-Agent documentation, WAF, rate limits, authentication or CAPTCHAs for unsigned traffic (ordinary ChatGPT search, API clients, third-party agents). Web Bot Auth is the stronger identity layer for traffic that is actually signed.
+- Seeing `NotSigned` during a test is not a library failure: it means the request carried no Web Bot Auth signature. To test the signed path, use a signed cloud browser/agent or your own signing agent.
+
 ---
 
 ## Where do I get an agent's key directory?
