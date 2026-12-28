@@ -4,7 +4,7 @@ All notable changes to WebBotAuth are documented in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
-## [1.0.0] - 2026-12-26
+## [1.0.0] - 2026-12-28
 
 ### Added
 
@@ -35,9 +35,22 @@ semantic versioning.
 - `WebBotAuth.HttpClient`: `WebBotAuthSigningHandler` delegating handler.
 - `WebBotAuth.AspNetCore`: `WebBotAuthMiddleware`, DI/pipeline helpers, signed
   well-known directory endpoint.
+- Live interoperability (enabled by default):
+  - origin-only `Signature-Agent` values (for example `https://chatgpt.com`,
+    `https://agent.bot.goog`) are canonicalized to the host's well-known
+    directory URL; `WebBotAuthSigningHandler` emits the canonical directory URL;
+  - deployed directory-proof variants are verified cryptographically, including
+    `@authority;req` without `content-digest` and request-style `@authority`
+    proofs;
+  - operator key labels (such as Google's short `kid` values) are matched by
+    exact `kid` after thumbprint lookup; ambiguous labels fail closed;
+  - `StrictDraft01` on `WebBotAuthVerificationOptions` and
+    `WebBotAuthDirectoryOptions` opts out and restores strict draft-01-only
+    rules.
 - Test suite covering RFC 9421 and Web Bot Auth draft vectors, resolver
   behaviour, SSRF ranges, replay cache, handlers, middleware, directory
-  endpoint and enterprise trust policy.
+  endpoint, live interoperability variants and enterprise trust policy
+  (159 tests on each target framework).
 - Repository & documentation: 10 guides (`docs/guides/`), release runbook,
   security policy, support, contributing/CLA, code of conduct, issue/PR
   templates, CI and Trusted Publishing release workflows, Dependabot, package

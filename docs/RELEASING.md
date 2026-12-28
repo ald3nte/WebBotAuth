@@ -41,7 +41,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    dotnet run --project samples/WebBotAuth.LocalDemo
    ```
 
-   Expected: build with 0 warnings/errors, 144/144 tests on both `net8.0` and `net9.0`, `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
+   Expected: build with 0 warnings/errors, 159/159 tests on both `net8.0` and `net9.0`, `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
 
 5. Commit `release: vX.Y.Z` and create a tag:
 
