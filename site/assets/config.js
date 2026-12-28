@@ -11,9 +11,9 @@
 // scripts/update-legal-hashes.ps1 to refresh termsHash and licenseHash.
 window.WEBBOTAUTH_CONFIG = {
   paddle: {
-    environment: "sandbox", // "sandbox" or "production"
-    clientToken: "test_331edfc423e220099e5d8bd3cd8", // Paddle client-side token (test_... or live_...)
-    priceId: "pri_01mavz5e492hxs5m79wb9ezmj5" // Paddle price ID for Commercial Standard (pri_...)
+    environment: "production", // "sandbox" or "production"
+    clientToken: "live_7ff91de75deba7054ba3b8bed69", // Paddle client-side token (test_... or live_...)
+    priceId: "pri_01maxxg60tnvwafcsjyh42p296" // Paddle price ID for Commercial Standard (pri_...)
   },
   termsVersion: "2026-12-27",
   licenseVersion: "2026-12-27",
