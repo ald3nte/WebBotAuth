@@ -208,11 +208,23 @@ export function renderCertificateHtml(d) {
 </body></html>`;
 }
 
+function normalizePastedSecret(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+}
+
 async function paddleFetch(env, path, init = {}) {
-  if (!env.PADDLE_API_KEY) throw new Error("PADDLE_API_KEY is not configured");
+  const apiKey = normalizePastedSecret(env.PADDLE_API_KEY);
+  if (!apiKey) throw new Error("PADDLE_API_KEY is not configured");
+  if (!/^pdl_(sdbx|live)_apikey_[A-Za-z0-9_]+$/.test(apiKey)) {
+    throw new Error("PADDLE_API_KEY format is invalid: expected pdl_sdbx_apikey_... (sandbox) or pdl_live_apikey_... (live); remove quotes, spaces, newlines or the Bearer prefix");
+  }
   const base = (env.PADDLE_API_BASE || "https://api.paddle.com").replace(/\/+$/, "");
   const headers = {
-    Authorization: `Bearer ${env.PADDLE_API_KEY}`,
+    Authorization: `Bearer ${apiKey}`,
     Accept: "application/json",
     ...(init.body ? { "Content-Type": "application/json" } : {}),
     ...(init.headers || {}),
@@ -270,17 +282,43 @@ async function sendAdminAlert(env, subject, text) {
   }
 }
 
+async function buildManagementSection(env, license) {
+  const siteUrl = (env.PUBLIC_SITE_URL || "https://webbotauth.codeblinders.dev").replace(/\/+$/, "");
+  const adminEmail = env.ADMIN_EMAIL || "sales@codeblinders.dev";
+  let manageUrl = "";
+  if (license.paddle_subscription_id) {
+    try {
+      const subscription = await paddleFetch(env, `/subscriptions/${encodeURIComponent(license.paddle_subscription_id)}`);
+      const urls = subscription?.management_urls || {};
+      manageUrl = urls.view_subscription || urls.cancel || "";
+    } catch (error) {
+      console.error("Subscription management link fetch failed", error);
+    }
+  }
+  const link = manageUrl || "https://paddle.net/";
+  const linkText = manageUrl
+    ? "View or cancel your subscription in the Paddle customer portal"
+    : "Open the Paddle customer portal (sign in with the email used at checkout)";
+  const text = `\nManage your subscription\n${linkText}: ${link}\nCancelling stops future renewals. Your current paid term remains active until ${license.term_end}.\nFor refunds, see ${siteUrl}/refunds.html or email ${adminEmail}.\n`;
+  const html = `<div style="max-width:680px;margin:12px auto 0;padding:14px 16px;background:#f0f4ff;border:1px solid #cfd9f5;border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#111;"><strong>Manage your subscription</strong><br><a href="${escapeHtml(link)}" style="color:#2d4fbb;">${escapeHtml(linkText)}</a><br>Cancelling stops future renewals. Your current paid term remains active until ${escapeHtml(license.term_end)}.<br>For refunds, see <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">the Refund Policy</a> or email <a href="mailto:${escapeHtml(adminEmail)}" style="color:#2d4fbb;">${escapeHtml(adminEmail)}</a>.</div>`;
+  return { text, html };
+}
+
 async function sendLicenseEmail(env, license) {
   const admin = env.ADMIN_EMAIL;
   const bccAdmin = admin && admin.toLowerCase() !== String(license.customer_email).toLowerCase()
     ? [admin]
     : [];
+  const management = await buildManagementSection(env, license);
+  const htmlBody = String(license.certificate_html).includes("</body>")
+    ? String(license.certificate_html).replace("</body>", `${management.html}</body>`)
+    : `${license.certificate_html}${management.html}`;
   const response = await sendEmail(env, {
     to: license.customer_email,
     bcc: bccAdmin,
     subject: `Your WebBotAuth Commercial License Certificate (${license.license_id})`,
-    html: license.certificate_html,
-    text: `${license.certificate_text}\n\nYour certificate is also attached as a text file (WebBotAuth-License-${license.license_id}.txt).\n`,
+    html: htmlBody,
+    text: `${license.certificate_text}\n${management.text}\nYour certificate is also attached as a text file (WebBotAuth-License-${license.license_id}.txt).\n`,
     attachments: [
       {
         filename: `WebBotAuth-License-${license.license_id}.txt`,
