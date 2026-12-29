@@ -10,10 +10,13 @@ if ([string]::IsNullOrWhiteSpace($PackageDirectory)) {
 }
 $directory = [System.IO.Path]::GetFullPath($PackageDirectory)
 
+# Keep in sync with TargetFrameworks in src/*/*.csproj.
+$targetFrameworks = @('net8.0', 'net9.0', 'net10.0')
+
 $packages = @(
-    @{ Id = 'WebBotAuth'; Assembly = 'WebBotAuth.dll' },
-    @{ Id = 'WebBotAuth.HttpClient'; Assembly = 'WebBotAuth.HttpClient.dll' },
-    @{ Id = 'WebBotAuth.AspNetCore'; Assembly = 'WebBotAuth.AspNetCore.dll' }
+    @{ Id = 'WebBotAuth'; Assembly = 'WebBotAuth.dll'; DependencyId = 'BouncyCastle.Cryptography' },
+    @{ Id = 'WebBotAuth.HttpClient'; Assembly = 'WebBotAuth.HttpClient.dll'; DependencyId = 'WebBotAuth' },
+    @{ Id = 'WebBotAuth.AspNetCore'; Assembly = 'WebBotAuth.AspNetCore.dll'; DependencyId = 'WebBotAuth' }
 )
 
 $expectedRootAssets = @(
@@ -61,7 +64,7 @@ foreach ($package in $packages) {
             if ($entries -notcontains $required) { $missing += $required }
         }
 
-        foreach ($tfm in @('net8.0', 'net9.0')) {
+        foreach ($tfm in $targetFrameworks) {
             foreach ($fileName in @($package.Assembly, ($package.Assembly -replace '\.dll$', '.xml'))) {
                 $entry = "lib/$tfm/$fileName"
                 if ($entries -notcontains $entry) { $missing += $entry }
@@ -94,6 +97,18 @@ foreach ($package in $packages) {
             throw "Package $($package.Id) nuspec does not declare releaseNotes."
         }
 
+        foreach ($tfm in $targetFrameworks) {
+            $groupPattern = '<group\s+targetFramework="' + [regex]::Escape($tfm) + '">(?<body>.*?)</group>'
+            $groupMatch = [regex]::Match($nuspecText, $groupPattern, [System.Text.RegularExpressions.RegexOptions]::Singleline)
+            if (-not $groupMatch.Success) {
+                throw "Package $($package.Id) nuspec is missing dependency group for $tfm."
+            }
+            $dependencyPattern = '<dependency id="' + [regex]::Escape($package.DependencyId) + '"'
+            if (-not [regex]::IsMatch($groupMatch.Groups['body'].Value, $dependencyPattern)) {
+                throw "Package $($package.Id) nuspec dependency group for $tfm does not declare a dependency on $($package.DependencyId)."
+            }
+        }
+
         if (-not $SkipPublicUrlCheck) {
             $projectUrlMatch = [regex]::Match($nuspecText, '<projectUrl>([^<]+)</projectUrl>')
             $repoUrlMatch = [regex]::Match($nuspecText, '<repository\b[^>]*\burl="([^"]+)"')
@@ -113,7 +128,7 @@ foreach ($package in $packages) {
         $symbolZip = [System.IO.Compression.ZipFile]::OpenRead($symbolPath)
         try {
             $symbolEntries = $symbolZip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
-            foreach ($tfm in @('net8.0', 'net9.0')) {
+            foreach ($tfm in $targetFrameworks) {
                 $pdb = "lib/$tfm/$($package.Assembly -replace '\.dll$', '.pdb')"
                 if ($symbolEntries -notcontains $pdb) {
                     throw "Symbols package $($package.Id) is missing $pdb."
