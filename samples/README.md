@@ -1,6 +1,6 @@
 # Samples
 
-All samples target .NET 9 and are not published as NuGet packages.
+All samples target .NET 10 and are not published as NuGet packages. Building or running them requires the .NET 10 SDK.
 
 ## WebBotAuth.LocalDemo — start here
 
