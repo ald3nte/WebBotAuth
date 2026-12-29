@@ -6,7 +6,7 @@ New to Web Bot Auth, or looking for a live provider's key directory URL / `Allow
 
 ## Prerequisites
 
-- .NET SDK 9.0 or later (builds the `net8.0` and `net9.0` targets).
+- .NET SDK 10 (builds the `net8.0`, `net9.0` and `net10.0` targets; the samples target `net10.0`).
 - Windows, Linux or macOS.
 
 ```bash
@@ -77,7 +77,7 @@ Pick only what you need:
 | A bot / agent that signs requests | `WebBotAuth.HttpClient` (brings `WebBotAuth`) |
 | A directory endpoint or custom integration | `WebBotAuth.AspNetCore` / `WebBotAuth` |
 
-Current version: `1.0.0`. Packages target `net8.0` and `net9.0`; .NET 10 applications use the `net9.0` assets.
+Current version: `1.1.0`. Packages target `net8.0`, `net9.0` and `net10.0`. .NET 8 and .NET 9 applications select the `net8.0` and `net9.0` assets; .NET 10 and .NET 11 applications select the `net10.0` assets. The samples target `net10.0`. The `net8.0` and `net9.0` assets are best-effort only (out of support upstream since 2026-11-10); see the [runtime support and retirement policy](../../README.md#compatibility) in the README.
 
 ## Step 3: choose your path
 

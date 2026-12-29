@@ -5,7 +5,7 @@ This guide adds Web Bot Auth verification to an existing ASP.NET Core 8/9/10 app
 ## 1. Install
 
 ```bash
-dotnet add package WebBotAuth.AspNetCore --version 1.0.0
+dotnet add package WebBotAuth.AspNetCore --version 1.1.0
 ```
 
 ## 2. Register the directory resolver

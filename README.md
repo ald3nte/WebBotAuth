@@ -52,8 +52,8 @@ bounded directory fetching, SSRF filtering, replay protection, and ASP.NET Core 
 | `WebBotAuth.HttpClient` | `DelegatingHandler` that signs outgoing `HttpClient` requests and attaches `Content-Digest` |
 | `WebBotAuth.AspNetCore` | Request verification middleware, DI helpers, and a signed well-known directory endpoint |
 
-All packages target `net8.0` and `net9.0`. They can be consumed from .NET 8, 9
-and 10 applications (the .NET 10 SDK selects the `net9.0` asset).
+All packages target `net8.0`, `net9.0` and `net10.0`. .NET 10 and .NET 11
+applications select the `net10.0` assets.
 
 ## Features
 
@@ -314,11 +314,36 @@ if (result.IsVerified)
 
 | Component | Targets |
 | --- | --- |
-| `WebBotAuth` | `net8.0`, `net9.0` |
-| `WebBotAuth.HttpClient` | `net8.0`, `net9.0` |
-| `WebBotAuth.AspNetCore` | `net8.0`, `net9.0` (`Microsoft.AspNetCore.App` framework reference) |
+| `WebBotAuth` | `net8.0`, `net9.0`, `net10.0` |
+| `WebBotAuth.HttpClient` | `net8.0`, `net9.0`, `net10.0` |
+| `WebBotAuth.AspNetCore` | `net8.0`, `net9.0`, `net10.0` (`Microsoft.AspNetCore.App` framework reference) |
 
-Consumers on .NET 10 use the `net9.0` assets. No `global.json` is required.
+Asset selection: .NET 8 applications use the `net8.0` assets, .NET 9
+applications use the `net9.0` assets, and .NET 10 and .NET 11 applications use
+the `net10.0` assets. No `global.json` is required.
+
+### Runtime support and retirement policy
+
+This is the canonical runtime support and retirement policy for the packages.
+
+- **Supported:** `net10.0` is the supported target (LTS, upstream support to
+  2028-11-14). .NET 11 applications consume the `net10.0` assets and are
+  exercised by the forward-compat CI job (non-blocking initially; promoted to a
+  required check after one green cycle). No `net11.0` package asset is planned.
+- **Best effort only:** `net8.0` and `net9.0` are supplied best-effort for the
+  rest of 1.x. Both are out of support upstream since 2026-11-10 and carry no
+  support commitment.
+- **Removal in 2.0.0:** both EOL target frameworks (`net8.0` and `net9.0`) are
+  removed in 2.0.0, targeted for H2 2027. The removal is announced at least one
+  minor release earlier in `CHANGELOG.md`, `README.md`, `SECURITY.md` and the
+  release notes.
+- **Triggers that pull 2.0.0 forward (with the same notice):**
+  - `BouncyCastle.Cryptography`'s minimum target framework rises above what
+    `net8.0`/`net9.0` can consume (temporary alternative: pin the dependency per
+    target framework);
+  - CI can no longer restore, build or test the EOL legs on current SDKs;
+  - reaching the H2 2027 window once usage data (NuGet downloads, issue reports)
+    confirms 1.x consumers have moved to .NET 10+.
 
 ## Documentation
 
@@ -333,6 +358,13 @@ be deferred; issues and reproduction reports are welcome (see
 [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Building and testing
+
+Building and testing require .NET SDK 10. The solution builds and the tests run
+on all three target frameworks (`net8.0`, `net9.0` and `net10.0`; 159 tests per
+target framework, 477 total), so the .NET 8, 9 and 10 runtimes must be
+installed. A separate, initially non-blocking CI job runs an opt-in `net11.0`
+test target against the `net10.0` assets to check forward compatibility with
+.NET 11; it is not a package target.
 
 ```bash
 dotnet build WebBotAuth.sln -c Release

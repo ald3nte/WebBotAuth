@@ -22,7 +22,7 @@ We may decline contributions (for example if they conflict with the licensing mo
 
 ## Development
 
-Prerequisites: .NET SDK 9 (builds the `net8.0` and `net9.0` targets).
+Prerequisites: .NET SDK 10 (builds and tests the `net8.0`, `net9.0` and `net10.0` targets; the .NET 8, 9 and 10 runtimes are required to run the tests).
 
 ```bash
 dotnet build WebBotAuth.sln -c Release
@@ -36,7 +36,7 @@ Until `RepositoryUrl` and `PackageProjectUrl` are set in `Directory.Build.props`
 
 Guidelines:
 
-- Add tests for behavior changes; keep all tests green on both target frameworks.
+- Add tests for behavior changes; keep all tests green on every target framework (`net8.0`, `net9.0` and `net10.0`).
 - Follow TDD where practical: write a failing test first, then the minimal fix.
 - Keep public API changes deliberate; add XML docs and update README/guides when behavior changes.
 - Do not add new runtime dependencies without discussing it in an issue first.

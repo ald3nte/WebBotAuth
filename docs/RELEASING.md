@@ -4,7 +4,7 @@ This runbook describes how to build, verify, sign and publish the three NuGet pa
 
 ## Prerequisites
 
-- .NET SDK 9 (builds `net8.0` and `net9.0` targets).
+- .NET SDK 10 (builds the `net8.0`, `net9.0` and `net10.0` targets; the .NET 8, 9 and 10 runtimes are required to run the tests).
 - PowerShell 7+ (`pwsh`) on Windows, Linux or macOS (Windows PowerShell 5.1 also works with `powershell -ExecutionPolicy Bypass -File`).
 - A nuget.org account with 2FA, owner of the packages, and a configured **Trusted Publishing** policy (recommended) or an API key with a maximum 30-day lifetime as fallback.
 - Real `RepositoryUrl` and `PackageProjectUrl` set in `Directory.Build.props`, and all placeholders in `README.md`, community files and `site/` replaced. `verify-packages.ps1` fails closed on missing/placeholder URLs unless you pass `-SkipPublicUrlCheck` for a layout-only pre-release check; `publish.ps1` never skips this check.
@@ -41,7 +41,9 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    dotnet run --project samples/WebBotAuth.LocalDemo
    ```
 
-   Expected: build with 0 warnings/errors, 159/159 tests on both `net8.0` and `net9.0`, `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
+   Expected: build with 0 warnings/errors, 159/159 tests on each of `net8.0`, `net9.0` and `net10.0` (477 total), packages containing three target-framework asset sets (`lib/net8.0`, `lib/net9.0`, `lib/net10.0` with matching nuspec dependency groups), `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
+
+   The CI workflow also runs a separate `.NET 11` forward-compat job that is non-blocking initially (`continue-on-error: true`). It installs SDK 11 only and runs the opt-in `net11.0` test target (`-p:EnableNet11ForwardCompat=true`) against the `net10.0` assets, expecting 160/160 tests on the `net11.0` leg (159 shared tests plus the forward-compat assertion). It is not a package target; after one green cycle on `main`, remove `continue-on-error` and promote it to a required check.
 
 5. Commit `release: vX.Y.Z` and create a tag:
 

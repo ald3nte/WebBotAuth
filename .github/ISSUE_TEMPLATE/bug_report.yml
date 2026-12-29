@@ -12,14 +12,14 @@ body:
     id: packages
     attributes:
       label: Package(s) and version(s)
-      placeholder: "WebBotAuth.AspNetCore 1.0.0, WebBotAuth 1.0.0"
+      placeholder: "WebBotAuth.AspNetCore 1.1.0, WebBotAuth 1.1.0"
     validations:
       required: true
   - type: input
     id: dotnet
     attributes:
       label: .NET version and OS
-      placeholder: ".NET 9.0.20 on Windows 11 / Ubuntu 24.04"
+      placeholder: ".NET 10.0.x on Windows 11 / Ubuntu 24.04"
     validations:
       required: true
   - type: textarea

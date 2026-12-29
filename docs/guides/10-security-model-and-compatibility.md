@@ -101,7 +101,9 @@ Unsupported key types include `oct` in directories, OKP curves other than Ed2551
 
 ## Compatibility and support
 
-- Packages target `net8.0` and `net9.0`; usable from .NET 8, 9 and 10. No .NET Framework / .NET Standard 2.0 build.
+- Packages target `net8.0`, `net9.0` and `net10.0`; usable from .NET 8, 9, 10 and 11 applications. No .NET Framework / .NET Standard 2.0 build.
+- `net10.0` (LTS, upstream support to 2028-11-14) is the supported target. .NET 11 applications consume the `net10.0` assets and are exercised by the forward-compat CI job; no `net11.0` package asset is planned.
+- `net8.0` and `net9.0` are best-effort only: both are out of support upstream since 2026-11-10 and carry no support commitment. They are planned for removal in 2.0.0; upgrading to .NET 10 is recommended. See the [runtime support and retirement policy](../../README.md#compatibility) in the README for the canonical policy, notice mechanism and triggers.
 - `WebBotAuth.AspNetCore` requires the `Microsoft.AspNetCore.App` shared framework.
 - Dependencies: `BouncyCastle.Cryptography` 2.7.0 (MIT) for Ed25519; all other cryptography uses `System.Security.Cryptography`.
 - Supported versions: latest 1.x receives security fixes. See `SECURITY.md` for reporting and timelines.

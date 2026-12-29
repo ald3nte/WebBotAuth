@@ -9,6 +9,19 @@ WebBotAuth is a security-critical library. Please report vulnerabilities private
 | 1.x (latest minor) | Yes — security fixes |
 | older versions | Best effort; upgrade to the latest 1.x |
 
+## Runtime and target framework support
+
+| Target framework | Status |
+| --- | --- |
+| `net10.0` | Supported (recommended) |
+| .NET 11 | Supported upstream; uses the `net10.0` assets (exercised by the forward-compat CI job; no `net11.0` package asset) |
+| `net8.0` | Best effort only — out of support upstream since 2026-11-10; removal planned for 2.0.0; upgrade to .NET 10 |
+| `net9.0` | Best effort only — out of support upstream since 2026-11-10; removal planned for 2.0.0; upgrade to .NET 10 |
+
+The `net8.0` and `net9.0` assets carry no support commitment. See the
+[runtime support and retirement policy](README.md#compatibility) in the README
+for the canonical policy, notice mechanism and triggers.
+
 ## Reporting a vulnerability
 
 **Do not open a public GitHub issue for security vulnerabilities.**
