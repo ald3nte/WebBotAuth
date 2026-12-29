@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <!-- Opt-in only: the .NET 11 forward-compat CI job sets EnableNet11ForwardCompat=true.
+         net11.0 is a test-only target, never a package TFM, and requires an SDK that supports targeting .NET 11. -->
+    <TargetFrameworks Condition="'$(EnableNet11ForwardCompat)' == 'true'">$(TargetFrameworks);net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>WebBotAuth.Tests</RootNamespace>

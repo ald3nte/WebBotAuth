@@ -19,6 +19,7 @@ jobs:
           dotnet-version: |
             8.0.x
             9.0.x
+            10.0.x
           cache: true
           cache-dependency-path: "**/*.csproj"
       - name: Restore
@@ -37,3 +38,20 @@ jobs:
         run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts -SkipPublicUrlCheck
       - name: Local demo smoke test
         run: dotnet run --project samples/WebBotAuth.LocalDemo/WebBotAuth.LocalDemo.csproj -c Release --no-restore
+
+  net11-forward-compat:
+    # Proves the net10.0 library assets compile and run on .NET 11. Starts non-blocking;
+    # remove continue-on-error and add it to required checks after one green cycle on main.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+      - name: Restore with net11.0 test target
+        run: dotnet restore tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj -p:EnableNet11ForwardCompat=true
+      - name: Test net10.0 assets on .NET 11
+        run: dotnet test tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj -c Release -f net11.0 -p:EnableNet11ForwardCompat=true --no-restore --nologo -v q
