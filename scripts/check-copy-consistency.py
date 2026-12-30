@@ -13,8 +13,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html as html_module
+import importlib.util
+import json
 import re
 import sys
+import tempfile
 import urllib.parse
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -417,10 +420,157 @@ def check_sale_text(text: str, configured: bool) -> list[tuple[str, int, str]]:
 
 
 HASH_RE = re.compile(r"^[0-9a-f]{64}$", re.I)
+VERSION_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TERMS_VERSION_LABEL_RE = re.compile(r"\bVersion\s+(\d{4}-\d{2}-\d{2})")
+LAST_UPDATED_RE = re.compile(r"(?i)Last\s+updated:\s*(\d{4}-\d{2}-\d{2})")
+COMMERCIAL_VERSION_LINE_RE = re.compile(r"(?im)^\s*License\s+version:\s*(\d{4}-\d{2}-\d{2})\s*$")
+COMMERCIAL_EFFECTIVE_LINE_RE = re.compile(r"(?im)^\s*Effective\s+date:\s*(\d{4}-\d{2}-\d{2})\s*$")
+COMMUNITY_VERSION_LINE_RE = re.compile(r"(?im)^\s*(?:License\s+)?version\s*:\s*(\d{4}-\d{2}-\d{2})\b")
+CHECKOUT_VERSION_RE = re.compile(
+    r"(Terms(?:\s+of\s+Service)?|Commercial\s+License)[^0-9\n]{0,80}?(\d{4}-\d{2}-\d{2})",
+    re.I,
+)
 
 
 def hash_matches(expected_hash: str, actual_hash: str) -> bool:
     return bool(HASH_RE.match(expected_hash or "")) and expected_hash.lower() == (actual_hash or "").lower()
+
+
+def scan_terms_labels(text: str, expected: str) -> list[tuple[str, int, str]]:
+    found: list[tuple[str, int, str]] = []
+    versions = list(TERMS_VERSION_LABEL_RE.finditer(text))
+    if not versions:
+        found.append(("LEGAL-TERMS-LABEL", 0, "site/terms.html has no 'Version YYYY-MM-DD' label"))
+    for match in versions:
+        if match.group(1) != expected:
+            found.append(("LEGAL-TERMS-LABEL", match.start(), "site/terms.html version label does not match config.js termsVersion"))
+    updated = list(LAST_UPDATED_RE.finditer(text))
+    if not updated:
+        found.append(("LEGAL-TERMS-LABEL", 0, "site/terms.html has no 'Last updated' date label"))
+    for match in updated:
+        if match.group(1) != expected:
+            found.append(("LEGAL-TERMS-LABEL", match.start(), "site/terms.html 'Last updated' date does not match config.js termsVersion"))
+    return found
+
+
+def scan_commercial_labels(text: str, expected: str) -> list[tuple[str, int, str]]:
+    found: list[tuple[str, int, str]] = []
+    for regex, label in (
+        (COMMERCIAL_VERSION_LINE_RE, "License version"),
+        (COMMERCIAL_EFFECTIVE_LINE_RE, "Effective date"),
+    ):
+        matches = list(regex.finditer(text))
+        if not matches:
+            found.append(("LEGAL-LICENSE-LABEL", 0, f"LICENSE-COMMERCIAL.md has no '{label}:' line"))
+        for match in matches:
+            if match.group(1) != expected:
+                found.append(("LEGAL-LICENSE-LABEL", match.start(), f"LICENSE-COMMERCIAL.md '{label}:' does not match config.js licenseVersion"))
+    return found
+
+
+def scan_checkout_versions(text: str, terms_version: str, license_version: str) -> list[tuple[str, int, str]]:
+    found: list[tuple[str, int, str]] = []
+    checkout_found = 0
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        for match in CHECKOUT_VERSION_RE.finditer(line):
+            checkout_found += 1
+            label = match.group(1)
+            value = match.group(2)
+            expected = terms_version if label.lower().startswith("terms") else license_version
+            if value != expected:
+                found.append(("LEGAL-CHECKOUT-VERSION", lineno, "checkout version string does not match the matching config.js document version"))
+    if checkout_found == 0:
+        found.append(("LEGAL-CHECKOUT-LABEL", 0, "no Terms/Commercial License version strings found on checkout page"))
+    return found
+
+
+def scan_community_version(text: str, expected: str) -> list[tuple[str, int, str]]:
+    matches = list(COMMUNITY_VERSION_LINE_RE.finditer(text))
+    if not matches:
+        return [("LEGAL-WARN-COMMUNITY", 0, "LICENSE-COMMUNITY.md has no version header (warn-only until the next legal revision)")]
+    found: list[tuple[str, int, str]] = []
+    for match in matches:
+        if match.group(1) != expected:
+            found.append(("LEGAL-VERSION-COMMUNITY", match.start(), "LICENSE-COMMUNITY.md version does not match config.js licenseVersion"))
+    return found
+
+
+def compare_legal_versions(cfg: dict[str, str], wrangler: dict[str, str]) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    if cfg["termsVersion"] != wrangler["TERMS_VERSION"]:
+        found.append(("LEGAL-VERSION", "termsVersion does not match wrangler.toml TERMS_VERSION"))
+    if cfg["licenseVersion"] != wrangler["LICENSE_VERSION"]:
+        found.append(("LEGAL-VERSION", "licenseVersion does not match wrangler.toml LICENSE_VERSION"))
+    return found
+
+
+LEGAL_ARCHIVE_DOCS = (
+    ("terms", "termsVersion", "termsHash", "site/terms.html"),
+    ("commercial-license", "licenseVersion", "licenseHash", "LICENSE-COMMERCIAL.md"),
+)
+
+
+def _safe_archive_rel(rel: object) -> bool:
+    if not isinstance(rel, str) or not rel or "\\" in rel or rel.startswith("/"):
+        return False
+    parts = rel.split("/")
+    return all(part not in ("", ".", "..") for part in parts)
+
+
+def check_archive_current(root: Path, archive: Path, cfg: dict[str, str]) -> list[tuple[str, str, str]]:
+    """Read-only LEGAL-ARCHIVE-CURRENT check for terms and LICENSE-COMMERCIAL."""
+    findings: list[tuple[str, str, str]] = []
+    archive_root = Path(archive).resolve()
+    manifest_file = archive_root / "MANIFEST.json"
+    manifest_label = manifest_file.as_posix()
+    if not manifest_file.is_file():
+        return [("LEGAL-ARCHIVE-MANIFEST", manifest_label, "archive MANIFEST.json is missing")]
+    try:
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [("LEGAL-ARCHIVE-MANIFEST", manifest_label, f"cannot parse archive MANIFEST.json: {exc}")]
+    if not isinstance(manifest, list):
+        return [("LEGAL-ARCHIVE-MANIFEST", manifest_label, "archive MANIFEST.json must be a JSON array")]
+
+    for doc, version_key, hash_key, source_rel in LEGAL_ARCHIVE_DOCS:
+        version = cfg[version_key]
+        expected_hash = cfg[hash_key].lower()
+        matches = [
+            entry
+            for entry in manifest
+            if isinstance(entry, dict) and entry.get("doc") == doc and entry.get("version") == version
+        ]
+        if not matches:
+            findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"no archive entry for {doc} version {version}"))
+            continue
+        source_path = Path(root) / source_rel
+        source_bytes = source_path.read_bytes() if source_path.is_file() else None
+        for entry in matches:
+            rel = entry.get("path")
+            sha = str(entry.get("sha256", "")).lower()
+            if not _safe_archive_rel(rel):
+                findings.append(("LEGAL-ARCHIVE-MANIFEST", source_rel, f"invalid archive path for {doc} {version}"))
+                continue
+            target = (archive_root / rel).resolve()
+            try:
+                target.relative_to(archive_root)
+            except ValueError:
+                findings.append(("LEGAL-ARCHIVE-MANIFEST", source_rel, f"archive path escapes archive root for {doc} {version}"))
+                continue
+            if sha != expected_hash:
+                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive SHA-256 for {doc} {version} does not match config.js {hash_key}"))
+                continue
+            if not target.is_file():
+                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive file is missing for {doc} {version}: {rel}"))
+                continue
+            data = target.read_bytes()
+            if hashlib.sha256(data).hexdigest() != expected_hash:
+                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive file bytes do not match config.js {hash_key}: {rel}"))
+                continue
+            if source_bytes is None or source_bytes != data:
+                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"current {source_rel} bytes differ from archive file {rel}"))
+                continue
+    return findings
 
 
 def html_has_id(html_text: str, fragment: str) -> bool:
@@ -503,8 +653,9 @@ def extract_markdown_links(md_text: str) -> list[tuple[int, str]]:
 # Live checker
 # ---------------------------------------------------------------------------
 class Checker:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, archive: Path | None = None) -> None:
         self.root = root
+        self.archive = archive
         self.findings: list[Finding] = []
         self.warnings: list[Finding] = []
 
@@ -865,6 +1016,9 @@ class Checker:
             self.error("SALE-ENV", "site/assets/config.js", 1, "paddle.environment must be 'production' or 'sandbox'")
 
         # LEGAL-* (read-only)
+        for key in ("termsVersion", "licenseVersion"):
+            if not VERSION_DATE_RE.match(cfg[key]):
+                self.error("LEGAL-VERSION-FORMAT", "site/assets/config.js", 1, f"{key} must be a YYYY-MM-DD date (found {cfg[key]!r})")
         terms_path = self.root / "site/terms.html"
         license_path = self.root / "LICENSE-COMMERCIAL.md"
         terms_hash = hashlib.sha256(terms_path.read_bytes()).hexdigest()
@@ -873,41 +1027,41 @@ class Checker:
             self.error("LEGAL-TERMS-HASH", terms_path, 1, "SHA-256 of site/terms.html does not match config.js termsHash")
         if not hash_matches(cfg["licenseHash"], license_hash):
             self.error("LEGAL-LICENSE-HASH", license_path, 1, "SHA-256 of LICENSE-COMMERCIAL.md does not match config.js licenseHash")
-        if cfg["termsVersion"] != wrangler["TERMS_VERSION"]:
-            self.error("LEGAL-VERSION", "site/assets/config.js", 1, "termsVersion does not match wrangler.toml TERMS_VERSION")
-        if cfg["licenseVersion"] != wrangler["LICENSE_VERSION"]:
-            self.error("LEGAL-VERSION", "site/assets/config.js", 1, "licenseVersion does not match wrangler.toml LICENSE_VERSION")
+        for rule, message in compare_legal_versions(cfg, wrangler):
+            self.error(rule, "site/assets/config.js", 1, message)
 
         terms_text = read_text(terms_path)
-        version_matches = re.findall(r"\bVersion\s+(\d{4}-\d{2}-\d{2})", terms_text)
-        if not version_matches:
-            self.error("LEGAL-TERMS-LABEL", terms_path, 1, "site/terms.html has no 'Version YYYY-MM-DD' label")
-        for value in version_matches:
-            if value != cfg["termsVersion"]:
-                self.error("LEGAL-TERMS-LABEL", terms_path, 1, "site/terms.html version label does not match config.js termsVersion")
+        for rule, idx, message in scan_terms_labels(terms_text, cfg["termsVersion"]):
+            self.error(rule, terms_path, line_of(terms_text, idx), message)
+
+        license_text = read_text(license_path)
+        for rule, idx, message in scan_commercial_labels(license_text, cfg["licenseVersion"]):
+            self.error(rule, license_path, line_of(license_text, idx), message)
 
         checkout_path = self.root / "site/checkout.html"
         checkout_text = read_text(checkout_path)
-        checkout_found = 0
-        version_re = re.compile(
-            r"(Terms(?:\s+of\s+Service)?|Commercial\s+License)[^0-9\n]{0,80}?(\d{4}-\d{2}-\d{2})",
-            re.I,
-        )
-        for lineno, line in enumerate(checkout_text.splitlines(), start=1):
-            for match in version_re.finditer(line):
-                checkout_found += 1
-                label = match.group(1)
-                value = match.group(2)
-                expected = cfg["termsVersion"] if label.lower().startswith("terms") else cfg["licenseVersion"]
-                if value != expected:
-                    self.error("LEGAL-CHECKOUT-VERSION", checkout_path, lineno, "checkout version string does not match the matching config.js document version")
-        if checkout_found == 0:
-            self.error("LEGAL-CHECKOUT-LABEL", checkout_path, 1, "no Terms/Commercial License version strings found on checkout page")
+        for rule, lineno, message in scan_checkout_versions(checkout_text, cfg["termsVersion"], cfg["licenseVersion"]):
+            self.error(rule, checkout_path, max(1, lineno), message)
+
+        community_path = self.root / "LICENSE-COMMUNITY.md"
+        community_text = read_text(community_path)
+        for rule, idx, message in scan_community_version(community_text, cfg["licenseVersion"]):
+            if rule == "LEGAL-WARN-COMMUNITY":
+                self.warn(rule, community_path, line_of(community_text, idx), message)
+            else:
+                self.error(rule, community_path, line_of(community_text, idx), message)
 
         commercial_path = self.root / "site/commercial-license.html"
         commercial_text = read_text(commercial_path)
         if not re.search(r"\bVersion\s*:?\s*\d{4}-\d{2}-\d{2}\b", commercial_text):
             self.warn("LEGAL-WARN", commercial_path, 1, "no document version label found (legal page unchanged by design)")
+
+    # -- LEGAL archive (optional, read-only) --------------------------------
+    def check_archive(self, cfg: dict[str, str]) -> None:
+        if self.archive is None:
+            return
+        for rule, path, message in check_archive_current(self.root, self.archive, cfg):
+            self.error(rule, path, 1, message)
 
     # -- LINK --------------------------------------------------------------
     def check_links(self) -> None:
@@ -1009,6 +1163,7 @@ class Checker:
         self.check_signed()
         self.check_license_id()
         self.check_sale_and_legal(cfg, wrangler)
+        self.check_archive(cfg)
         self.check_links()
 
         for item in self.findings:
@@ -1109,6 +1264,116 @@ def run_self_tests() -> int:
     expect("hash match passes", hash_matches(good_hash, good_hash.upper()))
     expect("hash mismatch fails", not hash_matches(good_hash, "0" * 64))
 
+    # LEGAL labels / versions (M3)
+    expect("terms labels match passes", not scan_terms_labels("Version 2026-12-27 · Last updated: 2026-12-27", "2026-12-27"))
+    expect("terms version label mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2026-12-28 · Last updated: 2026-12-27", "2026-12-27")))
+    expect("terms missing version label fails", bool(scan_terms_labels("Last updated: 2026-12-27", "2026-12-27")))
+    expect("terms last updated mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2026-12-27 · Last updated: 2026-12-28", "2026-12-27")))
+    expect("terms missing last updated fails", bool(scan_terms_labels("Version 2026-12-27", "2026-12-27")))
+    expect("commercial labels match passes", not scan_commercial_labels("License version: 2026-12-27\nEffective date: 2026-12-27\n", "2026-12-27"))
+    expect("commercial version mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_commercial_labels("License version: 2026-12-28\nEffective date: 2026-12-27\n", "2026-12-27")))
+    expect("commercial effective date mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_commercial_labels("License version: 2026-12-27\nEffective date: 2026-12-28\n", "2026-12-27")))
+    expect("commercial missing effective date fails", bool(scan_commercial_labels("License version: 2026-12-27\n", "2026-12-27")))
+    expect("checkout versions match passes", not scan_checkout_versions("Terms of Service — version 2026-12-27\nCommercial License — version 2026-12-27", "2026-12-27", "2026-12-27"))
+    expect("checkout terms version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Terms of Service — version 2026-12-28", "2026-12-27", "2026-12-27")))
+    expect("checkout license version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Commercial License — version 2026-12-28", "2026-12-27", "2026-12-27")))
+    expect("checkout with no versions fails", any(r == "LEGAL-CHECKOUT-LABEL" for r, _, _ in scan_checkout_versions("Checkout", "2026-12-27", "2026-12-27")))
+    expect("community no version warns", any(r == "LEGAL-WARN-COMMUNITY" for r, _, _ in scan_community_version("WebBotAuth Community License", "2026-12-27")))
+    expect("community version match passes", not scan_community_version("License version: 2026-12-27\n", "2026-12-27"))
+    expect("community version mismatch fails", any(r == "LEGAL-VERSION-COMMUNITY" for r, _, _ in scan_community_version("License version: 2026-12-28\n", "2026-12-27")))
+    cfg_ok = {"termsVersion": "2026-12-27", "licenseVersion": "2026-12-27"}
+    wrangler_ok = {"TERMS_VERSION": "2026-12-27", "LICENSE_VERSION": "2026-12-27"}
+    expect("config/wrangler legal versions match", not compare_legal_versions(cfg_ok, wrangler_ok))
+    expect("config/wrangler terms version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "TERMS_VERSION": "2026-12-28"})))
+    expect("config/wrangler license version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "LICENSE_VERSION": "2026-12-28"})))
+
+    # LEGAL archive (optional --archive; temp dirs only)
+    archive_mod = None
+    try:
+        archive_path = Path(__file__).resolve().with_name("legal-archive.py")
+        spec = importlib.util.spec_from_file_location("webbotauth_legal_archive_for_checker_tests", archive_path)
+        if spec is not None and spec.loader is not None:
+            archive_mod = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = archive_mod
+            previous_dont_write_bytecode = sys.dont_write_bytecode
+            sys.dont_write_bytecode = True
+            try:
+                spec.loader.exec_module(archive_mod)
+            finally:
+                sys.dont_write_bytecode = previous_dont_write_bytecode
+    except Exception:
+        archive_mod = None
+    expect("legal-archive module loads", archive_mod is not None)
+    if archive_mod is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fixture_root = tmp_path / "repo"
+            fixture_archive = tmp_path / "archive"
+            (fixture_root / "site" / "assets").mkdir(parents=True)
+            terms_bytes = b"<p>Version 2026-12-27 \xc2\xb7 Last updated: 2026-12-27</p>\n"
+            license_bytes = b"License version: 2026-12-27\nEffective date: 2026-12-27\n"
+            terms_hash = hashlib.sha256(terms_bytes).hexdigest()
+            license_hash = hashlib.sha256(license_bytes).hexdigest()
+            fixture_cfg = {
+                "termsVersion": "2026-12-27",
+                "licenseVersion": "2026-12-27",
+                "termsHash": terms_hash,
+                "licenseHash": license_hash,
+            }
+            config_text = (
+                "window.WEBBOTAUTH_CONFIG = {\n"
+                f'  termsVersion: "{fixture_cfg["termsVersion"]}",\n'
+                f'  licenseVersion: "{fixture_cfg["licenseVersion"]}",\n'
+                f'  termsHash: "{terms_hash}",\n'
+                f'  licenseHash: "{license_hash}"\n'
+                "};\n"
+            )
+            (fixture_root / "site/assets/config.js").write_text(config_text, encoding="utf-8")
+            (fixture_root / "site/terms.html").write_bytes(terms_bytes)
+            (fixture_root / "LICENSE-COMMERCIAL.md").write_bytes(license_bytes)
+            try:
+                archive_mod.snapshot(fixture_root, fixture_archive, docs=["terms", "commercial-license"], now="2026-12-30T00:00:00Z", source_commit="test")
+                snapshot_ok = True
+            except Exception:
+                snapshot_ok = False
+            expect("archive snapshot succeeds", snapshot_ok)
+            expect("archive current matches config", snapshot_ok and not check_archive_current(fixture_root, fixture_archive, fixture_cfg))
+
+            archived_terms = fixture_archive / "terms" / "2026-12-27" / "terms.html"
+            original_archived_terms = archived_terms.read_bytes() if archived_terms.is_file() else b""
+            if archived_terms.is_file():
+                archived_terms.write_bytes(original_archived_terms + b"tamper")
+            expect("archive tampered file fails", snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)))
+            if archived_terms.is_file():
+                archived_terms.write_bytes(original_archived_terms)
+
+            manifest_file = fixture_archive / "MANIFEST.json"
+            manifest = json.loads(manifest_file.read_text(encoding="utf-8")) if manifest_file.is_file() else []
+            tampered_manifest = json.loads(json.dumps(manifest))
+            if tampered_manifest:
+                tampered_manifest[0]["sha256"] = "0" * 64
+            manifest_file.write_text(json.dumps(tampered_manifest, indent=2) + "\n", encoding="utf-8")
+            expect("archive manifest hash mismatch fails", snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)))
+            manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            expect("archive current passes after manifest restore", snapshot_ok and not check_archive_current(fixture_root, fixture_archive, fixture_cfg))
+
+            (fixture_root / "site/terms.html").write_bytes(terms_bytes + b"<!-- edited -->")
+            expect("archive current docs mismatch fails", snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)))
+            refused = False
+            try:
+                archive_mod.snapshot(fixture_root, fixture_archive, docs=["terms"], now="2026-12-30T00:00:00Z", source_commit="test")
+            except archive_mod.ImmutabilityError:
+                refused = True
+            except Exception:
+                refused = False
+            expect("archive snapshot refuses same version with different bytes", refused)
+            expect("archive bytes unchanged after refused snapshot", archived_terms.is_file() and archived_terms.read_bytes() == original_archived_terms)
+            (fixture_root / "site/terms.html").write_bytes(terms_bytes)
+
+            bad_cfg = {**fixture_cfg, "termsHash": "0" * 64}
+            expect("archive current config hash mismatch fails", snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, bad_cfg)))
+            expect("archive missing manifest fails", any(r == "LEGAL-ARCHIVE-MANIFEST" for r, _, _ in check_archive_current(fixture_root, tmp_path / "missing-archive", fixture_cfg)))
+
     # LINK / anchors
     sample_html = '<h2 id="license-fit">License fit</h2><a href="#when-not-to-use">x</a>'
     expect("html id found", html_has_id(sample_html, "license-fit"))
@@ -1136,6 +1401,7 @@ def run_self_tests() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check WebBotAuth public copy consistency.")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="repository root to check")
+    parser.add_argument("--archive", default=None, help="optional private legal archive directory to check (LEGAL-ARCHIVE-CURRENT)")
     parser.add_argument("--self-test", action="store_true", help="run built-in rule self-tests and exit")
     args = parser.parse_args(argv)
     try:
@@ -1144,7 +1410,8 @@ def main(argv: list[str] | None = None) -> int:
         root = Path(args.root).resolve()
         if not root.is_dir():
             raise ConfigError(f"--root is not a directory: {root}")
-        return Checker(root).run()
+        archive = Path(args.archive).resolve() if args.archive else None
+        return Checker(root, archive=archive).run()
     except ConfigError as exc:
         print(f"ERROR [CONFIG] {exc}", file=sys.stderr)
         return 2

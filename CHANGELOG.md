@@ -51,6 +51,13 @@ semantic versioning.
   deployments that is not validated or enforced at runtime (no license key,
   activation or DRM) across README, quickstart, FAQ/site, buyer emails, XML
   docs and the test name.
+- Legal-document integrity maintenance: `scripts/check-copy-consistency.py`
+  now also checks the `LICENSE-COMMERCIAL.md` version/effective-date labels,
+  `terms.html` Last updated date, config/wrangler/document versions and the
+  warn-only `LICENSE-COMMUNITY.md` version status, plus an optional private
+  `--archive` check (`LEGAL-ARCHIVE-CURRENT`). `scripts/legal-archive.py`
+  snapshots and verifies the private immutable legal archive, and the release
+  `verify` job runs the checker self-tests and plain check before packing.
 
 ### Changed
 

@@ -52,7 +52,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    git push origin main --tags
    ```
 
-6. The `release.yml` workflow runs three jobs. `verify` (no environment) runs tests, the NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation for the packages, attestation self-verification, and uploads the `packages` and `sbom` artifacts. `publish` is the only job that enters the `release` environment (policy: `v*` tags only); it re-verifies the downloaded packages and attestations, logs in via Trusted Publishing and pushes the `.nupkg` and `.snupkg` files. `release` runs only after `publish` succeeds and creates or updates the GitHub Release from the matching `CHANGELOG.md` section with the packages, SBOM and checksums. Watch all three jobs in the run.
+6. The `release.yml` workflow runs three jobs. `verify` (no environment) runs the copy/legal consistency checker and its self-tests (so a drifted legal document or hash blocks publishing even from a tag), tests, the NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation for the packages, attestation self-verification, and uploads the `packages` and `sbom` artifacts. `publish` is the only job that enters the `release` environment (policy: `v*` tags only); it re-verifies the downloaded packages and attestations, logs in via Trusted Publishing and pushes the `.nupkg` and `.snupkg` files. `release` runs only after `publish` succeeds and creates or updates the GitHub Release from the matching `CHANGELOG.md` section with the packages, SBOM and checksums. Watch all three jobs in the run.
 7. Check the package pages on nuget.org: README, icon, license, versions and symbols.
 8. Smoke-test the published packages from nuget.org in a clean folder with an isolated NuGet cache:
 
@@ -67,7 +67,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
 
 ## Release integrity & verification
 
-**Dry-run.** Actions → **Release NuGet packages** → Run workflow on `main` with `publish` set to `false`. Only `verify` runs: tests, NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation creation, attestation self-verification and artifact upload. `publish` and `release` are skipped, so the `release` environment is not entered, no package is pushed to nuget.org and no GitHub Release is created. A dry-run still creates attestations for the dry-run package digests in the repository's GitHub attestation store. Download the `packages` and `sbom` artifacts from the run and verify the packages locally:
+**Dry-run.** Actions → **Release NuGet packages** → Run workflow on `main` with `publish` set to `false`. Only `verify` runs: copy/legal consistency checker and self-tests, tests, NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation creation, attestation self-verification and artifact upload. `publish` and `release` are skipped, so the `release` environment is not entered, no package is pushed to nuget.org and no GitHub Release is created. A dry-run still creates attestations for the dry-run package digests in the repository's GitHub attestation store. Download the `packages` and `sbom` artifacts from the run and verify the packages locally:
 
 ```bash
 for f in artifacts/*.nupkg artifacts/*.snupkg; do
@@ -84,7 +84,7 @@ done
 
 **Attestations.** Build provenance attestations (SLSA provenance v1, GitHub Actions build provenance, SLSA Build L2-equivalent; no higher-level claim is made) are created for the three `.nupkg` and three `.snupkg` files and stored in GitHub's repository attestation store, not inside the packages. `verify` self-verifies them with retries; `publish` repeats the verification as a hard gate before `NuGet/login`. Release actions in `release.yml` are pinned to commit SHAs, checkouts use `persist-credentials: false`, and each job has least-privilege permissions (`verify`: `contents: read`, `id-token: write`, `attestations: write`; `publish`: `contents: read`, `id-token: write`, `attestations: read`; `release`: `contents: write`). NuGet author package signing is not configured.
 
-**Local verification.** Run all tests on each target framework, then `scripts/verify-packages.ps1`, `dotnet tool restore`, the `CycloneDX` generation command, `scripts/verify-sbom.py` and `scripts/changelog-notes.py X.Y.Z --check` locally before tagging.
+**Local verification.** Run `python scripts/check-copy-consistency.py --self-test` and `python scripts/check-copy-consistency.py`, all tests on each target framework, then `scripts/verify-packages.ps1`, `dotnet tool restore`, the `CycloneDX` generation command, `scripts/verify-sbom.py` and `scripts/changelog-notes.py X.Y.Z --check` locally before tagging.
 
 ## Manual publish (fallback)
 
@@ -113,6 +113,11 @@ Send an email to `account@nuget.org` with your nuget.org owner display name and 
 ## Landing page release
 
 `site/` is a static site deployed by `.github/workflows/pages.yml`. Deployment is a manual `workflow_dispatch` gated by the copy/legal consistency checker (`scripts/check-copy-consistency.py`); keep it manual so copy and legal changes are reviewed and pass the checker before publication.
+
+**Price/SKU changes:**
+- Create a **new** Paddle price ID (never edit an existing price) and make the Worker and site accept both old and new IDs before switching checkout.
+- Keep old price IDs allowlisted for grandfathered renewals and give at least 30 days' notice before any renewal price change.
+- Update affected copy/constants in the same commit, run `python scripts/check-copy-consistency.py --self-test` and `python scripts/check-copy-consistency.py`, then deploy the landing page manually via `workflow_dispatch`.
 
 Before deploying the landing page:
 
