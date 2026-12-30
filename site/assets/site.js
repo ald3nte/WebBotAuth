@@ -86,7 +86,7 @@
         continueBtn.disabled = true;
         if (message) {
           message.hidden = false;
-          message.textContent = "Sales are opening soon. Please contact " + (cfg.salesEmail || "sales@codeblinders.dev") + " for a manual invoice or quote.";
+          message.textContent = "Online checkout is temporarily unavailable. Please contact " + (cfg.salesEmail || "sales@codeblinders.dev") + " for a manual invoice or quote.";
         }
         return;
       }

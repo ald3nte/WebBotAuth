@@ -16,6 +16,8 @@ SSRF-hardened key discovery.
 > WebBotAuth is an independent project. It is not affiliated with or endorsed by
 > OpenAI, Google, Cloudflare or any other bot operator.
 
+**Who it is for:** .NET origins verifying signed agents and .NET agent operators publishing signed key directories. WebBotAuth works only for agents that sign requests and publish keys; unsigned traffic such as `ChatGPT-User`, API clients, DataForSEO, OpenCode and ordinary bots is `NotSigned` and is not detected.
+
 ---
 
 ## New to Web Bot Auth? Start here
@@ -35,10 +37,11 @@ Web Bot Auth lets bots and AI agents prove who sent a request. The agent signs e
 Verified bot traffic became a first-class web infrastructure requirement in 2025–2026:
 OpenAI (ChatGPT operator/agent), Google, Cloudflare, AWS, Akamai, Vercel and
 others converged on HTTP Message Signatures plus a well-known key directory so
-origins can distinguish legitimate AI and automation traffic from spoofed bots
-without CAPTCHAs or IP allowlists.
+origins can distinguish traffic from agents that sign and publish keys from
+spoofed bots — while WAF, CAPTCHA, rate limits and IP allowlists remain
+necessary for unsigned traffic.
 
-.NET 8/9/10 production stacks had no complete, maintained, security-reviewed
+.NET 8/9/10 production stacks had no complete, maintained, openly developed
 library implementing the full Web Bot Auth flow: profile verification, JWKS
 thumbprints (RFC 7638), Content-Digest (RFC 9530), Ed25519/RSA/ECDSA support,
 bounded directory fetching, SSRF filtering, replay protection, and ASP.NET Core /
@@ -54,6 +57,27 @@ bounded directory fetching, SSRF filtering, replay protection, and ASP.NET Core 
 
 All packages target `net8.0`, `net9.0` and `net10.0`. .NET 10 and .NET 11
 applications select the `net10.0` assets.
+
+## Who it is for
+
+- **.NET origins and APIs** that want to verify signed agent requests and decide which agents to trust.
+- **.NET agent operators** that sign outgoing requests and publish a signed key directory.
+- **Teams that need an identity layer for signed agents** alongside their existing WAF, CAPTCHA, rate limits and authentication for unsigned traffic.
+
+## When not to use WebBotAuth
+
+- **Unsigned-bot detection, WAF or CAPTCHA replacement.** WebBotAuth works only for agents that sign requests and publish keys. Unsigned traffic — ordinary `ChatGPT-User`, API clients, DataForSEO, OpenCode and ordinary bots — is `NotSigned` and is not detected. Keep WAF, CAPTCHA, rate limits or other controls for unsigned traffic.
+- **Human-versus-bot or model-name identification.** A signature identifies a key published at an agent URL; it does not classify the client or prove which model it uses.
+- **Authorization or authentication by itself.** `Verified` means "signed by a key published at this URL", not "allowed to access this resource". Keep your own authentication, permissions and quotas.
+- **Confidentiality.** Use TLS; headers and bodies are visible to intermediaries.
+- **Replay protection without a nonce or shared cache.** Enable `RequireNonce` where policy requires nonces and use a shared replay cache across instances.
+- **Protection from a compromised signer or leaked private key.** A valid signature from a stolen key is still valid cryptography.
+- **Today's audit, SOC 2, ISO 27001 or penetration-test procurement.** There has been no independent security audit yet; the project is not SOC 2 or ISO 27001 certified. See the [security and procurement FAQ](docs/FAQ.md#security-procurement) and `SECURITY.md`.
+- **NativeAOT or trimmed/AOT-verified builds.** NativeAOT and trimming are not verified; see the compatibility matrix below.
+- **Agents without a published directory.** Providers that do not publish a key directory cannot be verified; use documented fallbacks.
+- **Default no-allowlist operation.** Configure an explicit `AllowedAgentHosts`, `AllowedAgentIdentifiers` or `AgentTrustValidator` in production.
+
+See the full list and reasoning in [docs/FAQ.md#when-not-to-use-web-botauth](docs/FAQ.md#when-not-to-use-web-botauth) and the [plain-language guide](docs/guides/00-start-here.md).
 
 ## Features
 
@@ -71,7 +95,7 @@ applications select the `net10.0` assets.
   coverage, legacy bare String `Signature-Agent` verification compatibility
   (`AcceptLegacySignatureAgentString`, on by default; disable for strict
   Dictionary-only verification), Content-Digest usage.
-- **Live interoperability out of the box**: origin-only `Signature-Agent` values (for example `https://chatgpt.com`, `https://agent.bot.goog`) resolve to the host's well-known directory; deployed legacy directory-proof shapes (including request-style `@authority` proofs) are verified cryptographically; operator key labels such as Google's short `kid` match after thumbprint lookup fails. `StrictDraft01` requires thumbprint `keyid` values and strict draft-01 directory-proof coverage when required, but does not disable origin-only `Signature-Agent` canonicalization; see [tolerances and deviations](docs/spec-tracking.md#tolerances-and-deviations).
+- **Live interoperability out of the box**: origin-only `Signature-Agent` values from signed ChatGPT cloud-browser traffic (for example `https://chatgpt.com`) and the experimental Google-Agent subset (`https://agent.bot.goog`) resolve to the host's well-known directory; deployed legacy directory-proof shapes (including request-style `@authority` proofs) are verified cryptographically; operator key labels such as Google's short `kid` match after thumbprint lookup fails. `StrictDraft01` requires thumbprint `keyid` values and strict draft-01 directory-proof coverage when required, but does not disable origin-only `Signature-Agent` canonicalization; see [tolerances and deviations](docs/spec-tracking.md#tolerances-and-deviations).
 - **Chained signatures**: when a signature covers `"signature";key="X"`, the
   signer automatically adds `"signature-input";key="X"` and every component
   identifier listed by the inner signature, and the verifier enforces this
@@ -233,28 +257,15 @@ WebBotAuthSignedRequest signed = WebBotAuthSigner.SignRequest(message, privateKe
 // message.Headers now contains Content-Digest, Signature-Input and Signature.
 ```
 
-### 5. Enterprise KMS / HSM signing
+### 5. KMS / HSM signing
 
-```csharp
-public sealed class AzureKeyVaultSigner : IWebBotAuthAsyncSigner
-{
-    public HttpSignatureAlgorithm Algorithm => HttpSignatureAlgorithm.EcdsaP256Sha256;
-    public string? KeyId => _publicKey.ComputeThumbprint();
-    public JsonWebKey PublicKey => _publicKey;
+Implement `IWebBotAuthAsyncSigner` and pass it through `WebBotAuthSigningOptions.Signer` (or `WebBotAuthSigningHandlerOptions.Signer`). `SignAsync` receives the UTF-8 signature base and returns the raw signature bytes the algorithm expects, so private keys never have to leave the KMS/HSM.
 
-    public async ValueTask<byte[]> SignAsync(ReadOnlyMemory<byte> signatureBaseUtf8, CancellationToken ct)
-    {
-        // Sign SHA-256(signatureBaseUtf8) in hardware/vault and return P1363 (r||s) bytes.
-        return await _vault.SignAsync(_keyName, signatureBaseUtf8, ct);
-    }
-}
-```
+- **Azure Key Vault:** signs a digest (hash the signature base locally) and returns IEEE P1363 `r||s` for ECDSA; map `ES256`, `ES384`, `PS512` and `RS256` to the supported algorithms. Key Vault has no Ed25519 keys. Outline only — no Azure SDK is referenced in 1.1.0.
+- **AWS KMS:** EC signatures are ASN.1 DER and must be converted strictly to P1363. Use `MessageType=DIGEST` for EC/RSA keys (the `RAW` limit is 4,096 bytes), `RSASSA_PSS_SHA_512` for `rsa-pss-sha512`, and pure `ED25519_SHA_512` with `MessageType=RAW` (reject bases over 4,096 bytes; never select `ED25519_PH_SHA_512`). Outline only — no AWS SDK is referenced in 1.1.0.
+- **Directory-proof gap in 1.1.0:** request signing works with a KMS key, but `WebBotAuthDirectoryEndpoint` signs possession proofs synchronously from private JWK `SigningKeys`, so a KMS-only agent cannot produce a proof-signed directory with the built-in endpoint. Async directory-proof signing is tracked for 1.2.0; see the split-key options in the guide.
 
-```csharp
-var signer = new AzureKeyVaultSigner(...);
-var signed = await WebBotAuthSigner.SignRequestAsync(message, signer);
-// or: new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions { Signer = signer, SignatureAgent = agent })
-```
+The full provider fact table, adapter outlines, boot-time self-test and directory-proof options are in [05 — KMS/HSM signing](docs/guides/05-kms-hsm-signing.md).
 
 ### 6. Manual server-side verification
 
@@ -309,6 +320,15 @@ if (result.IsVerified)
   lifetime is 24 hours, matching draft-01 guidance.
 - **Algorithm profile.** `hmac-sha256` is always rejected. Keys must match the
   declared/resolved algorithm and curve.
+- **Assurance and threat model.** See the [threat model](docs/security/threat-model.md) and the
+  [security & procurement FAQ](docs/FAQ.md#security-procurement). There has been no independent
+  security audit or penetration test, and the project is not SOC 2 or ISO 27001 certified.
+  The library runs in-process with no telemetry or phone-home; the only outbound network call is
+  the HTTPS directory GET during key resolution. Report vulnerabilities per `SECURITY.md`.
+- **Release integrity.** GitHub Releases attach the CycloneDX SBOM (`webbotauth-X.Y.Z.cdx.json`),
+  the packages and `SHA256SUMS.txt`; build provenance attestations for the packages can be verified
+  with `gh attestation verify <file> --repo ald3nte/WebBotAuth --signer-workflow ald3nte/WebBotAuth/.github/workflows/release.yml`.
+  NuGet author package signing is not configured.
 
 ## Compatibility
 
@@ -322,6 +342,17 @@ Asset selection: .NET 8 applications use the `net8.0` assets, .NET 9
 applications use the `net9.0` assets, and .NET 10 and .NET 11 applications use
 the `net10.0` assets. No `global.json` is required.
 
+### Compatibility matrix
+
+| Area | Status |
+| --- | --- |
+| Package assets / target frameworks | `net8.0`, `net9.0`, `net10.0` for all three packages; no .NET Framework or .NET Standard 2.0 build |
+| Consumable runtimes | .NET 8, 9, 10 and 11 applications consume the `net8.0`, `net9.0` and `net10.0` assets; .NET 10 and .NET 11 use `net10.0` |
+| Default mode vs strict mode | Default interoperable mode (`StrictDraft01 = false`) accepts origin-only `Signature-Agent` values, legacy directory-proof shapes and operator `kid` labels; `StrictDraft01 = true` requires thumbprint `keyid` values and strict draft-01 directory-proof coverage (origin-only canonicalization remains enabled; legacy bare String is controlled by `AcceptLegacySignatureAgentString`) |
+| Provider directory snapshot | Live key directories checked 2026-12-28 are maintained in [00 — Start here](docs/guides/00-start-here.md); that snapshot is guidance, not endorsement — providers can change |
+| CI / platform coverage | GitHub Actions `ubuntu-latest`: build, tests and package verification on `net8.0`, `net9.0` and `net10.0`; separate non-blocking `net11.0` forward-compat test job; no Windows or macOS CI |
+| Unverified / open items | NativeAOT and trimming are not verified; fuzzing and an independent security audit are not complete — see `SECURITY.md`, the [threat model](docs/security/threat-model.md) and release notes |
+
 ### Runtime support and retirement policy
 
 This is the canonical runtime support and retirement policy for the packages.
@@ -329,7 +360,7 @@ This is the canonical runtime support and retirement policy for the packages.
 - **Supported:** `net10.0` is the supported target (LTS, upstream support to
   2028-11-14). .NET 11 applications consume the `net10.0` assets and are
   exercised by the forward-compat CI job (non-blocking initially; promoted to a
-  required check after one green cycle). No `net11.0` package asset is planned.
+  required check after one green cycle). No `net11.0` package asset is planned; it is not a package target.
 - **Best effort only:** `net8.0` and `net9.0` are supplied best-effort for the
   rest of 1.x. Both are out of support upstream since 2026-11-10 and carry no
   support commitment.
@@ -347,8 +378,10 @@ This is the canonical runtime support and retirement policy for the packages.
 
 ## Documentation
 
-- [Guides](docs/guides/README.md): plain-language brief and live agent directories, quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies and security model.
-- [Provider directory check sample](samples/WebBotAuth.ProviderCheck/Program.cs): live verification of the known provider directories.
+- [Guides](docs/guides/README.md): plain-language brief and live agent directories, quickstart, ASP.NET Core verification, HttpClient signing, directory publishing, KMS/HSM, Redis replay cache, trust policy, error codes, reverse proxies, security model, testing and verified-agent authorization/rate limiting.
+- [FAQ](docs/FAQ.md): when not to use WebBotAuth, license fit, security and procurement, compatibility matrix.
+- [Threat model](docs/security/threat-model.md) · [Observability](docs/observability.md)
+- [GitHub repository](https://github.com/ald3nte/WebBotAuth) · [Provider directory check sample](samples/WebBotAuth.ProviderCheck/Program.cs): live verification of the known provider directories.
 - [Releasing](docs/RELEASING.md): trusted publishing, release runbook and landing page deployment.
 - [Security policy](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [CLA](CLA.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
@@ -360,11 +393,12 @@ be deferred; issues and reproduction reports are welcome (see
 ## Building and testing
 
 Building and testing require .NET SDK 10. The solution builds and the tests run
-on all three target frameworks (`net8.0`, `net9.0` and `net10.0`; 214 tests per
-target framework, 642 total), so the .NET 8, 9 and 10 runtimes must be
-installed. A separate, initially non-blocking CI job runs an opt-in `net11.0`
-test target against the `net10.0` assets to check forward compatibility with
-.NET 11; it is not a package target.
+on all three target frameworks (`net8.0`, `net9.0` and `net10.0`; 301 tests per
+target framework, 903 total), so the .NET 8, 9 and 10 runtimes must be
+installed. A separate, initially non-blocking CI job runs an opt-in `net11.0` test target
+against the `net10.0` assets to check forward compatibility with
+.NET 11 (302/302 tests on `net11.0`: 301 shared tests plus the forward-compat
+assertion); it is not a package target.
 
 ```bash
 dotnet build WebBotAuth.sln -c Release
@@ -422,10 +456,29 @@ Commercial licenses are annual (12 months) with a perpetual fallback for version
 delivered during the paid term; the first purchase can be refunded within 14 days.
 See the [pricing page](https://webbotauth.codeblinders.dev/pricing.html) and `LICENSE-COMMERCIAL.md` for details.
 
+### License fit at a glance
+
+This is a summary, not legal advice; the license texts (and the Terms of Service for
+purchases) govern. Full answers and examples are in
+[docs/FAQ.md#license-fit](docs/FAQ.md#license-fit).
+
+| Scenario | Answer |
+| --- | --- |
+| Agency / consultancy delivering client work | Each benefiting legal entity needs a Commercial License; the agency's license covers the agency entity only. Contact `sales@codeblinders.dev` about arrangements. |
+| JDG / sole proprietor | A JDG using WebBotAuth in business needs a Commercial License for that legal entity (Commercial Standard is $199/year per legal entity). Personal hobby use by an individual can use the Community License. |
+| Employee using it for an employer | The employer's Commercial License covers employees and contractors working for that Licensed Entity; an employee cannot use the Community License for employer work. |
+| Development, test, staging or CI for business use | Organizational/business use is not exempt; after the 30-day evaluation a Commercial License is required for continued business use. |
+| Evaluation start and extension | The 30-day evaluation starts with the organization's first use and includes a production pilot; any extension must be agreed in writing by the Licensor. |
+| Multiple entities / affiliates | Commercial Standard covers one Licensed Entity; other entities are covered only if expressly listed in an Enterprise Order Form. |
+| Company-backed open source | A Commercial License is required for organizational/commercial use; contact `sales@codeblinders.dev` — there is no separate OSS exception. |
+| Invoice, refund or cancellation | Paddle is merchant of record and issues the invoice/receipt; first purchase 14-day refund per the Refund Policy; cancel future renewals in Paddle before renewal. |
+
 ### Commercial License ID in code
 
-Commercial license holders record their certificate number in the WebBotAuth
-options they configure:
+Commercial license holders must configure their certificate's License ID in the
+WebBotAuth options they use — this is a required configuration step for licensed
+deployments. WebBotAuth does not validate or enforce `LicenseId` at runtime, does
+not read or transmit it, and there is no license key, activation or DRM:
 
 ```csharp
 builder.Services.AddWebBotAuthDirectoryResolver(options =>
@@ -437,7 +490,9 @@ builder.Services.AddWebBotAuthDirectoryResolver(options =>
 Enter the License ID from your certificate in `WebBotAuthSigningOptions`,
 `WebBotAuthVerificationOptions`, `WebBotAuthDirectoryOptions`,
 `WebBotAuthMiddlewareOptions`, `WebBotAuthDirectoryEndpointOptions` or
-`WebBotAuthSigningHandlerOptions`.
+`WebBotAuthSigningHandlerOptions`. It is configuration metadata required for
+licensed deployments only; it is not a license key and is not validated or
+enforced at runtime.
 
 BouncyCastle.Cryptography (MIT) is used for Ed25519 and is distributed under its
 own license.

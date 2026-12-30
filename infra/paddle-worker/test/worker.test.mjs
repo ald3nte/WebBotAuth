@@ -134,6 +134,8 @@ test("license email clearly highlights the License ID and explains how to use it
   assert.match(html, /Your license ID/);
   assert.match(html, /WBA-2026-0001/);
   assert.match(html, /Enter this License ID in your WebBotAuth configuration/);
+  assert.match(html, /required configuration step/);
+  assert.match(html, /does not validate or enforce/);
   assert.match(html, /options\.LicenseId = "WBA-2026-0001";/);
   assert.match(html, /ACME &lt;Sp\. z o\.o\.&gt;/);
   assert.match(html, /Manage your subscription/);
@@ -146,6 +148,8 @@ test("license email clearly highlights the License ID and explains how to use it
   });
   assert.match(text, /YOUR LICENSE ID: WBA-2026-0001/);
   assert.match(text, /Enter this License ID in your WebBotAuth configuration/);
+  assert.match(text, /required configuration step/);
+  assert.match(text, /does not validate or enforce/);
   assert.match(text, /options\.LicenseId = "WBA-2026-0001";/);
   assert.match(text, /Manage your subscription: https:\/\/example\.test\/manage/);
 });

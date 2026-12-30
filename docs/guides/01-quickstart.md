@@ -102,9 +102,9 @@ Bot (private key)                                   Origin
                                               Verified / Invalid / Unverified / NotSigned
 ```
 
-## Record your Commercial License ID in code
+## Configure your Commercial License ID in code (required for licensed deployments)
 
-Commercial license holders record their certificate number (for example `WBA-2026-0001`) in the WebBotAuth options they configure.
+Commercial license holders must configure their certificate's License ID (for example `WBA-2026-0001`) in the WebBotAuth options they use. This is a required configuration step for licensed deployments. WebBotAuth does not validate or enforce `LicenseId` at runtime, does not read or transmit it, and there is no license key, activation or DRM.
 
 **ASP.NET Core — verification middleware (`UseWebBotAuth`):**
 
@@ -127,7 +127,7 @@ using var signingHandler = new WebBotAuthSigningHandler(new WebBotAuthSigningHan
 });
 ```
 
-The same property is available on `WebBotAuthDirectoryOptions` (resolver), `WebBotAuthDirectoryEndpointOptions`, `WebBotAuthSigningOptions` and `WebBotAuthVerificationOptions`.
+The same property is available on `WebBotAuthDirectoryOptions` (resolver), `WebBotAuthDirectoryEndpointOptions`, `WebBotAuthSigningOptions` and `WebBotAuthVerificationOptions`. It is configuration metadata required for licensed deployments only; it is not a license key and is not validated at runtime.
 
 ## Next steps
 

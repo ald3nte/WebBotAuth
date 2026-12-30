@@ -240,15 +240,15 @@ export function renderLicenseEmailHtml(license, managementHtml, env = {}) {
       <div style="background:#f3f6ff;border:2px solid #2d4fbb;border-radius:10px;padding:18px 20px;margin:18px 0;text-align:center;">
         <div style="font-size:12px;letter-spacing:.08em;color:#5b6475;text-transform:uppercase;">Your license ID</div>
         <div style="font-family:Consolas,Menlo,monospace;font-size:30px;font-weight:bold;letter-spacing:.04em;color:#1b2f7a;margin:6px 0;">${licenseIdEsc}</div>
-        <div style="font-size:13px;line-height:1.5;color:#44506a;">Enter this License ID in your WebBotAuth configuration (see below).</div>
+        <div style="font-size:13px;line-height:1.5;color:#44506a;">Enter this License ID in your WebBotAuth configuration (see below). This is a required configuration step for licensed deployments; it is not a license key and WebBotAuth does not validate or enforce it at runtime.</div>
       </div>
 
       <h2 style="font-size:18px;margin:22px 0 8px;">How to use your license ID</h2>
       <ol style="margin:0 0 18px;padding-left:22px;font-size:14px;line-height:1.65;">
         <li><strong>Keep it with your order.</strong> Quote it in emails to support or sales and when renewing — it identifies your license in our register.</li>
-        <li><strong>Record it in your code.</strong> Add your License ID to your WebBotAuth configuration:
+        <li><strong>Configure it in code.</strong> Add your License ID to your WebBotAuth configuration as a required configuration step for licensed deployments:
           <pre style="margin:8px 0;padding:12px 14px;background:#f4f6fa;border:1px solid #dfe4ee;border-radius:8px;font-family:Consolas,Menlo,monospace;font-size:13px;overflow:auto;">options.LicenseId = "${licenseIdEsc}";</pre>
-          <span style="color:#44506a;">Set it wherever WebBotAuth is configured: <code>UseWebBotAuth</code>, <code>AddWebBotAuthDirectoryResolver</code>, <code>WebBotAuthSigningHandlerOptions</code> and the other options classes.</span>
+          <span style="color:#44506a;">Set it wherever WebBotAuth is configured: <code>UseWebBotAuth</code>, <code>AddWebBotAuthDirectoryResolver</code>, <code>WebBotAuthSigningHandlerOptions</code> and the other options classes. It is not a license key and WebBotAuth does not validate or enforce it at runtime.</span>
         </li>
         <li><strong>Install and start building.</strong> Add <code>WebBotAuth.AspNetCore</code> for an origin or <code>WebBotAuth.HttpClient</code> for a bot/agent. See the <a href="${escapeHtml(siteUrl)}/docs.html" style="color:#2d4fbb;">quickstart guide</a>; your full certificate is attached to this email.</li>
       </ol>
@@ -285,11 +285,11 @@ export function renderLicenseEmailText(license, managementText, env = {}) {
   const licensee = license.licensed_entity || license.customer_name || license.customer_email;
   const amount = `${moneyFromCents(license.amount_cents)} ${license.currency_code || "USD"}`;
   return `YOUR LICENSE ID: ${license.license_id}
-Enter this License ID in your WebBotAuth configuration (see below).
+Enter this License ID in your WebBotAuth configuration (see below). This is a required configuration step for licensed deployments; it is not a license key and WebBotAuth does not validate or enforce it at runtime.
 
 HOW TO USE YOUR LICENSE ID
 1. Keep it with your order and quote it in emails to support/sales or when renewing.
-2. Record it in code as options.LicenseId = "${license.license_id}"; (UseWebBotAuth, AddWebBotAuthDirectoryResolver, WebBotAuthSigningHandlerOptions, etc.).
+2. Configure it in code as options.LicenseId = "${license.license_id}"; (UseWebBotAuth, AddWebBotAuthDirectoryResolver, WebBotAuthSigningHandlerOptions, etc.). This is a required configuration step for licensed deployments; it is not a license key and WebBotAuth does not validate or enforce it at runtime.
 3. Install WebBotAuth.AspNetCore (origin) or WebBotAuth.HttpClient (bot). Quickstart: ${siteUrl}/docs.html
 
 LICENSE SUMMARY

@@ -40,6 +40,17 @@ semantic versioning.
   valid-field round-trip/idempotency, duplicate-key handling, JSON Web Key Set
   and URL invariants, malformed verifier headers returning `Invalid`) and
   32 KiB parser timing-budget tests.
+- Public FAQ (`docs/FAQ.md`, `site/faq.html`) covering when not to use
+  WebBotAuth, license fit, security and procurement, and the compatibility
+  matrix; site copy now states "signed agents only" above the fold and uses
+  canonical pricing/TFM wording.
+- `scripts/check-copy-consistency.py` (stdlib-only consistency/link/legal-hash
+  checker with self-tests) wired into CI and the Pages workflow before
+  artifact upload.
+- Clarified `LicenseId` as a required configuration step for licensed
+  deployments that is not validated or enforced at runtime (no license key,
+  activation or DRM) across README, quickstart, FAQ/site, buyer emails, XML
+  docs and the test name.
 
 ### Changed
 

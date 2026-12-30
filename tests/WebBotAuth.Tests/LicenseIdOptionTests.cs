@@ -8,7 +8,7 @@ namespace WebBotAuth.Tests;
 public sealed class LicenseIdOptionTests
 {
     [Fact]
-    public void LicenseId_is_available_on_options_as_informational_setting()
+    public void LicenseId_is_configurable_on_options_as_required_license_metadata()
     {
         const string licenseId = "WBA-2026-0001";
 

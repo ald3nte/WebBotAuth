@@ -318,6 +318,9 @@ Security boundaries do not change: you still need an explicit `AllowedAgentHosts
 - [04 — Publish a signed key directory](04-publish-key-directory.md) — if you operate an agent.
 - [07 — Trust policy and allowlists](07-trust-policy.md) — deeper policy patterns and edge cases.
 - [10 — Security model and compatibility](10-security-model-and-compatibility.md) — guarantees, limits and defaults.
+- [11 — Testing WebBotAuth integrations](11-testing.md) — manual clock, fake directories and scenario table.
+- [12 — ASP.NET Core: verified-agent authorization and rate limiting](12-aspnetcore-authorization-rate-limiting.md) — policies, per-agent limits and proxy/YARP recipes.
+- [FAQ](../FAQ.md) — when not to use WebBotAuth, license fit, security and procurement, compatibility.
 
 Standards and official operator pages:
 

@@ -19,3 +19,4 @@ Practical, copy-paste guides for Web Bot Auth in .NET.
 | [10 — Security model and compatibility](10-security-model-and-compatibility.md) | Threat model, defaults, limitations, versions, support policy |
 | [11 — Testing WebBotAuth integrations](11-testing.md) | Manual clock, signing handler tests, `WebApplicationFactory`, fake directory without network, scenario table |
 | [12 — ASP.NET Core: verified-agent authorization and rate limiting](12-aspnetcore-authorization-rate-limiting.md) | Resource-based policies over the verification result, status codes, per-agent rate limiting, forwarded headers and YARP |
+| [FAQ](../FAQ.md) | When not to use WebBotAuth, license fit, security and procurement, compatibility matrix |

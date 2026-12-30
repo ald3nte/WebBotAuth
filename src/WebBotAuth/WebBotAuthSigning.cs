@@ -8,7 +8,7 @@ namespace WebBotAuth;
 /// <summary>Options for producing a Web Bot Auth signature.</summary>
 public sealed class WebBotAuthSigningOptions
 {
-    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate.</summary>
+    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate; required configuration step for licensed deployments (not validated or enforced at runtime).</summary>
     public string? LicenseId { get; set; }
 
     /// <summary>Signature label used in the Signature-Agent Dictionary and in Signature-Input / Signature.</summary>

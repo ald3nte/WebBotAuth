@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WebBotAuth — Web Bot Auth for .NET (RFC 9421)</title>
-  <meta name="description" content="Sign and verify AI agents and bots in .NET with Web Bot Auth, RFC 9421 and signed JWKS directories. ASP.NET Core and HttpClient ready.">
+  <meta name="description" content="Web Bot Auth (RFC 9421) for .NET: verify signed agents and publish key directories. Works only for agents that sign; unsigned traffic is NotSigned.">
   <link rel="canonical" href="https://webbotauth.codeblinders.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WebBotAuth">
   <meta property="og:title" content="WebBotAuth — Web Bot Auth for .NET (RFC 9421)">
-  <meta property="og:description" content="Sign and verify AI agents and bots in .NET with Web Bot Auth, RFC 9421 and signed JWKS directories.">
+  <meta property="og:description" content="Web Bot Auth (RFC 9421) for .NET: verify signed agents and publish key directories. Works only for agents that sign; unsigned traffic is NotSigned.">
   <meta property="og:url" content="https://webbotauth.codeblinders.dev/">
   <meta property="og:image" content="https://webbotauth.codeblinders.dev/assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -38,15 +38,16 @@
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">Web Bot Auth for .NET · RFC 9421</p>
-      <h1>Verified bots and AI agents for .NET — without CAPTCHAs.</h1>
-      <p class="lead">WebBotAuth is a .NET library for Web Bot Auth, built on RFC 9421 HTTP Message Signatures. Sign outbound agent requests, verify inbound bots, and publish a signed JWKS directory — with SSRF-hardened discovery, replay protection and clean ASP.NET Core / HttpClient integration.</p>
+      <h1>Verified-agent identity for .NET</h1>
+      <p class="lead">WebBotAuth is a .NET library for Web Bot Auth, built on RFC 9421 HTTP Message Signatures. It works only for agents that sign requests and publish keys; unsigned traffic is <code>NotSigned</code> and is not detected. Sign outbound agent requests, verify inbound signed agents, and publish a signed JWKS directory — with SSRF-hardened discovery, replay protection and clean ASP.NET Core / HttpClient integration.</p>
+      <p class="notice">Signed agents only: unsigned traffic (for example <code>ChatGPT-User</code>, API clients, DataForSEO, OpenCode and ordinary bots) is <code>NotSigned</code> and is not detected. <a href="faq.html#when-not-to-use">When not to use WebBotAuth</a>.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://www.nuget.org/packages/WebBotAuth.AspNetCore" target="_blank" rel="noopener">Get started on NuGet</a>
         <a class="btn" href="pricing.html">View pricing</a>
         <a class="btn" href="https://github.com/ald3nte/WebBotAuth/blob/main/docs/guides/00-start-here.md">New? Start here</a>
         <a class="btn" href="docs.html">Read the guides</a>
       </div>
-      <p class="small">Free for individuals and non-commercial use. Commercial license from $199/year per organization. Targets .NET 10; .NET 8 and 9 assets best-effort.</p>
+      <p class="small">Works only for signed agents; unsigned traffic is <code>NotSigned</code>. Free for individuals; Commercial Standard $199/year per legal entity; Enterprise from $899/year. Packages target <code>net8.0</code>, <code>net9.0</code> and <code>net10.0</code>: <code>net10.0</code> is supported; <code>net8.0</code> and <code>net9.0</code> are best effort (removal planned in 2.0.0).</p>
       <pre><code>dotnet add package WebBotAuth.AspNetCore
 dotnet add package WebBotAuth.HttpClient</code></pre>
     </div>
@@ -106,7 +107,7 @@ await http.PostAsync("https://origin.example/api/items",
 
   <section>
     <div class="wrap">
-      <h2>Built for production .NET services</h2>
+      <h2>Built for .NET services</h2>
       <div class="grid">
         <div class="card"><h3>Standards-first</h3><p>RFC 9421, RFC 9530 <code>Content-Digest</code>, RFC 7638 JWK thumbprints, RFC 9651 Structured Fields; verified against RFC 9421 and Web Bot Auth draft-01 test vectors.</p></div>
         <div class="card"><h3>Algorithms you need</h3><p>Ed25519, ECDSA P-256/P-384, RSA-PSS-SHA512, RSA-v1_5-SHA256. <code>hmac-sha256</code> is rejected by the profile.</p></div>
@@ -114,8 +115,8 @@ await http.PostAsync("https://origin.example/api/items",
         <div class="card"><h3>Signed directory proofs</h3><p>Validates Appendix B possession proofs and can require them before a key is used.</p></div>
         <div class="card"><h3>Replay protection</h3><p>Atomic nonce cache; bring your own Redis/distributed store via <code>IWebBotAuthReplayCache</code>.</p></div>
         <div class="card"><h3>Trust policy, not just crypto</h3><p>Agent host/identifier allowlists and custom validators run before any outbound fetch.</p></div>
-        <div class="card"><h3>Works with live agents</h3><p>Handles origin-only <code>Signature-Agent</code> values (ChatGPT, Google-Agent), deployed directory-proof variants and operator key labels such as Google's short <code>kid</code> — with a strict draft-01 opt-out.</p></div>
-        <div class="card"><h3>Enterprise-ready signing</h3><p>KMS/HSM implementations plug in through <code>IWebBotAuthAsyncSigner</code>; private keys never need to leave your vault.</p></div>
+        <div class="card"><h3>Works with live signed agents</h3><p>Handles origin-only <code>Signature-Agent</code> values from signed ChatGPT cloud-browser traffic and the experimental Google-Agent subset, deployed directory-proof variants and operator key labels such as Google's short <code>kid</code> — with a strict draft-01 opt-out.</p></div>
+        <div class="card"><h3>KMS/HSM-ready signing</h3><p>KMS/HSM implementations plug in through <code>IWebBotAuthAsyncSigner</code>; private keys never need to leave your vault.</p></div>
         <div class="card"><h3>Drop-in integration</h3><p>HttpClient handler and ASP.NET Core middleware plus signed well-known directory endpoint.</p></div>
       </div>
     </div>
@@ -154,12 +155,13 @@ await http.PostAsync("https://origin.example/api/items",
   <section class="alt">
     <div class="wrap">
       <h2>FAQ</h2>
+      <p class="small">Read the <a href="faq.html">full FAQ</a> for <a href="faq.html#when-not-to-use">when not to use WebBotAuth</a>, license fit, security and procurement, and the compatibility matrix.</p>
       <details><summary>Is WebBotAuth official OpenAI or Cloudflare software?</summary><p>No. It is an independent implementation of the public Web Bot Auth specifications. It is not affiliated with or endorsed by OpenAI, Google, Cloudflare or any other bot operator.</p></details>
-      <details><summary>Do I need to buy a license to try it?</summary><p>No. Evaluation in any organization is free for up to 30 days under the Community License, including a production pilot. If a company keeps using it in production after that, a Commercial License is required.</p></details>
+      <details><summary>Do I need to buy a license to try it?</summary><p>No. Evaluation in any organization is free for up to 30 days under the Community License, including a production pilot. After that, continued business or organizational use requires a Commercial License.</p></details>
       <details><summary>Is this open source?</summary><p>It is source-available under a dual license: the Community License is free for individuals and non-commercial use, and a paid Commercial License covers business use. It is not an OSI-approved open-source license.</p></details>
       <details><summary>Does the library prove a request came from a human or a bot?</summary><p>No. A valid signature proves control of a key published at the agent directory URL. Unsigned requests remain unsigned; browsers do not send Web Bot Auth signatures.</p></details>
-      <details><summary>Where do I find an agent's key directory or the host for AllowedAgentHosts?</summary><p>Check the operator's official documentation and the live list in our <a href="https://github.com/ald3nte/WebBotAuth/blob/main/docs/guides/00-start-here.md">plain-language guide</a>. As of 2026-12-28, directories are published at chatgpt.com (ChatGPT cloud browser), agent.bot.goog (Google-Agent, experimental), www.meta.com and several other agent domains. Anthropic's Claude does not publish one; the guide lists safe fallback checks.</p></details>
-      <details><summary>Does it work with live providers out of the box?</summary><p>Yes. WebBotAuth accepts origin-only <code>Signature-Agent</code> values as well as full directory URLs, verifies the directory-proof variants deployed by live providers, and handles short operator key IDs such as Google's. You configure trust policy, not format workarounds; <code>StrictDraft01</code> is available when you need draft-01-only syntax.</p></details>
+      <details><summary>Where do I find an agent's key directory or the host for AllowedAgentHosts?</summary><p>Check the operator's official documentation and the dated live directory snapshot in our <a href="https://github.com/ald3nte/WebBotAuth/blob/main/docs/guides/00-start-here.md">plain-language guide</a> (checked 2026-12-28), which lists current hosts, missing-directory fallbacks and how to verify a directory yourself. Provider status is guidance, not endorsement — providers can change.</p></details>
+      <details><summary>Does it work with live providers out of the box?</summary><p>Yes. WebBotAuth accepts origin-only <code>Signature-Agent</code> values as well as full directory URLs, verifies the directory-proof variants deployed by live providers, and handles short operator key IDs such as Google's. You configure trust policy, not format workarounds; <code>StrictDraft01</code> requires thumbprint key IDs and strict draft-01 directory-proof coverage when needed and does not disable origin-only <code>Signature-Agent</code> canonicalization.</p></details>
       <details><summary>Will it verify ordinary ChatGPT, API or third-party agent traffic?</summary><p>No. Only clients that implement Web Bot Auth and publish keys can be <code>Verified</code>. Ordinary ChatGPT web search (<code>ChatGPT-User</code>), API calls, and third-party apps using GPT, Claude or Gemini models (for example OpenCode) do not send signatures and are reported as <code>NotSigned</code>. The model name does not sign requests; the client/operator does. Use WAF, rate limits, IP/User-Agent checks or authentication for unsigned traffic, and Web Bot Auth as the stronger identity layer for signed cloud browser / agent traffic.</p></details>
     </div>
   </section>
@@ -169,7 +171,7 @@ await http.PostAsync("https://origin.example/api/items",
   <div class="wrap">
     <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
     <div class="links">
-      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
+      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
     </div>
   </div>
 </footer>

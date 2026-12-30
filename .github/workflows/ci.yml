@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Copy consistency self-test
+        run: python3 scripts/check-copy-consistency.py --self-test
+      - name: Copy consistency check
+        run: python3 scripts/check-copy-consistency.py
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |

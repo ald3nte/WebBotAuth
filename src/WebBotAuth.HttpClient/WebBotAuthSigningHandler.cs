@@ -5,7 +5,7 @@ namespace WebBotAuth.HttpClient;
 /// <summary>Configuration for <see cref="WebBotAuthSigningHandler"/>.</summary>
 public sealed class WebBotAuthSigningHandlerOptions
 {
-    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate.</summary>
+    /// <summary>WebBotAuth Commercial License ID (for example "WBA-2026-0001") from the license certificate; required configuration step for licensed deployments (not validated or enforced at runtime).</summary>
     public string? LicenseId { get; set; }
 
     /// <summary>Private JWK used to sign outgoing requests when <see cref="Signer"/> is not configured.</summary>
