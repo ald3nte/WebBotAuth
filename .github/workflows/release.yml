@@ -77,7 +77,7 @@ jobs:
       - name: Restore pinned SBOM tool
         run: dotnet tool restore
       - name: Generate CycloneDX SBOM
-        run: dotnet CycloneDX src/WebBotAuth/WebBotAuth.csproj -o artifacts/sbom -fn "webbotauth-${VERSION}.cdx.json" -F Json -spv 1.6 -sn WebBotAuth -sv "${VERSION}" -ns -dpr
+        run: dotnet CycloneDX src/WebBotAuth/WebBotAuth.csproj -o artifacts/sbom -fn "webbotauth-${VERSION}.cdx.json" -F Json -spv 1.6 -sn WebBotAuth -sv "${VERSION}" -ns -dpr -ed
       - name: Verify SBOM against packages
         run: python3 scripts/verify-sbom.py --sbom "artifacts/sbom/webbotauth-${VERSION}.cdx.json" --packages artifacts --version "$VERSION"
       - name: Attest package build provenance (.nupkg)

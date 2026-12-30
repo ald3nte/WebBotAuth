@@ -155,7 +155,7 @@ matching `CHANGELOG.md` section with the packages, SBOM and checksums.
 `CycloneDX` .NET tool from `dotnet-tools.json` (version 6.3.2, fetched from
 nuget.org at CI time and pinned by version only), generates CycloneDX 1.6
 JSON from the restored dependency graph (`src/WebBotAuth/WebBotAuth.csproj`,
-`--disable-package-restore`), and validates it with `scripts/verify-sbom.py`
+`--disable-package-restore`, `--exclude-dev`), and validates it with `scripts/verify-sbom.py`
 before generating attestations. The SBOM covers runtime third-party NuGet
 packages for the shared package closure — currently
 `BouncyCastle.Cryptography` 2.7.0 — and is checked against every nuspec
