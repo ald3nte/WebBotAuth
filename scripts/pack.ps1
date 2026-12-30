@@ -16,17 +16,41 @@ if (Test-Path -LiteralPath $output) {
 }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 
-$projects = @(
-    'src/WebBotAuth/WebBotAuth.csproj',
-    'src/WebBotAuth.HttpClient/WebBotAuth.HttpClient.csproj',
-    'src/WebBotAuth.AspNetCore/WebBotAuth.AspNetCore.csproj'
-)
+# Single source of truth for package ids, projects, assemblies and target frameworks.
+$manifestPath = Join-Path (Join-Path $root 'eng') 'packages.json'
+if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+    throw "Package manifest not found: $manifestPath"
+}
+try {
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+}
+catch {
+    throw "Package manifest $manifestPath is not valid JSON: $($_.Exception.Message)"
+}
+$packages = @($manifest.packages)
+if ($packages.Count -eq 0) {
+    throw "Package manifest $manifestPath does not declare any packages."
+}
+
+$projects = @()
+foreach ($package in $packages) {
+    $project = [string]$package.project
+    if ([string]::IsNullOrWhiteSpace($project)) {
+        throw "Package manifest $manifestPath has a package entry without a project path."
+    }
+    $relativeProject = $project.Replace('\', '/')
+    $projectPath = Join-Path $root ($relativeProject.Replace('/', '\'))
+    if (-not (Test-Path -LiteralPath $projectPath -PathType Leaf)) {
+        throw "Package manifest project not found: $relativeProject"
+    }
+    $projects += @{ Relative = $relativeProject; Full = $projectPath }
+}
 
 foreach ($project in $projects) {
-    Write-Host "Packing $project ..."
-    & dotnet pack (Join-Path $root $project) -c $Configuration -o $output --nologo
+    Write-Host "Packing $($project.Relative) ..."
+    & dotnet pack $project.Full -c $Configuration -o $output --nologo
     if ($LASTEXITCODE -ne 0) {
-        throw "dotnet pack failed for $project (exit code $LASTEXITCODE)."
+        throw "dotnet pack failed for $($project.Relative) (exit code $LASTEXITCODE)."
     }
 }
 

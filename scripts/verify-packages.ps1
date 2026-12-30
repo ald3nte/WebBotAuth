@@ -5,19 +5,145 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if ([string]::IsNullOrWhiteSpace($PackageDirectory)) {
-    $PackageDirectory = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..')).Path 'artifacts'
+    $PackageDirectory = Join-Path $root 'artifacts'
 }
 $directory = [System.IO.Path]::GetFullPath($PackageDirectory)
 
-# Keep in sync with TargetFrameworks in src/*/*.csproj.
-$targetFrameworks = @('net8.0', 'net9.0', 'net10.0')
+function Get-CsprojProperty {
+    param(
+        [System.Xml.XmlDocument]$Project,
+        [string]$Name
+    )
+    foreach ($group in @($Project.DocumentElement.SelectNodes('PropertyGroup'))) {
+        $node = $group.SelectSingleNode($Name)
+        if ($null -ne $node -and -not [string]::IsNullOrWhiteSpace($node.InnerText)) {
+            return $node.InnerText.Trim()
+        }
+    }
+    return $null
+}
 
-$packages = @(
-    @{ Id = 'WebBotAuth'; Assembly = 'WebBotAuth.dll'; DependencyId = 'BouncyCastle.Cryptography' },
-    @{ Id = 'WebBotAuth.HttpClient'; Assembly = 'WebBotAuth.HttpClient.dll'; DependencyId = 'WebBotAuth' },
-    @{ Id = 'WebBotAuth.AspNetCore'; Assembly = 'WebBotAuth.AspNetCore.dll'; DependencyId = 'WebBotAuth' }
-)
+function Get-ManifestRelativePath {
+    param(
+        [string]$Root,
+        [string]$FullPath
+    )
+    $relative = $FullPath.Substring($Root.Length).TrimStart('\', '/')
+    return $relative.Replace('\', '/')
+}
+
+# Single source of truth for package ids, projects, assemblies and target frameworks.
+$manifestPath = Join-Path (Join-Path $root 'eng') 'packages.json'
+if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+    throw "Package manifest not found: $manifestPath"
+}
+try {
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+}
+catch {
+    throw "Package manifest $manifestPath is not valid JSON: $($_.Exception.Message)"
+}
+
+$targetFrameworks = @()
+foreach ($tfm in @($manifest.targetFrameworks)) {
+    $value = ([string]$tfm).Trim()
+    if (-not [string]::IsNullOrWhiteSpace($value)) {
+        $targetFrameworks += $value
+    }
+}
+if ($targetFrameworks.Count -eq 0) {
+    throw "Package manifest $manifestPath must declare at least one target framework."
+}
+if (@($targetFrameworks | Select-Object -Unique).Count -ne $targetFrameworks.Count) {
+    throw "Package manifest $manifestPath declares duplicate target frameworks."
+}
+
+$packages = @($manifest.packages)
+if ($packages.Count -eq 0) {
+    throw "Package manifest $manifestPath does not declare any packages."
+}
+
+# Validate the manifest against src/*/*.csproj before checking any package.
+$srcRoot = Join-Path $root 'src'
+if (-not (Test-Path -LiteralPath $srcRoot -PathType Container)) {
+    throw "Source directory not found: $srcRoot"
+}
+$discovered = @{}
+foreach ($projectDir in @(Get-ChildItem -LiteralPath $srcRoot -Directory | Sort-Object Name)) {
+    foreach ($csproj in @(Get-ChildItem -LiteralPath $projectDir.FullName -Filter '*.csproj' -File | Sort-Object Name)) {
+        $relative = Get-ManifestRelativePath -Root $root -FullPath $csproj.FullName
+        $discovered[$relative] = $csproj.FullName
+    }
+}
+if ($discovered.Count -eq 0) {
+    throw "No src/*/*.csproj projects found under $srcRoot."
+}
+
+$listedProjects = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+$listedIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($package in $packages) {
+    $id = ([string]$package.id).Trim()
+    $project = ([string]$package.project).Trim().Replace('\', '/')
+    $assembly = ([string]$package.assembly).Trim()
+    $dependencyId = ([string]$package.dependencyId).Trim()
+    if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($project) -or
+        [string]::IsNullOrWhiteSpace($assembly) -or [string]::IsNullOrWhiteSpace($dependencyId)) {
+        throw "Package manifest $manifestPath has an entry with a missing id, project, assembly or dependencyId."
+    }
+    if (-not $listedIds.Add($id)) {
+        throw "Package manifest $manifestPath lists package '$id' more than once."
+    }
+    if (-not $listedProjects.Add($project)) {
+        throw "Package manifest $manifestPath lists project '$project' more than once."
+    }
+    if (-not $discovered.ContainsKey($project)) {
+        throw "Package manifest project '$project' does not match any src/*/*.csproj file."
+    }
+
+    $projectPath = $discovered[$project]
+    $projectXml = New-Object System.Xml.XmlDocument
+    try {
+        $projectXml.Load($projectPath)
+    }
+    catch {
+        throw "Unable to read project file ${project}: $($_.Exception.Message)"
+    }
+
+    $packageId = Get-CsprojProperty -Project $projectXml -Name 'PackageId'
+    if ($packageId -ne $id) {
+        throw "Package manifest id '$id' does not match PackageId '$packageId' in $project."
+    }
+    $assemblyName = Get-CsprojProperty -Project $projectXml -Name 'AssemblyName'
+    if ($assembly -ne "$assemblyName.dll") {
+        throw "Package manifest assembly '$assembly' does not match AssemblyName '$assemblyName' in $project."
+    }
+    $projectTargetFrameworks = Get-CsprojProperty -Project $projectXml -Name 'TargetFrameworks'
+    if ([string]::IsNullOrWhiteSpace($projectTargetFrameworks)) {
+        $projectTargetFrameworks = Get-CsprojProperty -Project $projectXml -Name 'TargetFramework'
+    }
+    $projectTfms = @()
+    foreach ($tfm in @($projectTargetFrameworks -split ';')) {
+        $value = $tfm.Trim()
+        if (-not [string]::IsNullOrWhiteSpace($value)) {
+            $projectTfms += $value
+        }
+    }
+    $manifestTfmKey = (@($targetFrameworks | Sort-Object) -join ';')
+    $projectTfmKey = (@($projectTfms | Sort-Object) -join ';')
+    if ($manifestTfmKey -ne $projectTfmKey) {
+        throw "Package manifest targetFrameworks '$($targetFrameworks -join ';')' do not match TargetFrameworks '$projectTargetFrameworks' in $project."
+    }
+}
+
+$missingProjects = @($discovered.Keys | Where-Object { -not $listedProjects.Contains($_) } | Sort-Object)
+if ($missingProjects.Count -gt 0) {
+    throw "Package manifest $manifestPath is missing project(s): $($missingProjects -join ', ')"
+}
+if ($listedProjects.Count -ne $discovered.Count) {
+    throw "Package manifest $manifestPath lists project(s) not found in src/*/*.csproj."
+}
 
 $expectedRootAssets = @(
     'LICENSE.md',
@@ -41,10 +167,10 @@ catch {
 }
 
 foreach ($package in $packages) {
-    $idPattern = '^' + [regex]::Escape($package.Id) + '\.\d[^\\/]*\.nupkg$'
+    $idPattern = '^' + [regex]::Escape($package.id) + '\.\d[^\\/]*\.nupkg$'
     $candidates = @(Get-ChildItem -LiteralPath $directory -File | Where-Object { $_.Name -match $idPattern })
     if ($candidates.Count -eq 0) {
-        throw "Missing package for $($package.Id) in $directory."
+        throw "Missing package for $($package.id) in $directory."
     }
 
     $file = $candidates | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -65,47 +191,62 @@ foreach ($package in $packages) {
         }
 
         foreach ($tfm in $targetFrameworks) {
-            foreach ($fileName in @($package.Assembly, ($package.Assembly -replace '\.dll$', '.xml'))) {
+            foreach ($fileName in @($package.assembly, ($package.assembly -replace '\.dll$', '.xml'))) {
                 $entry = "lib/$tfm/$fileName"
                 if ($entries -notcontains $entry) { $missing += $entry }
             }
         }
 
         if ($missing.Count -gt 0) {
-            throw "Package $($package.Id) is missing expected files: $($missing -join ', ')"
+            throw "Package $($package.id) is missing expected files: $($missing -join ', ')"
         }
 
-        $unexpected = $entries | Where-Object { $_ -match '\.(user|suo|binlog)$' -or $_ -match '(^|/)(obj|bin|TestResults)/' }
+        $unexpected = $entries | Where-Object {
+            $_ -match '\.(user|suo|binlog)$' -or
+            $_ -match '(^|/)(obj|bin|TestResults)/' -or
+            $_ -match '(^|/)(providers\.json|packages\.json|eng/packages\.json)$' -or
+            $_ -match '(^|/)(bom|sbom)(\.cdx)?\.json$' -or
+            $_ -match '\.cdx\.json$' -or
+            $_ -match '(^|/)PublicAPI\.(Shipped|Unshipped)\.txt$'
+        }
         if ($unexpected) {
-            throw "Package $($package.Id) contains unexpected files: $($unexpected -join ', ')"
+            throw "Package $($package.id) contains unexpected files: $($unexpected -join ', ')"
         }
 
         $nuspec = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
-        if ($null -eq $nuspec) { throw "Package $($package.Id) has no .nuspec." }
+        if ($null -eq $nuspec) { throw "Package $($package.id) has no .nuspec." }
         $reader = New-Object System.IO.StreamReader($nuspec.Open())
         try { $nuspecText = $reader.ReadToEnd() } finally { $reader.Dispose() }
         if ($nuspecText -notmatch '<license type="file">LICENSE\.md</license>') {
-            throw "Package $($package.Id) nuspec does not declare LICENSE.md as license file."
+            throw "Package $($package.id) nuspec does not declare LICENSE.md as license file."
         }
         if ($nuspecText -notmatch '<readme>README\.md</readme>') {
-            throw "Package $($package.Id) nuspec does not declare README.md."
+            throw "Package $($package.id) nuspec does not declare README.md."
         }
         if ($nuspecText -notmatch '<icon>icon\.png</icon>') {
-            throw "Package $($package.Id) nuspec does not declare icon.png."
+            throw "Package $($package.id) nuspec does not declare icon.png."
         }
         if ($nuspecText -notmatch '<releaseNotes>[^<]+</releaseNotes>') {
-            throw "Package $($package.Id) nuspec does not declare releaseNotes."
+            throw "Package $($package.id) nuspec does not declare releaseNotes."
         }
 
         foreach ($tfm in $targetFrameworks) {
             $groupPattern = '<group\s+targetFramework="' + [regex]::Escape($tfm) + '">(?<body>.*?)</group>'
             $groupMatch = [regex]::Match($nuspecText, $groupPattern, [System.Text.RegularExpressions.RegexOptions]::Singleline)
             if (-not $groupMatch.Success) {
-                throw "Package $($package.Id) nuspec is missing dependency group for $tfm."
+                throw "Package $($package.id) nuspec is missing dependency group for $tfm."
             }
-            $dependencyPattern = '<dependency id="' + [regex]::Escape($package.DependencyId) + '"'
+            $dependencyPattern = '<dependency id="' + [regex]::Escape($package.dependencyId) + '"'
             if (-not [regex]::IsMatch($groupMatch.Groups['body'].Value, $dependencyPattern)) {
-                throw "Package $($package.Id) nuspec dependency group for $tfm does not declare a dependency on $($package.DependencyId)."
+                throw "Package $($package.id) nuspec dependency group for $tfm does not declare a dependency on $($package.dependencyId)."
+            }
+            $declaredDependencies = @()
+            foreach ($dependencyMatch in [regex]::Matches($groupMatch.Groups['body'].Value, '<dependency\s+id="([^"]+)"')) {
+                $declaredDependencies += $dependencyMatch.Groups[1].Value
+            }
+            $extraDependencies = @($declaredDependencies | Where-Object { $_ -ne $package.dependencyId })
+            if ($extraDependencies.Count -gt 0) {
+                throw "Package $($package.id) nuspec dependency group for $tfm declares unexpected dependencies: $($extraDependencies -join ', ')."
             }
         }
 
@@ -117,21 +258,21 @@ foreach ($package in $packages) {
             $placeholderPattern = '(\[|\]|your-org|example\.com)'
             if ([string]::IsNullOrWhiteSpace($projectUrl) -or $projectUrl -match $placeholderPattern -or
                 [string]::IsNullOrWhiteSpace($repoUrl) -or $repoUrl -match $placeholderPattern) {
-                throw "Package $($package.Id) is missing real public metadata: set RepositoryUrl and PackageProjectUrl in Directory.Build.props before publishing (gate G2). For a local layout-only check pass -SkipPublicUrlCheck; publish.ps1 never skips this check."
+                throw "Package $($package.id) is missing real public metadata: set RepositoryUrl and PackageProjectUrl in Directory.Build.props before publishing (gate G2). For a local layout-only check pass -SkipPublicUrlCheck; publish.ps1 never skips this check."
             }
         }
         # SDK emits the deprecated placeholder licenseUrl alongside the modern file-based license.
         if ($nuspecText -notmatch '<licenseUrl>https://aka\.ms/deprecateLicenseUrl</licenseUrl>') {
-            throw "Package $($package.Id) nuspec has an unexpected licenseUrl."
+            throw "Package $($package.id) nuspec has an unexpected licenseUrl."
         }
 
         $symbolZip = [System.IO.Compression.ZipFile]::OpenRead($symbolPath)
         try {
             $symbolEntries = $symbolZip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
             foreach ($tfm in $targetFrameworks) {
-                $pdb = "lib/$tfm/$($package.Assembly -replace '\.dll$', '.pdb')"
+                $pdb = "lib/$tfm/$($package.assembly -replace '\.dll$', '.pdb')"
                 if ($symbolEntries -notcontains $pdb) {
-                    throw "Symbols package $($package.Id) is missing $pdb."
+                    throw "Symbols package $($package.id) is missing $pdb."
                 }
             }
         }
@@ -139,7 +280,7 @@ foreach ($package in $packages) {
             $symbolZip.Dispose()
         }
 
-        Write-Host "OK $($package.Id): $($entries.Count) files, license/readme/XML/symbols verified."
+        Write-Host "OK $($package.id): $($entries.Count) files, license/readme/XML/symbols verified."
     }
     finally {
         $zip.Dispose()

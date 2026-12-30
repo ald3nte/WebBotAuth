@@ -1,0 +1,500 @@
+#nullable enable
+const WebBotAuth.ContentDigest.Sha256 = "sha-256" -> string!
+const WebBotAuth.ContentDigest.Sha512 = "sha-512" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.EcdsaP256Sha256 = "ecdsa-p256-sha256" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.EcdsaP384Sha384 = "ecdsa-p384-sha384" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.Ed25519 = "ed25519" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.HmacSha256 = "hmac-sha256" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.RsaPssSha512 = "rsa-pss-sha512" -> string!
+const WebBotAuth.HttpSignatureAlgorithms.RsaV15Sha256 = "rsa-v1_5-sha256" -> string!
+const WebBotAuth.SignatureAgentHeader.FieldName = "Signature-Agent" -> string!
+const WebBotAuth.WebBotAuthAgentUrls.WellKnownPath = "/.well-known/http-message-signatures-directory" -> string!
+const WebBotAuth.WebBotAuthConstants.ContentDigestComponentName = "content-digest" -> string!
+const WebBotAuth.WebBotAuthConstants.ContentDigestHeader = "Content-Digest" -> string!
+const WebBotAuth.WebBotAuthConstants.DirectoryMediaType = "application/http-message-signatures-directory+json" -> string!
+const WebBotAuth.WebBotAuthConstants.DirectoryTag = "http-message-signatures-directory" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureAgentComponentName = "signature-agent" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureAgentHeader = "Signature-Agent" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureHeader = "Signature" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureHeaderComponentName = "signature" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureInputHeader = "Signature-Input" -> string!
+const WebBotAuth.WebBotAuthConstants.SignatureInputHeaderComponentName = "signature-input" -> string!
+const WebBotAuth.WebBotAuthConstants.Tag = "web-bot-auth" -> string!
+const WebBotAuth.WebBotAuthConstants.WellKnownDirectoryPath = "/.well-known/http-message-signatures-directory" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.AlgorithmNotAllowed = "algorithm_not_allowed" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.ContentDigestBodyMissing = "content_digest_body_missing" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.ContentDigestInvalid = "content_digest_invalid" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.ContentDigestUsageInvalid = "content_digest_usage_invalid" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.IncompatibleKey = "incompatible_key" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidKey = "invalid_key" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidKeyId = "invalid_keyid" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidNonce = "invalid_nonce" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidParameter = "invalid_parameter" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidSignatureAgent = "invalid_signature_agent" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidSignatureChain = "invalid_signature_chain" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.InvalidTag = "invalid_tag" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.KeyNotFound = "key_not_found" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.KeyResolutionFailed = "key_resolution_failed" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.LifetimeExceeded = "lifetime_exceeded" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.MalformedHeaders = "malformed_headers" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.MissingAuthorityCoverage = "missing_authority_coverage" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.MissingRequiredParameter = "missing_required_parameter" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.MissingSignatureValue = "missing_signature_value" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.NonceRequired = "nonce_required" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.NotSigned = "not_signed" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.ReplayCacheUnavailable = "replay_cache_unavailable" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.ReplayDetected = "replay_detected" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.SignatureAgentNotCovered = "signature_agent_not_covered" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.SignatureBaseError = "signature_base_error" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.SignatureCreatedInFuture = "signature_created_in_future" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.SignatureExpired = "signature_expired" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.SignatureMismatch = "signature_mismatch" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.TestKeyRejected = "test_key_rejected" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.TooManySignatures = "too_many_signatures" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.UnmatchedSignatureValue = "unmatched_signature_value" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.UnsupportedAlgorithm = "unsupported_algorithm" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.UnsupportedMessageKind = "unsupported_message_kind" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.UntrustedSignatureAgent = "untrusted_signature_agent" -> string!
+const WebBotAuth.WebBotAuthReasonCodes.Verified = "verified" -> string!
+override WebBotAuth.ComponentIdentifier.ToString() -> string!
+override WebBotAuth.StructuredFields.SfDate.GetHashCode() -> int
+override WebBotAuth.StructuredFields.SfToken.GetHashCode() -> int
+override WebBotAuth.WebBotAuthAgentUrl.Equals(object? obj) -> bool
+override WebBotAuth.WebBotAuthAgentUrl.GetHashCode() -> int
+override WebBotAuth.WebBotAuthAgentUrl.ToString() -> string!
+static WebBotAuth.ComponentIdentifier.Parse(WebBotAuth.StructuredFields.SfItem! item) -> WebBotAuth.ComponentIdentifier!
+static WebBotAuth.ContentDigest.ComputeSha256(System.ReadOnlySpan<byte> content) -> string!
+static WebBotAuth.ContentDigest.ComputeSha512(System.ReadOnlySpan<byte> content) -> string!
+static WebBotAuth.ContentDigest.TryValidate(string! fieldValue, System.ReadOnlySpan<byte> content, out string? error) -> bool
+static WebBotAuth.ContentDigest.TryValidate(WebBotAuth.HttpHeaderCollection! headers, System.ReadOnlySpan<byte> content, out string? error) -> bool
+static WebBotAuth.HttpSignatureAlgorithms.GetName(WebBotAuth.HttpSignatureAlgorithm algorithm) -> string!
+static WebBotAuth.HttpSignatureAlgorithms.IsAllowedInWebBotAuth(WebBotAuth.HttpSignatureAlgorithm algorithm) -> bool
+static WebBotAuth.HttpSignatureAlgorithms.TryParseName(string? name, out WebBotAuth.HttpSignatureAlgorithm algorithm) -> bool
+static WebBotAuth.HttpSignatureAlgorithms.WebBotAuthAlgorithms.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.HttpSignatureAlgorithm>!
+static WebBotAuth.HttpSignatureBase.Create(WebBotAuth.HttpSignatureMessage! message, WebBotAuth.SignatureInput! input) -> string!
+static WebBotAuth.HttpSignatureBase.GetAuthority(System.Uri! uri) -> string!
+static WebBotAuth.HttpSignatureBase.GetPath(System.Uri! uri) -> string!
+static WebBotAuth.HttpSignatureBase.GetQuery(System.Uri! uri) -> string!
+static WebBotAuth.HttpSignatureBase.GetUniqueQueryParameterNames(System.Uri! uri) -> System.Collections.Generic.IReadOnlyList<string!>!
+static WebBotAuth.HttpSignatureCrypto.IsCompatible(WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm algorithm) -> bool
+static WebBotAuth.HttpSignatureCrypto.Sign(WebBotAuth.HttpSignatureMessage! message, WebBotAuth.SignatureInput! input, WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm algorithm) -> byte[]!
+static WebBotAuth.HttpSignatureCrypto.SignSignatureBase(string! signatureBase, WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm algorithm) -> byte[]!
+static WebBotAuth.HttpSignatureCrypto.TryResolveAlgorithm(string? explicitAlgorithm, WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm? fallback, out WebBotAuth.HttpSignatureAlgorithm algorithm) -> bool
+static WebBotAuth.HttpSignatureCrypto.Verify(WebBotAuth.HttpSignatureMessage! message, WebBotAuth.SignatureInput! input, WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm algorithm, System.ReadOnlySpan<byte> signature) -> bool
+static WebBotAuth.HttpSignatureCrypto.VerifySignatureBase(string! signatureBase, WebBotAuth.JsonWebKey! key, WebBotAuth.HttpSignatureAlgorithm algorithm, System.ReadOnlySpan<byte> signature) -> bool
+static WebBotAuth.HttpSignatureFields.IndexByLabel(System.Collections.Generic.IEnumerable<WebBotAuth.SignatureInput!>! inputs) -> System.Collections.Generic.IReadOnlyDictionary<string!, WebBotAuth.SignatureInput!>!
+static WebBotAuth.HttpSignatureFields.ParseSignatureInputs(WebBotAuth.HttpHeaderCollection! headers) -> System.Collections.Generic.IReadOnlyList<WebBotAuth.SignatureInput!>!
+static WebBotAuth.HttpSignatureFields.ParseSignatures(WebBotAuth.HttpHeaderCollection! headers) -> System.Collections.Generic.IReadOnlyList<WebBotAuth.SignatureValue!>!
+static WebBotAuth.HttpSignatureMessage.CreateRequest(string! method, System.Uri! requestUri, WebBotAuth.HttpHeaderCollection? headers = null, byte[]? body = null) -> WebBotAuth.HttpSignatureMessage!
+static WebBotAuth.HttpSignatureMessage.CreateResponse(int statusCode, System.Uri? uri = null, WebBotAuth.HttpHeaderCollection? headers = null, byte[]? body = null) -> WebBotAuth.HttpSignatureMessage!
+static WebBotAuth.HttpSignatureMessage.FromHttpRequestMessage(System.Net.Http.HttpRequestMessage! request) -> WebBotAuth.HttpSignatureMessage!
+static WebBotAuth.JsonWebKey.FromElement(System.Text.Json.JsonElement element) -> WebBotAuth.JsonWebKey!
+static WebBotAuth.JsonWebKey.Parse(string! json) -> WebBotAuth.JsonWebKey!
+static WebBotAuth.JsonWebKeySet.Parse(string! json, int maxKeys = 100) -> WebBotAuth.JsonWebKeySet!
+static WebBotAuth.JwkThumbprint.Compute(WebBotAuth.JsonWebKey! key) -> string!
+static WebBotAuth.KnownTestKeys.IsKnownTestKey(WebBotAuth.JsonWebKey? key) -> bool
+static WebBotAuth.KnownTestKeys.TestKeys.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.JsonWebKey!>!
+static WebBotAuth.KnownTestKeys.TestThumbprints.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+static WebBotAuth.SignatureAgentHeader.TryGetAgent(WebBotAuth.HttpHeaderCollection! headers, string! label, bool acceptLegacyString, out WebBotAuth.WebBotAuthAgentUrl? agentUrl, out bool legacy, out string? error) -> bool
+static WebBotAuth.SignatureInput.Create(string! label, System.Collections.Generic.IEnumerable<WebBotAuth.ComponentIdentifier!>! components, WebBotAuth.StructuredFields.SfParameters! parameters) -> WebBotAuth.SignatureInput!
+static WebBotAuth.SignatureInput.Parse(string! label, WebBotAuth.StructuredFields.SfInnerList! value) -> WebBotAuth.SignatureInput!
+static WebBotAuth.StructuredFields.SfDate.operator !=(WebBotAuth.StructuredFields.SfDate left, WebBotAuth.StructuredFields.SfDate right) -> bool
+static WebBotAuth.StructuredFields.SfDate.operator ==(WebBotAuth.StructuredFields.SfDate left, WebBotAuth.StructuredFields.SfDate right) -> bool
+static WebBotAuth.StructuredFields.SfParser.ParseDictionary(string! input, bool rejectDuplicateKeys = false) -> WebBotAuth.StructuredFields.SfDictionary!
+static WebBotAuth.StructuredFields.SfParser.ParseItem(string! input) -> WebBotAuth.StructuredFields.SfItem!
+static WebBotAuth.StructuredFields.SfParser.ParseList(string! input) -> System.Collections.Generic.List<WebBotAuth.StructuredFields.SfMember!>!
+static WebBotAuth.StructuredFields.SfParser.ReserializeAny(string! input) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.Serialize(System.Collections.Generic.IEnumerable<WebBotAuth.StructuredFields.SfMember!>! list) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.Serialize(WebBotAuth.StructuredFields.SfDictionary! dictionary) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.Serialize(WebBotAuth.StructuredFields.SfInnerList! innerList) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.Serialize(WebBotAuth.StructuredFields.SfItem! item) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.Serialize(WebBotAuth.StructuredFields.SfMember! member) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.SerializeBareItem(object? value) -> string!
+static WebBotAuth.StructuredFields.SfSerializer.SerializeParameters(WebBotAuth.StructuredFields.SfParameters! parameters) -> string!
+static WebBotAuth.StructuredFields.SfToken.operator !=(WebBotAuth.StructuredFields.SfToken left, WebBotAuth.StructuredFields.SfToken right) -> bool
+static WebBotAuth.StructuredFields.SfToken.operator ==(WebBotAuth.StructuredFields.SfToken left, WebBotAuth.StructuredFields.SfToken right) -> bool
+static WebBotAuth.WebBotAuthAgentUrl.operator !=(WebBotAuth.WebBotAuthAgentUrl? left, WebBotAuth.WebBotAuthAgentUrl? right) -> bool
+static WebBotAuth.WebBotAuthAgentUrl.operator ==(WebBotAuth.WebBotAuthAgentUrl? left, WebBotAuth.WebBotAuthAgentUrl? right) -> bool
+static WebBotAuth.WebBotAuthAgentUrls.TryCreate(string? value, out WebBotAuth.WebBotAuthAgentUrl? agentUrl, out string? error) -> bool
+static WebBotAuth.WebBotAuthAgentUrls.TryCreate(System.Uri? uri, out WebBotAuth.WebBotAuthAgentUrl? agentUrl, out string? error) -> bool
+static WebBotAuth.WebBotAuthKeyGenerator.GenerateEc(string! curve = "P-256") -> WebBotAuth.JsonWebKey!
+static WebBotAuth.WebBotAuthKeyGenerator.GenerateEd25519() -> WebBotAuth.JsonWebKey!
+static WebBotAuth.WebBotAuthKeyGenerator.GenerateRsa(int keySizeInBits = 2048) -> WebBotAuth.JsonWebKey!
+static WebBotAuth.WebBotAuthKeyResolution.Failed(string! error) -> WebBotAuth.WebBotAuthKeyResolution!
+static WebBotAuth.WebBotAuthKeyResolution.Found(WebBotAuth.JsonWebKey! key, bool responseSignatureVerified = false) -> WebBotAuth.WebBotAuthKeyResolution!
+static WebBotAuth.WebBotAuthKeyResolution.NotFound(string? error = null) -> WebBotAuth.WebBotAuthKeyResolution!
+static WebBotAuth.WebBotAuthNetworkGuard.IsBlockedAddress(System.Net.IPAddress! address) -> bool
+static WebBotAuth.WebBotAuthSigner.FormatSignatureAgentMember(string! label, System.Uri! agentUri) -> string!
+static WebBotAuth.WebBotAuthSigner.SignRequest(WebBotAuth.HttpSignatureMessage! message, WebBotAuth.JsonWebKey! privateKey, WebBotAuth.WebBotAuthSigningOptions? options = null, System.TimeProvider? timeProvider = null) -> WebBotAuth.WebBotAuthSignedRequest!
+static WebBotAuth.WebBotAuthSigner.SignRequestAsync(WebBotAuth.HttpSignatureMessage! message, WebBotAuth.IWebBotAuthAsyncSigner! signer, WebBotAuth.WebBotAuthSigningOptions? options = null, System.TimeProvider? timeProvider = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthSignedRequest!>
+WebBotAuth.ComponentIdentifier
+WebBotAuth.ComponentIdentifier.ComponentIdentifier(string! name, WebBotAuth.StructuredFields.SfParameters? parameters = null) -> void
+WebBotAuth.ComponentIdentifier.IsDerived.get -> bool
+WebBotAuth.ComponentIdentifier.IsEquivalentTo(WebBotAuth.ComponentIdentifier? other) -> bool
+WebBotAuth.ComponentIdentifier.Name.get -> string!
+WebBotAuth.ComponentIdentifier.Parameters.get -> WebBotAuth.StructuredFields.SfParameters!
+WebBotAuth.ComponentIdentifier.Serialize() -> string!
+WebBotAuth.CompositeWebBotAuthKeyResolver
+WebBotAuth.CompositeWebBotAuthKeyResolver.CompositeWebBotAuthKeyResolver(params WebBotAuth.IWebBotAuthKeyResolver![]! resolvers) -> void
+WebBotAuth.CompositeWebBotAuthKeyResolver.ResolveAsync(System.Uri! agentUrl, string! keyId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthKeyResolution!>
+WebBotAuth.ContentDigest
+WebBotAuth.HttpHeaderCollection
+WebBotAuth.HttpHeaderCollection.Add(string! name, string! value) -> void
+WebBotAuth.HttpHeaderCollection.Clone() -> WebBotAuth.HttpHeaderCollection!
+WebBotAuth.HttpHeaderCollection.Contains(string! name) -> bool
+WebBotAuth.HttpHeaderCollection.Count.get -> int
+WebBotAuth.HttpHeaderCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, System.Collections.Generic.IReadOnlyList<string!>!>>!
+WebBotAuth.HttpHeaderCollection.HttpHeaderCollection() -> void
+WebBotAuth.HttpHeaderCollection.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WebBotAuth.HttpHeaderCollection.Remove(string! name) -> bool
+WebBotAuth.HttpHeaderCollection.Set(string! name, params string![]! values) -> void
+WebBotAuth.HttpHeaderCollection.Set(string! name, string! value) -> void
+WebBotAuth.HttpHeaderCollection.TryGetValues(string! name, out System.Collections.Generic.IReadOnlyList<string!>! values) -> bool
+WebBotAuth.HttpMessageKind
+WebBotAuth.HttpMessageKind.Request = 0 -> WebBotAuth.HttpMessageKind
+WebBotAuth.HttpMessageKind.Response = 1 -> WebBotAuth.HttpMessageKind
+WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.EcdsaP256Sha256 = 3 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.EcdsaP384Sha384 = 4 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.Ed25519 = 5 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.HmacSha256 = 2 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.RsaPssSha512 = 0 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithm.RsaV15Sha256 = 1 -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.HttpSignatureAlgorithms
+WebBotAuth.HttpSignatureBase
+WebBotAuth.HttpSignatureCrypto
+WebBotAuth.HttpSignatureFields
+WebBotAuth.HttpSignatureMessage
+WebBotAuth.HttpSignatureMessage.Body.get -> byte[]?
+WebBotAuth.HttpSignatureMessage.Body.set -> void
+WebBotAuth.HttpSignatureMessage.CopyHeadersTo(System.Net.Http.HttpRequestMessage! request, params string![]! names) -> void
+WebBotAuth.HttpSignatureMessage.GetFieldValue(string! name) -> string!
+WebBotAuth.HttpSignatureMessage.Headers.get -> WebBotAuth.HttpHeaderCollection!
+WebBotAuth.HttpSignatureMessage.Kind.get -> WebBotAuth.HttpMessageKind
+WebBotAuth.HttpSignatureMessage.Method.get -> string!
+WebBotAuth.HttpSignatureMessage.RelatedRequest.get -> WebBotAuth.HttpSignatureMessage?
+WebBotAuth.HttpSignatureMessage.RelatedRequest.set -> void
+WebBotAuth.HttpSignatureMessage.StatusCode.get -> int
+WebBotAuth.HttpSignatureMessage.Trailers.get -> WebBotAuth.HttpHeaderCollection?
+WebBotAuth.HttpSignatureMessage.Trailers.set -> void
+WebBotAuth.HttpSignatureMessage.Uri.get -> System.Uri!
+WebBotAuth.InMemoryWebBotAuthKeyResolver
+WebBotAuth.InMemoryWebBotAuthKeyResolver.Add(System.Uri! agentUrl, string! keyId, WebBotAuth.JsonWebKey! key) -> WebBotAuth.InMemoryWebBotAuthKeyResolver!
+WebBotAuth.InMemoryWebBotAuthKeyResolver.Add(System.Uri! agentUrl, WebBotAuth.JsonWebKey! key) -> WebBotAuth.InMemoryWebBotAuthKeyResolver!
+WebBotAuth.InMemoryWebBotAuthKeyResolver.InMemoryWebBotAuthKeyResolver() -> void
+WebBotAuth.InMemoryWebBotAuthKeyResolver.ResolveAsync(System.Uri! agentUrl, string! keyId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthKeyResolution!>
+WebBotAuth.InMemoryWebBotAuthReplayCache
+WebBotAuth.InMemoryWebBotAuthReplayCache.Count.get -> int
+WebBotAuth.InMemoryWebBotAuthReplayCache.InMemoryWebBotAuthReplayCache(int maxEntries = 100000, System.TimeProvider? timeProvider = null) -> void
+WebBotAuth.InMemoryWebBotAuthReplayCache.TryUseAsync(string! key, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+WebBotAuth.IWebBotAuthAsyncSigner
+WebBotAuth.IWebBotAuthAsyncSigner.Algorithm.get -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.IWebBotAuthAsyncSigner.KeyId.get -> string?
+WebBotAuth.IWebBotAuthAsyncSigner.PublicKey.get -> WebBotAuth.JsonWebKey!
+WebBotAuth.IWebBotAuthAsyncSigner.SignAsync(System.ReadOnlyMemory<byte> signatureBaseUtf8, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+WebBotAuth.IWebBotAuthKeyResolver
+WebBotAuth.IWebBotAuthKeyResolver.ResolveAsync(System.Uri! agentUrl, string! keyId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthKeyResolution!>
+WebBotAuth.IWebBotAuthReplayCache
+WebBotAuth.IWebBotAuthReplayCache.TryUseAsync(string! key, System.DateTimeOffset expiresAt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+WebBotAuth.JsonWebKey
+WebBotAuth.JsonWebKey.Alg.get -> string?
+WebBotAuth.JsonWebKey.Alg.set -> void
+WebBotAuth.JsonWebKey.ComputeThumbprint() -> string!
+WebBotAuth.JsonWebKey.Crv.get -> string?
+WebBotAuth.JsonWebKey.Crv.set -> void
+WebBotAuth.JsonWebKey.D.get -> string?
+WebBotAuth.JsonWebKey.D.set -> void
+WebBotAuth.JsonWebKey.Dp.get -> string?
+WebBotAuth.JsonWebKey.Dp.set -> void
+WebBotAuth.JsonWebKey.Dq.get -> string?
+WebBotAuth.JsonWebKey.Dq.set -> void
+WebBotAuth.JsonWebKey.E.get -> string?
+WebBotAuth.JsonWebKey.E.set -> void
+WebBotAuth.JsonWebKey.Exp.get -> long?
+WebBotAuth.JsonWebKey.Exp.set -> void
+WebBotAuth.JsonWebKey.HasPrivateMaterial.get -> bool
+WebBotAuth.JsonWebKey.JsonWebKey() -> void
+WebBotAuth.JsonWebKey.K.get -> string?
+WebBotAuth.JsonWebKey.K.set -> void
+WebBotAuth.JsonWebKey.Kid.get -> string?
+WebBotAuth.JsonWebKey.Kid.set -> void
+WebBotAuth.JsonWebKey.Kty.get -> string?
+WebBotAuth.JsonWebKey.Kty.set -> void
+WebBotAuth.JsonWebKey.N.get -> string?
+WebBotAuth.JsonWebKey.N.set -> void
+WebBotAuth.JsonWebKey.Nbf.get -> long?
+WebBotAuth.JsonWebKey.Nbf.set -> void
+WebBotAuth.JsonWebKey.P.get -> string?
+WebBotAuth.JsonWebKey.P.set -> void
+WebBotAuth.JsonWebKey.Q.get -> string?
+WebBotAuth.JsonWebKey.Q.set -> void
+WebBotAuth.JsonWebKey.Qi.get -> string?
+WebBotAuth.JsonWebKey.Qi.set -> void
+WebBotAuth.JsonWebKey.ToJson(bool includePrivate = false) -> string!
+WebBotAuth.JsonWebKey.ToPublic() -> WebBotAuth.JsonWebKey!
+WebBotAuth.JsonWebKey.Use.get -> string?
+WebBotAuth.JsonWebKey.Use.set -> void
+WebBotAuth.JsonWebKey.WriteJson(System.Text.Json.Utf8JsonWriter! writer, bool includePrivate = false) -> void
+WebBotAuth.JsonWebKey.X.get -> string?
+WebBotAuth.JsonWebKey.X.set -> void
+WebBotAuth.JsonWebKey.Y.get -> string?
+WebBotAuth.JsonWebKey.Y.set -> void
+WebBotAuth.JsonWebKeySet
+WebBotAuth.JsonWebKeySet.JsonWebKeySet(System.Collections.Generic.IEnumerable<WebBotAuth.JsonWebKey!>! keys) -> void
+WebBotAuth.JsonWebKeySet.Keys.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.JsonWebKey!>!
+WebBotAuth.JsonWebKeySet.ToJson() -> string!
+WebBotAuth.JwkThumbprint
+WebBotAuth.JwkWebBotAuthSigner
+WebBotAuth.JwkWebBotAuthSigner.Algorithm.get -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.JwkWebBotAuthSigner.JwkWebBotAuthSigner(WebBotAuth.JsonWebKey! privateKey, WebBotAuth.HttpSignatureAlgorithm? algorithm = null) -> void
+WebBotAuth.JwkWebBotAuthSigner.KeyId.get -> string?
+WebBotAuth.JwkWebBotAuthSigner.PublicKey.get -> WebBotAuth.JsonWebKey!
+WebBotAuth.JwkWebBotAuthSigner.SignAsync(System.ReadOnlyMemory<byte> signatureBaseUtf8, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+WebBotAuth.KnownTestKeys
+WebBotAuth.SignatureAgentHeader
+WebBotAuth.SignatureBaseException
+WebBotAuth.SignatureBaseException.SignatureBaseException(string! message) -> void
+WebBotAuth.SignatureBaseException.SignatureBaseException(string! message, System.Exception! innerException) -> void
+WebBotAuth.SignatureInput
+WebBotAuth.SignatureInput.CoveredComponents.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.ComponentIdentifier!>!
+WebBotAuth.SignatureInput.CoveredComponentsField.get -> WebBotAuth.StructuredFields.SfInnerList!
+WebBotAuth.SignatureInput.Label.get -> string!
+WebBotAuth.SignatureInput.Parameters.get -> WebBotAuth.StructuredFields.SfParameters!
+WebBotAuth.SignatureInput.SerializedValue.get -> string!
+WebBotAuth.SignatureInput.SerializeMember() -> string!
+WebBotAuth.SignatureValue
+WebBotAuth.SignatureValue.Label.get -> string!
+WebBotAuth.SignatureValue.SignatureValue(string! label, byte[]! value) -> void
+WebBotAuth.SignatureValue.Value.get -> byte[]!
+WebBotAuth.StructuredFields.SfDate
+WebBotAuth.StructuredFields.SfDate.Deconstruct(out long UnixSeconds) -> void
+WebBotAuth.StructuredFields.SfDate.Equals(WebBotAuth.StructuredFields.SfDate other) -> bool
+WebBotAuth.StructuredFields.SfDate.SfDate() -> void
+WebBotAuth.StructuredFields.SfDate.SfDate(long UnixSeconds) -> void
+WebBotAuth.StructuredFields.SfDate.UnixSeconds.get -> long
+WebBotAuth.StructuredFields.SfDate.UnixSeconds.init -> void
+WebBotAuth.StructuredFields.SfDictionary
+WebBotAuth.StructuredFields.SfDictionary.Add(string! key, WebBotAuth.StructuredFields.SfMember! value) -> void
+WebBotAuth.StructuredFields.SfDictionary.ContainsKey(string! key) -> bool
+WebBotAuth.StructuredFields.SfDictionary.Count.get -> int
+WebBotAuth.StructuredFields.SfDictionary.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, WebBotAuth.StructuredFields.SfMember!>>!
+WebBotAuth.StructuredFields.SfDictionary.Remove(string! key) -> bool
+WebBotAuth.StructuredFields.SfDictionary.Set(string! key, WebBotAuth.StructuredFields.SfMember! value) -> void
+WebBotAuth.StructuredFields.SfDictionary.SfDictionary() -> void
+WebBotAuth.StructuredFields.SfDictionary.this[string! key].get -> WebBotAuth.StructuredFields.SfMember!
+WebBotAuth.StructuredFields.SfDictionary.this[string! key].set -> void
+WebBotAuth.StructuredFields.SfDictionary.TryGetValue(string! key, out WebBotAuth.StructuredFields.SfMember? value) -> bool
+WebBotAuth.StructuredFields.SfInnerList
+WebBotAuth.StructuredFields.SfInnerList.Items.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.StructuredFields.SfItem!>!
+WebBotAuth.StructuredFields.SfInnerList.SfInnerList(System.Collections.Generic.IEnumerable<WebBotAuth.StructuredFields.SfItem!>! items, WebBotAuth.StructuredFields.SfParameters? parameters = null) -> void
+WebBotAuth.StructuredFields.SfItem
+WebBotAuth.StructuredFields.SfItem.BareItem.get -> object?
+WebBotAuth.StructuredFields.SfItem.SfItem(object? bareItem, WebBotAuth.StructuredFields.SfParameters? parameters = null) -> void
+WebBotAuth.StructuredFields.SfMember
+WebBotAuth.StructuredFields.SfMember.Parameters.get -> WebBotAuth.StructuredFields.SfParameters!
+WebBotAuth.StructuredFields.SfMember.SfMember(WebBotAuth.StructuredFields.SfParameters? parameters = null) -> void
+WebBotAuth.StructuredFields.SfParameters
+WebBotAuth.StructuredFields.SfParameters.Add(string! key, object? value) -> void
+WebBotAuth.StructuredFields.SfParameters.Clone() -> WebBotAuth.StructuredFields.SfParameters!
+WebBotAuth.StructuredFields.SfParameters.ContainsKey(string! key) -> bool
+WebBotAuth.StructuredFields.SfParameters.Count.get -> int
+WebBotAuth.StructuredFields.SfParameters.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, object?>>!
+WebBotAuth.StructuredFields.SfParameters.Remove(string! key) -> bool
+WebBotAuth.StructuredFields.SfParameters.Set(string! key, object? value) -> void
+WebBotAuth.StructuredFields.SfParameters.SfParameters() -> void
+WebBotAuth.StructuredFields.SfParameters.this[string! key].get -> object?
+WebBotAuth.StructuredFields.SfParameters.this[string! key].set -> void
+WebBotAuth.StructuredFields.SfParameters.TryGetValue(string! key, out object? value) -> bool
+WebBotAuth.StructuredFields.SfParser
+WebBotAuth.StructuredFields.SfSerializer
+WebBotAuth.StructuredFields.SfToken
+WebBotAuth.StructuredFields.SfToken.Deconstruct(out string! Value) -> void
+WebBotAuth.StructuredFields.SfToken.Equals(WebBotAuth.StructuredFields.SfToken other) -> bool
+WebBotAuth.StructuredFields.SfToken.SfToken() -> void
+WebBotAuth.StructuredFields.SfToken.SfToken(string! Value) -> void
+WebBotAuth.StructuredFields.SfToken.Value.get -> string!
+WebBotAuth.StructuredFields.SfToken.Value.init -> void
+WebBotAuth.WebBotAuthAgentUrl
+WebBotAuth.WebBotAuthAgentUrl.<Clone>$() -> WebBotAuth.WebBotAuthAgentUrl!
+WebBotAuth.WebBotAuthAgentUrl.Deconstruct(out System.Uri! FetchUri, out string! Identifier, out bool IsWellKnown) -> void
+WebBotAuth.WebBotAuthAgentUrl.Equals(WebBotAuth.WebBotAuthAgentUrl? other) -> bool
+WebBotAuth.WebBotAuthAgentUrl.FetchUri.get -> System.Uri!
+WebBotAuth.WebBotAuthAgentUrl.FetchUri.init -> void
+WebBotAuth.WebBotAuthAgentUrl.Identifier.get -> string!
+WebBotAuth.WebBotAuthAgentUrl.Identifier.init -> void
+WebBotAuth.WebBotAuthAgentUrl.IsWellKnown.get -> bool
+WebBotAuth.WebBotAuthAgentUrl.IsWellKnown.init -> void
+WebBotAuth.WebBotAuthAgentUrl.WebBotAuthAgentUrl(System.Uri! FetchUri, string! Identifier, bool IsWellKnown) -> void
+WebBotAuth.WebBotAuthAgentUrls
+WebBotAuth.WebBotAuthConstants
+WebBotAuth.WebBotAuthDirectoryKeyResolver
+WebBotAuth.WebBotAuthDirectoryKeyResolver.Dispose() -> void
+WebBotAuth.WebBotAuthDirectoryKeyResolver.ResolveAsync(System.Uri! agentUrl, string! keyId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthKeyResolution!>
+WebBotAuth.WebBotAuthDirectoryKeyResolver.WebBotAuthDirectoryKeyResolver(WebBotAuth.WebBotAuthDirectoryOptions? options = null, System.Net.Http.HttpMessageHandler? handler = null, System.TimeProvider? timeProvider = null) -> void
+WebBotAuth.WebBotAuthDirectoryOptions
+WebBotAuth.WebBotAuthDirectoryOptions.AllowPrivateNetwork.get -> bool
+WebBotAuth.WebBotAuthDirectoryOptions.AllowPrivateNetwork.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.DefaultCacheDuration.get -> System.TimeSpan
+WebBotAuth.WebBotAuthDirectoryOptions.DefaultCacheDuration.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.LicenseId.get -> string?
+WebBotAuth.WebBotAuthDirectoryOptions.LicenseId.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.MaxCacheDuration.get -> System.TimeSpan
+WebBotAuth.WebBotAuthDirectoryOptions.MaxCacheDuration.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.MaxConcurrentFetches.get -> int
+WebBotAuth.WebBotAuthDirectoryOptions.MaxConcurrentFetches.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.MaxConnectionsPerServer.get -> int
+WebBotAuth.WebBotAuthDirectoryOptions.MaxConnectionsPerServer.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.MaxKeys.get -> int
+WebBotAuth.WebBotAuthDirectoryOptions.MaxKeys.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.MaxResponseBytes.get -> int
+WebBotAuth.WebBotAuthDirectoryOptions.MaxResponseBytes.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.NegativeCacheDuration.get -> System.TimeSpan
+WebBotAuth.WebBotAuthDirectoryOptions.NegativeCacheDuration.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.RejectKnownTestKeys.get -> bool
+WebBotAuth.WebBotAuthDirectoryOptions.RejectKnownTestKeys.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.RequestTimeout.get -> System.TimeSpan
+WebBotAuth.WebBotAuthDirectoryOptions.RequestTimeout.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.SignaturePolicy.get -> WebBotAuth.WebBotAuthDirectorySignaturePolicy
+WebBotAuth.WebBotAuthDirectoryOptions.SignaturePolicy.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.StrictDraft01.get -> bool
+WebBotAuth.WebBotAuthDirectoryOptions.StrictDraft01.set -> void
+WebBotAuth.WebBotAuthDirectoryOptions.WebBotAuthDirectoryOptions() -> void
+WebBotAuth.WebBotAuthDirectorySignaturePolicy
+WebBotAuth.WebBotAuthDirectorySignaturePolicy.Ignore = 0 -> WebBotAuth.WebBotAuthDirectorySignaturePolicy
+WebBotAuth.WebBotAuthDirectorySignaturePolicy.RequireProofForUse = 2 -> WebBotAuth.WebBotAuthDirectorySignaturePolicy
+WebBotAuth.WebBotAuthDirectorySignaturePolicy.ValidatePresent = 1 -> WebBotAuth.WebBotAuthDirectorySignaturePolicy
+WebBotAuth.WebBotAuthKeyGenerator
+WebBotAuth.WebBotAuthKeyResolution
+WebBotAuth.WebBotAuthKeyResolution.Error.get -> string?
+WebBotAuth.WebBotAuthKeyResolution.Key.get -> WebBotAuth.JsonWebKey?
+WebBotAuth.WebBotAuthKeyResolution.ResponseSignatureVerified.get -> bool
+WebBotAuth.WebBotAuthKeyResolution.Status.get -> WebBotAuth.WebBotAuthKeyResolutionStatus
+WebBotAuth.WebBotAuthKeyResolutionStatus
+WebBotAuth.WebBotAuthKeyResolutionStatus.Failed = 2 -> WebBotAuth.WebBotAuthKeyResolutionStatus
+WebBotAuth.WebBotAuthKeyResolutionStatus.Found = 0 -> WebBotAuth.WebBotAuthKeyResolutionStatus
+WebBotAuth.WebBotAuthKeyResolutionStatus.NotFound = 1 -> WebBotAuth.WebBotAuthKeyResolutionStatus
+WebBotAuth.WebBotAuthNetworkGuard
+WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthOutcome.Invalid = 2 -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthOutcome.NotSigned = 0 -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthOutcome.Unverified = 3 -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthOutcome.Verified = 1 -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthReasonCodes
+WebBotAuth.WebBotAuthSignatureResult
+WebBotAuth.WebBotAuthSignatureResult.AgentFetchUrl.get -> string?
+WebBotAuth.WebBotAuthSignatureResult.AgentFetchUrl.init -> void
+WebBotAuth.WebBotAuthSignatureResult.AgentIdentifier.get -> string?
+WebBotAuth.WebBotAuthSignatureResult.AgentIdentifier.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Algorithm.get -> WebBotAuth.HttpSignatureAlgorithm?
+WebBotAuth.WebBotAuthSignatureResult.Algorithm.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Code.get -> string!
+WebBotAuth.WebBotAuthSignatureResult.Code.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Created.get -> long?
+WebBotAuth.WebBotAuthSignatureResult.Created.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Detail.get -> string?
+WebBotAuth.WebBotAuthSignatureResult.Detail.init -> void
+WebBotAuth.WebBotAuthSignatureResult.DirectoryResponseSigned.get -> bool
+WebBotAuth.WebBotAuthSignatureResult.DirectoryResponseSigned.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Expires.get -> long?
+WebBotAuth.WebBotAuthSignatureResult.Expires.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Key.get -> WebBotAuth.JsonWebKey?
+WebBotAuth.WebBotAuthSignatureResult.Key.init -> void
+WebBotAuth.WebBotAuthSignatureResult.KeyId.get -> string?
+WebBotAuth.WebBotAuthSignatureResult.KeyId.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Label.get -> string!
+WebBotAuth.WebBotAuthSignatureResult.Label.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Nonce.get -> string?
+WebBotAuth.WebBotAuthSignatureResult.Nonce.init -> void
+WebBotAuth.WebBotAuthSignatureResult.Outcome.get -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthSignatureResult.Outcome.init -> void
+WebBotAuth.WebBotAuthSignatureResult.WebBotAuthSignatureResult() -> void
+WebBotAuth.WebBotAuthSignedRequest
+WebBotAuth.WebBotAuthSignedRequest.Algorithm.get -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.WebBotAuthSignedRequest.Algorithm.init -> void
+WebBotAuth.WebBotAuthSignedRequest.ContentDigest.get -> string?
+WebBotAuth.WebBotAuthSignedRequest.ContentDigest.init -> void
+WebBotAuth.WebBotAuthSignedRequest.Key.get -> WebBotAuth.JsonWebKey!
+WebBotAuth.WebBotAuthSignedRequest.Key.init -> void
+WebBotAuth.WebBotAuthSignedRequest.Label.get -> string!
+WebBotAuth.WebBotAuthSignedRequest.Label.init -> void
+WebBotAuth.WebBotAuthSignedRequest.Signature.get -> string!
+WebBotAuth.WebBotAuthSignedRequest.Signature.init -> void
+WebBotAuth.WebBotAuthSignedRequest.SignatureAgent.get -> string!
+WebBotAuth.WebBotAuthSignedRequest.SignatureAgent.init -> void
+WebBotAuth.WebBotAuthSignedRequest.SignatureInput.get -> string!
+WebBotAuth.WebBotAuthSignedRequest.SignatureInput.init -> void
+WebBotAuth.WebBotAuthSignedRequest.WebBotAuthSignedRequest() -> void
+WebBotAuth.WebBotAuthSigner
+WebBotAuth.WebBotAuthSigningOptions
+WebBotAuth.WebBotAuthSigningOptions.AdditionalComponents.get -> System.Collections.Generic.IList<WebBotAuth.ComponentIdentifier!>!
+WebBotAuth.WebBotAuthSigningOptions.Algorithm.get -> string?
+WebBotAuth.WebBotAuthSigningOptions.Algorithm.set -> void
+WebBotAuth.WebBotAuthSigningOptions.CoverQueryParameters.get -> bool
+WebBotAuth.WebBotAuthSigningOptions.CoverQueryParameters.set -> void
+WebBotAuth.WebBotAuthSigningOptions.CoverTargetUri.get -> bool
+WebBotAuth.WebBotAuthSigningOptions.CoverTargetUri.set -> void
+WebBotAuth.WebBotAuthSigningOptions.Created.get -> System.DateTimeOffset?
+WebBotAuth.WebBotAuthSigningOptions.Created.set -> void
+WebBotAuth.WebBotAuthSigningOptions.GenerateNonce.get -> bool
+WebBotAuth.WebBotAuthSigningOptions.GenerateNonce.set -> void
+WebBotAuth.WebBotAuthSigningOptions.IncludeAlgorithm.get -> bool
+WebBotAuth.WebBotAuthSigningOptions.IncludeAlgorithm.set -> void
+WebBotAuth.WebBotAuthSigningOptions.KeyId.get -> string?
+WebBotAuth.WebBotAuthSigningOptions.KeyId.set -> void
+WebBotAuth.WebBotAuthSigningOptions.Label.get -> string!
+WebBotAuth.WebBotAuthSigningOptions.Label.set -> void
+WebBotAuth.WebBotAuthSigningOptions.LicenseId.get -> string?
+WebBotAuth.WebBotAuthSigningOptions.LicenseId.set -> void
+WebBotAuth.WebBotAuthSigningOptions.Lifetime.get -> System.TimeSpan
+WebBotAuth.WebBotAuthSigningOptions.Lifetime.set -> void
+WebBotAuth.WebBotAuthSigningOptions.Nonce.get -> string?
+WebBotAuth.WebBotAuthSigningOptions.Nonce.set -> void
+WebBotAuth.WebBotAuthSigningOptions.Validate() -> void
+WebBotAuth.WebBotAuthSigningOptions.WebBotAuthSigningOptions() -> void
+WebBotAuth.WebBotAuthVerificationOptions
+WebBotAuth.WebBotAuthVerificationOptions.AcceptLegacySignatureAgentString.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.AcceptLegacySignatureAgentString.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.AgentTrustValidator.get -> System.Func<WebBotAuth.WebBotAuthAgentUrl!, bool>?
+WebBotAuth.WebBotAuthVerificationOptions.AgentTrustValidator.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAgentHosts.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAgentHosts.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAgentIdentifiers.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAgentIdentifiers.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAlgorithms.get -> System.Collections.Generic.IReadOnlyCollection<WebBotAuth.HttpSignatureAlgorithm>?
+WebBotAuth.WebBotAuthVerificationOptions.AllowedAlgorithms.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.AllowedClockSkew.get -> System.TimeSpan
+WebBotAuth.WebBotAuthVerificationOptions.AllowedClockSkew.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.DefaultRsaAlgorithm.get -> WebBotAuth.HttpSignatureAlgorithm
+WebBotAuth.WebBotAuthVerificationOptions.DefaultRsaAlgorithm.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.EnableReplayProtection.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.EnableReplayProtection.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.LicenseId.get -> string?
+WebBotAuth.WebBotAuthVerificationOptions.LicenseId.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.MaxSignatureLifetime.get -> System.TimeSpan?
+WebBotAuth.WebBotAuthVerificationOptions.MaxSignatureLifetime.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.MaxSignaturesPerMessage.get -> int
+WebBotAuth.WebBotAuthVerificationOptions.MaxSignaturesPerMessage.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.RejectKnownTestKeys.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.RejectKnownTestKeys.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.RequireNonce.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.RequireNonce.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.StrictDraft01.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.StrictDraft01.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.ValidateContentDigest.get -> bool
+WebBotAuth.WebBotAuthVerificationOptions.ValidateContentDigest.set -> void
+WebBotAuth.WebBotAuthVerificationOptions.WebBotAuthVerificationOptions() -> void
+WebBotAuth.WebBotAuthVerificationResult
+WebBotAuth.WebBotAuthVerificationResult.IsVerified.get -> bool
+WebBotAuth.WebBotAuthVerificationResult.Outcome.get -> WebBotAuth.WebBotAuthOutcome
+WebBotAuth.WebBotAuthVerificationResult.Outcome.init -> void
+WebBotAuth.WebBotAuthVerificationResult.PrimarySignature.get -> WebBotAuth.WebBotAuthSignatureResult?
+WebBotAuth.WebBotAuthVerificationResult.Signatures.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.WebBotAuthSignatureResult!>!
+WebBotAuth.WebBotAuthVerificationResult.Signatures.init -> void
+WebBotAuth.WebBotAuthVerificationResult.WebBotAuthVerificationResult() -> void
+WebBotAuth.WebBotAuthVerifier
+WebBotAuth.WebBotAuthVerifier.VerifyAsync(WebBotAuth.HttpSignatureMessage! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthVerificationResult!>
+WebBotAuth.WebBotAuthVerifier.WebBotAuthVerifier(WebBotAuth.WebBotAuthVerificationOptions? options, WebBotAuth.IWebBotAuthKeyResolver! resolver, WebBotAuth.IWebBotAuthReplayCache? replayCache = null, System.TimeProvider? timeProvider = null) -> void
+~override WebBotAuth.StructuredFields.SfDate.Equals(object obj) -> bool
+~override WebBotAuth.StructuredFields.SfDate.ToString() -> string
+~override WebBotAuth.StructuredFields.SfToken.Equals(object obj) -> bool
+~override WebBotAuth.StructuredFields.SfToken.ToString() -> string

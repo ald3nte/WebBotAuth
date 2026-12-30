@@ -1,8 +1,8 @@
 name: Deploy landing page to GitHub Pages
 
-# Manual dispatch only until placeholders in site/ are replaced and the site is
-# approved for publication (see docs/RELEASING.md). Do not add a push trigger
-# before the pre-launch checklist is complete.
+# Site is live; deploy is a manual workflow_dispatch gated by
+# scripts/check-copy-consistency.py — keep manual so copy/legal changes are
+# reviewed before publication (see docs/RELEASING.md).
 on:
   workflow_dispatch:
 

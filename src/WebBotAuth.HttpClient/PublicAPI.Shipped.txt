@@ -1,0 +1,21 @@
+#nullable enable
+WebBotAuth.HttpClient.WebBotAuthSigningHandler
+WebBotAuth.HttpClient.WebBotAuthSigningHandler.WebBotAuthSigningHandler(WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions! options, System.TimeProvider? timeProvider = null, System.Net.Http.HttpMessageHandler? innerHandler = null) -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.IncludeContentDigest.get -> bool
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.IncludeContentDigest.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.IncludeEmptyContentDigest.get -> bool
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.IncludeEmptyContentDigest.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Key.get -> WebBotAuth.JsonWebKey?
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Key.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.LicenseId.get -> string?
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.LicenseId.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.ShouldSign.get -> System.Func<System.Net.Http.HttpRequestMessage!, bool>?
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.ShouldSign.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.SignatureAgent.get -> System.Uri!
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.SignatureAgent.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Signer.get -> WebBotAuth.IWebBotAuthAsyncSigner?
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Signer.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Signing.get -> WebBotAuth.WebBotAuthSigningOptions!
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.Signing.set -> void
+WebBotAuth.HttpClient.WebBotAuthSigningHandlerOptions.WebBotAuthSigningHandlerOptions() -> void

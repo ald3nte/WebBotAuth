@@ -1,0 +1,49 @@
+#nullable enable
+static WebBotAuth.AspNetCore.WebBotAuthApplicationBuilderExtensions.AddWebBotAuthDirectoryResolver(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WebBotAuth.WebBotAuthDirectoryOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WebBotAuth.AspNetCore.WebBotAuthApplicationBuilderExtensions.UseWebBotAuth(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app, System.Action<WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions!>? configure = null) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static WebBotAuth.AspNetCore.WebBotAuthApplicationBuilderExtensions.UseWebBotAuth(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app, WebBotAuth.IWebBotAuthKeyResolver! resolver, System.Action<WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions!>? configure = null, WebBotAuth.IWebBotAuthReplayCache? replayCache = null, System.TimeProvider? timeProvider = null) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static WebBotAuth.AspNetCore.WebBotAuthDirectoryApplicationBuilderExtensions.UseWebBotAuthDirectory(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app, WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions! options, System.TimeProvider? timeProvider = null) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpoint.HandleAsync(Microsoft.AspNetCore.Http.HttpContext! context, WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions! options, System.TimeProvider? timeProvider = null) -> System.Threading.Tasks.Task!
+static WebBotAuth.AspNetCore.WebBotAuthHttpContextExtensions.GetPrimaryWebBotAuthSignature(this Microsoft.AspNetCore.Http.HttpContext! context) -> WebBotAuth.WebBotAuthSignatureResult?
+static WebBotAuth.AspNetCore.WebBotAuthHttpContextExtensions.GetWebBotAuthResult(this Microsoft.AspNetCore.Http.HttpContext! context) -> WebBotAuth.WebBotAuthVerificationResult?
+static WebBotAuth.AspNetCore.WebBotAuthHttpContextExtensions.SetWebBotAuthResult(this Microsoft.AspNetCore.Http.HttpContext! context, WebBotAuth.WebBotAuthVerificationResult! result) -> void
+WebBotAuth.AspNetCore.WebBotAuthApplicationBuilderExtensions
+WebBotAuth.AspNetCore.WebBotAuthDirectoryApplicationBuilderExtensions
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpoint
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.AllowOrigin.get -> string!
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.AllowOrigin.set -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.CacheMaxAge.get -> System.TimeSpan
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.CacheMaxAge.set -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.LastModified.get -> System.DateTimeOffset?
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.LastModified.set -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.LicenseId.get -> string?
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.LicenseId.set -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.ProofLifetime.get -> System.TimeSpan
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.ProofLifetime.set -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.SigningKeys.get -> System.Collections.Generic.IReadOnlyList<WebBotAuth.JsonWebKey!>!
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.SigningKeys.init -> void
+WebBotAuth.AspNetCore.WebBotAuthDirectoryEndpointOptions.WebBotAuthDirectoryEndpointOptions() -> void
+WebBotAuth.AspNetCore.WebBotAuthHttpContextExtensions
+WebBotAuth.AspNetCore.WebBotAuthMiddleware
+WebBotAuth.AspNetCore.WebBotAuthMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext! context) -> System.Threading.Tasks.Task!
+WebBotAuth.AspNetCore.WebBotAuthMiddleware.WebBotAuthMiddleware(Microsoft.AspNetCore.Http.RequestDelegate! next, WebBotAuth.IWebBotAuthKeyResolver! resolver, WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions? options = null, WebBotAuth.IWebBotAuthReplayCache? replayCache = null, System.TimeProvider? timeProvider = null) -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.AcceptSignature.get -> string?
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.AcceptSignature.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.LicenseId.get -> string?
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.LicenseId.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.MaxBufferedBodyBytes.get -> int
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.MaxBufferedBodyBytes.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.OnRejected.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, WebBotAuth.WebBotAuthVerificationResult!, System.Threading.Tasks.Task!>?
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.OnRejected.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.Policy.get -> WebBotAuth.AspNetCore.WebBotAuthRequestPolicy
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.Policy.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.RejectionStatusCode.get -> int
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.RejectionStatusCode.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.Verification.get -> WebBotAuth.WebBotAuthVerificationOptions!
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.Verification.set -> void
+WebBotAuth.AspNetCore.WebBotAuthMiddlewareOptions.WebBotAuthMiddlewareOptions() -> void
+WebBotAuth.AspNetCore.WebBotAuthRequestPolicy
+WebBotAuth.AspNetCore.WebBotAuthRequestPolicy.PassThrough = 0 -> WebBotAuth.AspNetCore.WebBotAuthRequestPolicy
+WebBotAuth.AspNetCore.WebBotAuthRequestPolicy.RequireVerified = 1 -> WebBotAuth.AspNetCore.WebBotAuthRequestPolicy

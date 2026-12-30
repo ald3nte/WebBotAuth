@@ -5,9 +5,14 @@
     <RootNamespace>WebBotAuth</RootNamespace>
     <AssemblyName>WebBotAuth</AssemblyName>
     <Description>Core Web Bot Auth library for .NET: RFC 9421 HTTP Message Signatures, Web Bot Auth request signing and verification, Content-Digest (RFC 9530), JWK/JWKS thumbprints and bounded key directory discovery.</Description>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>$(WebBotAuthPackageValidationBaseline)</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="$(PublicApiAnalyzersVersion)" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="WebBotAuth.Tests" />

@@ -5,9 +5,16 @@
     <RootNamespace>WebBotAuth.HttpClient</RootNamespace>
     <AssemblyName>WebBotAuth.HttpClient</AssemblyName>
     <Description>HttpClient DelegatingHandler that signs outgoing requests with Web Bot Auth (RFC 9421 profile) and optional Content-Digest.</Description>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>$(WebBotAuthPackageValidationBaseline)</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\WebBotAuth\WebBotAuth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="$(PublicApiAnalyzersVersion)" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />

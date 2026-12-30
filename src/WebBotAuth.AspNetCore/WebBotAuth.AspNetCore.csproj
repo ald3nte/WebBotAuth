@@ -5,10 +5,19 @@
     <RootNamespace>WebBotAuth.AspNetCore</RootNamespace>
     <AssemblyName>WebBotAuth.AspNetCore</AssemblyName>
     <Description>ASP.NET Core middleware and signed JWKS directory endpoint for Web Bot Auth verification.</Description>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>$(WebBotAuthPackageValidationBaseline)</PackageValidationBaselineVersion>
+    <!-- The v1.0.0 UseWebBotAuth overloads with optional parameters predate the public API analyzer gate; kept for binary/source compatibility. -->
+    <NoWarn>$(NoWarn);RS0026</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\WebBotAuth\WebBotAuth.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="$(PublicApiAnalyzersVersion)" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="WebBotAuth.Tests" />

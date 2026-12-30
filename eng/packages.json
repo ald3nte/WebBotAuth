@@ -1,0 +1,27 @@
+{
+  "targetFrameworks": [
+    "net8.0",
+    "net9.0",
+    "net10.0"
+  ],
+  "packages": [
+    {
+      "id": "WebBotAuth",
+      "project": "src/WebBotAuth/WebBotAuth.csproj",
+      "assembly": "WebBotAuth.dll",
+      "dependencyId": "BouncyCastle.Cryptography"
+    },
+    {
+      "id": "WebBotAuth.HttpClient",
+      "project": "src/WebBotAuth.HttpClient/WebBotAuth.HttpClient.csproj",
+      "assembly": "WebBotAuth.HttpClient.dll",
+      "dependencyId": "WebBotAuth"
+    },
+    {
+      "id": "WebBotAuth.AspNetCore",
+      "project": "src/WebBotAuth.AspNetCore/WebBotAuth.AspNetCore.csproj",
+      "assembly": "WebBotAuth.AspNetCore.dll",
+      "dependencyId": "WebBotAuth"
+    }
+  ]
+}
