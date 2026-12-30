@@ -87,6 +87,11 @@ semantic versioning.
   least-privilege permissions (`verify`, `publish`, `release`), checkouts do
   not persist credentials, and the CHANGELOG version section and tag match
   are checked on tag refs.
+- `SECURITY.md` response targets now state acknowledgement within 2 business
+  days, triage within 5 business days, own-code high/critical mitigation
+  within 3 business days and patch within 30 days, and dependency fixes within
+  2 business days after the upstream project publishes a fixed release;
+  remaining CI, CodeQL and Pages workflow actions are pinned to commit SHAs.
 
 ### Deprecated
 

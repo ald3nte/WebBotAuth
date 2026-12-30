@@ -42,7 +42,10 @@ Please include:
 
 - Initial acknowledgement: within **2 business days**.
 - Triage and severity assessment: within **5 business days**.
-- Fix or mitigation for high/critical issues: target **30 days**; timelines may vary with complexity.
+- Own code, high/critical: mitigation or workaround within **3 business days**; patched release within **30 days**.
+- Third-party dependency (e.g. `BouncyCastle.Cryptography`): patched release within **2 business days after the upstream project publishes a fixed release**; interim mitigation where feasible before that.
+- Lower-severity reports and anything depending on upstream/complexity: best effort.
+- These are response targets, not contractual SLAs, and may vary with complexity.
 - Coordinated disclosure: we will agree a disclosure date with you and credit reporters unless you prefer to remain anonymous. We may request a CVE through GitHub Security Advisories.
 
 ## Scope
