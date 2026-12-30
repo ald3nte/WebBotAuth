@@ -18,6 +18,11 @@ semantic versioning.
 - `docs/spec-tracking.md`: IETF draft-01 conformance matrix, tolerance/deviations
   table, Appendix E test-vector map, change log and draft-revision process,
   linked from `README.md`, the guides and `CONTRIBUTING.md`.
+- Telemetry-free diagnostics: public `WebBotAuthDiagnostics` name constants,
+  `ActivitySource`/`Meter` instrumentation for verification, directory
+  fetch/cache and replay with bounded redacted tags, and opt-in `Debug`
+  logging (EventId `1000`) in `WebBotAuth.AspNetCore`; see
+  `docs/observability.md`.
 
 ### Changed
 

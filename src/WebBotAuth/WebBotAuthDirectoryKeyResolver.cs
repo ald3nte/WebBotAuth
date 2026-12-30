@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -178,16 +179,19 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             _cache.TryGetValue(identifier, out cached);
             if (cached is not null && cached.FreshUntil > now)
             {
+                WebBotAuthDiagnostics.RecordDirectoryCache(WebBotAuthDiagnostics.CacheHit);
                 return Lookup(cached, keyId, now);
             }
 
             if (_negative.TryGetValue(fetchUri.AbsoluteUri, out var negative) && negative.Until > now)
             {
+                WebBotAuthDiagnostics.RecordDirectoryCache(WebBotAuthDiagnostics.CacheNegative);
                 if (cached is not null)
                 {
                     var stale = Lookup(cached, keyId, now);
                     if (stale.Status == WebBotAuthKeyResolutionStatus.Found)
                     {
+                        WebBotAuthDiagnostics.RecordDirectoryCache(WebBotAuthDiagnostics.CacheStaleOnError);
                         return stale;
                     }
                 }
@@ -196,10 +200,13 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             }
         }
 
+        WebBotAuthDiagnostics.RecordDirectoryCache(WebBotAuthDiagnostics.CacheMiss);
+
         if (!_options.AllowPrivateNetwork
             && IPAddress.TryParse(fetchUri.Host.Trim('[', ']'), out var literal)
             && WebBotAuthNetworkGuard.IsBlockedAddress(literal))
         {
+            WebBotAuthDiagnostics.RecordFetchFailureOnly(WebBotAuthDiagnostics.FailureBlockedAddress);
             return Fail(fetchUri, identifier, keyId, cached, "The Signature-Agent host is a non-public IP address.", null, now);
         }
 
@@ -214,7 +221,8 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
         }
         catch (Exception ex)
         {
-            outcome = FetchOutcome.Failed("Directory fetch failed: " + ex.Message);
+            outcome = FetchOutcome.Failed("Directory fetch failed: " + ex.Message, WebBotAuthDiagnostics.FailureOther);
+            WebBotAuthDiagnostics.RecordFetchFailureOnly(WebBotAuthDiagnostics.FailureOther);
         }
 
         var completedAt = _timeProvider.GetUtcNow();
@@ -338,6 +346,7 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             var stale = Lookup(cached, keyId, now);
             if (stale.Status == WebBotAuthKeyResolutionStatus.Found)
             {
+                WebBotAuthDiagnostics.RecordDirectoryCache(WebBotAuthDiagnostics.CacheStaleOnError);
                 return stale;
             }
         }
@@ -369,14 +378,58 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
 
     private async Task<FetchOutcome> FetchAsync(Uri fetchUri, string identifier, string? etag, string? lastModified)
     {
+        using var activity = WebBotAuthDiagnostics.Source.StartActivity(WebBotAuthDiagnostics.DirectoryFetchActivityName, ActivityKind.Internal);
+        var startTimestamp = WebBotAuthDiagnostics.GetStartTimestamp(WebBotAuthDiagnostics.DirectoryFetchDuration);
+        var outcome = await FetchCoreAsync(fetchUri, identifier, etag, lastModified).ConfigureAwait(false);
+        switch (outcome.Status)
+        {
+            case FetchStatus.Ok:
+                WebBotAuthDiagnostics.RecordDirectoryFetch(
+                    activity,
+                    WebBotAuthDiagnostics.DirectoryResultOk,
+                    outcome.Conditional,
+                    outcome.StatusCode,
+                    outcome.Keys?.Keys.Count ?? 0,
+                    null,
+                    startTimestamp);
+                break;
+            case FetchStatus.NotModified:
+                WebBotAuthDiagnostics.RecordDirectoryFetch(
+                    activity,
+                    WebBotAuthDiagnostics.DirectoryResultNotModified,
+                    outcome.Conditional,
+                    outcome.StatusCode,
+                    null,
+                    null,
+                    startTimestamp);
+                break;
+            default:
+                WebBotAuthDiagnostics.RecordDirectoryFetch(
+                    activity,
+                    WebBotAuthDiagnostics.DirectoryResultFailed,
+                    outcome.Conditional,
+                    outcome.StatusCode,
+                    null,
+                    outcome.Failure ?? WebBotAuthDiagnostics.FailureOther,
+                    startTimestamp);
+                break;
+        }
+
+        return outcome;
+    }
+
+    private async Task<FetchOutcome> FetchCoreAsync(Uri fetchUri, string identifier, string? etag, string? lastModified)
+    {
         using var timeoutCts = new CancellationTokenSource(_options.RequestTimeout);
+        var conditional = false;
+        int? statusCode = null;
         try
         {
             await _fetchSemaphore.WaitAsync(timeoutCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            return FetchOutcome.Failed("Timed out waiting for a directory fetch slot.");
+            return FetchOutcome.Failed("Timed out waiting for a directory fetch slot.", WebBotAuthDiagnostics.FailureSlotTimeout);
         }
 
         try
@@ -385,7 +438,6 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             request.Headers.Accept.ParseAdd(WebBotAuthConstants.DirectoryMediaType);
             request.Headers.Accept.ParseAdd("application/json");
             request.Headers.TryAddWithoutValidation("User-Agent", "WebBotAuth.Net/1.0");
-            var conditional = false;
             if (etag is not null && EntityTagHeaderValue.TryParse(etag, out var parsedEtag))
             {
                 request.Headers.IfNoneMatch.Add(parsedEtag);
@@ -402,12 +454,17 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token)
                 .ConfigureAwait(false);
 
+            statusCode = (int)response.StatusCode;
             var now = _timeProvider.GetUtcNow();
             if (response.StatusCode == HttpStatusCode.NotModified)
             {
                 if (!conditional)
                 {
-                    return FetchOutcome.Failed("Directory returned HTTP 304 to an unconditional request.");
+                    return FetchOutcome.Failed(
+                        "Directory returned HTTP 304 to an unconditional request.",
+                        WebBotAuthDiagnostics.FailureOther,
+                        statusCode,
+                        conditional);
                 }
 
                 var freshUntil = ComputeFreshness(response, now, out _);
@@ -415,13 +472,18 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                     freshUntil,
                     response.Headers.ETag?.ToString(),
                     response.Content.Headers.LastModified?.ToString("R", CultureInfo.InvariantCulture)
-                        ?? (response.Headers.TryGetValues("Last-Modified", out var lm) ? lm.FirstOrDefault() : null));
+                        ?? (response.Headers.TryGetValues("Last-Modified", out var lm) ? lm.FirstOrDefault() : null),
+                    conditional,
+                    statusCode);
             }
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 return FetchOutcome.Failed(
                     $"Directory returned HTTP {(int)response.StatusCode}.",
+                    WebBotAuthDiagnostics.FailureHttpStatus,
+                    statusCode,
+                    conditional,
                     GetRetryAfter(response, now));
             }
 
@@ -431,13 +493,21 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 : IsJsonMediaType(mediaType);
             if (!acceptableMediaType)
             {
-                return FetchOutcome.Failed($"Directory response has an unacceptable Content-Type '{mediaType ?? "(missing)"}'.");
+                return FetchOutcome.Failed(
+                    $"Directory response has an unacceptable Content-Type '{mediaType ?? "(missing)"}'.",
+                    WebBotAuthDiagnostics.FailureContentType,
+                    statusCode,
+                    conditional);
             }
 
             var body = await ReadBoundedAsync(response.Content, timeoutCts.Token).ConfigureAwait(false);
             if (body is null)
             {
-                return FetchOutcome.Failed($"Directory response exceeds the {_options.MaxResponseBytes} byte limit.");
+                return FetchOutcome.Failed(
+                    $"Directory response exceeds the {_options.MaxResponseBytes} byte limit.",
+                    WebBotAuthDiagnostics.FailureTooLarge,
+                    statusCode,
+                    conditional);
             }
 
             string json;
@@ -447,7 +517,11 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             }
             catch (DecoderFallbackException)
             {
-                return FetchOutcome.Failed("Directory response body is not valid UTF-8.");
+                return FetchOutcome.Failed(
+                    "Directory response body is not valid UTF-8.",
+                    WebBotAuthDiagnostics.FailureInvalidJson,
+                    statusCode,
+                    conditional);
             }
 
             JsonWebKeySet keys;
@@ -455,9 +529,21 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             {
                 keys = JsonWebKeySet.ParseForDirectory(json, _options.MaxKeys, out _);
             }
+            catch (FormatException ex) when (ex.Message == "Key directories must not publish symmetric keys.")
+            {
+                return FetchOutcome.Failed(
+                    "Malformed key directory: " + ex.Message,
+                    WebBotAuthDiagnostics.FailureInvalidKey,
+                    statusCode,
+                    conditional);
+            }
             catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException)
             {
-                return FetchOutcome.Failed("Malformed key directory: " + ex.Message);
+                return FetchOutcome.Failed(
+                    "Malformed key directory: " + ex.Message,
+                    WebBotAuthDiagnostics.FailureInvalidJson,
+                    statusCode,
+                    conditional);
             }
 
             var wellKnown = identifierWellKnown(fetchUri);
@@ -465,12 +551,20 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             {
                 if (key.Kty == "oct")
                 {
-                    return FetchOutcome.Failed("Key directories must not publish symmetric keys.");
+                    return FetchOutcome.Failed(
+                        "Key directories must not publish symmetric keys.",
+                        WebBotAuthDiagnostics.FailureInvalidKey,
+                        statusCode,
+                        conditional);
                 }
 
                 if (_options.StrictDraft01 && wellKnown && key.Kid is not null && !string.Equals(key.Kid, key.ComputeThumbprint(), StringComparison.Ordinal))
                 {
-                    return FetchOutcome.Failed("A key in a well-known directory has a kid that is not its JWK SHA-256 thumbprint.");
+                    return FetchOutcome.Failed(
+                        "A key in a well-known directory has a kid that is not its JWK SHA-256 thumbprint.",
+                        WebBotAuthDiagnostics.FailureInvalidKey,
+                        statusCode,
+                        conditional);
                 }
             }
 
@@ -500,7 +594,11 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             {
                 if (!TryVerifyDirectorySignatures(headers, body, fetchUri, keys, now, out verified, out var proofError))
                 {
-                    return FetchOutcome.Failed("Directory response signature is invalid: " + proofError);
+                    return FetchOutcome.Failed(
+                        "Directory response signature is invalid: " + proofError,
+                        WebBotAuthDiagnostics.FailureProofInvalid,
+                        statusCode,
+                        conditional);
                 }
             }
 
@@ -512,15 +610,18 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
                 response.Headers.ETag?.ToString(),
                 response.Content.Headers.LastModified?.ToString("R", CultureInfo.InvariantCulture)
                     ?? (response.Headers.TryGetValues("Last-Modified", out var lastModifiedValues) ? lastModifiedValues.FirstOrDefault() : null),
-                cacheable);
+                cacheable,
+                conditional,
+                statusCode);
         }
         catch (OperationCanceledException)
         {
-            return FetchOutcome.Failed("Directory fetch timed out.");
+            return FetchOutcome.Failed("Directory fetch timed out.", WebBotAuthDiagnostics.FailureTimeout, statusCode, conditional);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException)
         {
-            return FetchOutcome.Failed("Directory fetch failed: " + ex.Message);
+            var failure = ex is InvalidOperationException ? WebBotAuthDiagnostics.FailureOther : WebBotAuthDiagnostics.FailureNetwork;
+            return FetchOutcome.Failed("Directory fetch failed: " + ex.Message, failure, statusCode, conditional);
         }
         finally
         {
@@ -986,16 +1087,37 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
         string? LastModified,
         bool Cacheable,
         string? Error,
+        string? Failure,
+        int? StatusCode,
+        bool Conditional,
         TimeSpan? RetryAfter)
     {
-        public static FetchOutcome Ok(JsonWebKeySet keys, HashSet<string> verified, DateTimeOffset freshUntil, string? etag, string? lastModified, bool cacheable) =>
-            new(FetchStatus.Ok, keys, verified, freshUntil, etag, lastModified, cacheable, null, null);
+        public static FetchOutcome Ok(
+            JsonWebKeySet keys,
+            HashSet<string> verified,
+            DateTimeOffset freshUntil,
+            string? etag,
+            string? lastModified,
+            bool cacheable,
+            bool conditional,
+            int? statusCode) =>
+            new(FetchStatus.Ok, keys, verified, freshUntil, etag, lastModified, cacheable, null, null, statusCode, conditional, null);
 
-        public static FetchOutcome NotModifiedOutcome(DateTimeOffset freshUntil, string? etag, string? lastModified) =>
-            new(FetchStatus.NotModified, null, null, freshUntil, etag, lastModified, true, null, null);
+        public static FetchOutcome NotModifiedOutcome(
+            DateTimeOffset freshUntil,
+            string? etag,
+            string? lastModified,
+            bool conditional,
+            int? statusCode) =>
+            new(FetchStatus.NotModified, null, null, freshUntil, etag, lastModified, true, null, null, statusCode, conditional, null);
 
-        public static FetchOutcome Failed(string error, TimeSpan? retryAfter = null) =>
-            new(FetchStatus.Failed, null, null, default, null, null, false, error, retryAfter);
+        public static FetchOutcome Failed(
+            string error,
+            string failure,
+            int? statusCode = null,
+            bool conditional = false,
+            TimeSpan? retryAfter = null) =>
+            new(FetchStatus.Failed, null, null, default, null, null, false, error, failure, statusCode, conditional, retryAfter);
     }
 
     private sealed class CachedDirectory

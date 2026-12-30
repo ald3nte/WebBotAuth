@@ -108,24 +108,26 @@ With `Policy = RequireVerified`, the middleware rejects non-verified requests au
 
 ## 5. Reading result fields and logging
 
+The middleware already emits a built-in per-request `Debug` log (EventId `1000`) with `outcome`, `code`, `policy`, `signatureCount` and, only for verified requests, the normalized `agent` identifier. With default `Information` filtering nothing is written. Opt in with:
+
+```csharp
+builder.Logging.AddFilter("WebBotAuth.AspNetCore.WebBotAuthMiddleware", LogLevel.Debug);
+```
+
+Built-in traces (`WebBotAuth.Verify`, `WebBotAuth.DirectoryFetch`) and six `WebBotAuth` meter instruments are exposed through standard `ActivitySource`/`Meter`; see [Observability](../observability.md) for the instrumentation contract, redaction rules and OpenTelemetry wiring.
+
+Read result fields directly when you need custom logic or logs:
+
 ```csharp
 app.Use(async (context, next) =>
 {
     await next();
     var result = context.GetWebBotAuthResult();
-    var primary = result?.PrimarySignature;
-    app.Logger.LogInformation(
-        "WebBotAuth outcome={Outcome} label={Label} code={Code} agent={Agent} key={KeyId} directorySigned={DirectorySigned}",
-        result?.Outcome,
-        primary?.Label,
-        primary?.Code ?? result?.Signatures.FirstOrDefault()?.Code,
-        primary?.AgentIdentifier,
-        primary?.KeyId,
-        primary?.DirectoryResponseSigned);
+    // result?.Outcome, result?.PrimarySignature?.Code, result?.PrimarySignature?.DirectoryResponseSigned
 });
 ```
 
-Never log private keys, raw authorization headers or full bodies.
+Never log private keys, raw authorization headers, nonces, key ids, full request bodies, `Detail` or `AgentFetchUrl` (they can echo attacker-controlled input).
 
 ## 6. Trust policy (required in production)
 
