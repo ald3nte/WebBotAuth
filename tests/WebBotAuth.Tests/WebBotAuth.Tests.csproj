@@ -18,5 +18,6 @@
     <ProjectReference Include="..\..\src\WebBotAuth\WebBotAuth.csproj" />
     <ProjectReference Include="..\..\src\WebBotAuth.HttpClient\WebBotAuth.HttpClient.csproj" />
     <ProjectReference Include="..\..\src\WebBotAuth.AspNetCore\WebBotAuth.AspNetCore.csproj" />
+    <Compile Include="..\..\samples\WebBotAuth.ProviderCheck\*.cs" Exclude="..\..\samples\WebBotAuth.ProviderCheck\Program.cs" Link="ProviderCheck\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

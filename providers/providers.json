@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-28",
+  "providers": [
+    {
+      "id": "chatgpt",
+      "name": "OpenAI ChatGPT cloud browser",
+      "host": "chatgpt.com",
+      "directoryUrl": "https://chatgpt.com/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://developers.openai.com/commerce/agent-access",
+      "status": "directory",
+      "aliases": ["ChatGPT cloud browser", "ChatGPT agent", "ChatGPT Work cloud browser"],
+      "notes": "Directory belongs to the ChatGPT cloud browser; GPTBot/OAI-SearchBot crawlers and openai.com are not this directory."
+    },
+    {
+      "id": "google-agent",
+      "name": "Google-Agent (experimental)",
+      "host": "agent.bot.goog",
+      "directoryUrl": "https://agent.bot.goog/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://developers.google.com/crawling/docs/crawlers-fetchers/web-bot-auth",
+      "status": "directory",
+      "aliases": ["Google-Agent"],
+      "notes": "Experimental subset: short non-thumbprint kid values and origin-only Signature-Agent; secondary docs: https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent"
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "host": "www.meta.com",
+      "directoryUrl": "https://www.meta.com/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "status": "directory",
+      "aliases": ["Meta"],
+      "notes": "meta.com redirects to www.meta.com (verifiers do not follow redirects); docs page is Meta's crawler page, not Web Bot Auth-specific."
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo DuckAssistBot",
+      "host": "assistbot.duckduckgo.com",
+      "directoryUrl": "https://assistbot.duckduckgo.com/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
+      "status": "directory",
+      "aliases": ["DuckDuckGo DuckAssistBot", "DuckAssistBot"],
+      "notes": "Directory belongs to DuckDuckGo's DuckAssistBot."
+    },
+    {
+      "id": "exa",
+      "name": "Exa",
+      "host": "crawler.exa.ai",
+      "directoryUrl": "https://crawler.exa.ai/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://docs.exa.ai/docs/admin/crawlers",
+      "status": "directory",
+      "aliases": ["Exa crawler", "ExaSearchBot"],
+      "notes": "Directory hosted on crawler.exa.ai for Exa's crawler and ExaSearchBot."
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel ShapBot",
+      "host": "shapbot.parallel.ai",
+      "directoryUrl": "https://shapbot.parallel.ai/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://parallel.ai/parallel-web-systems-bots",
+      "status": "directory",
+      "aliases": ["Parallel ShapBot", "ShapBot"],
+      "notes": "Draft-01 directory proof accepted by the default resolver."
+    },
+    {
+      "id": "you",
+      "name": "You.com",
+      "host": "you.com",
+      "directoryUrl": "https://you.com/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://you.com/docs/youbot",
+      "status": "directory",
+      "aliases": ["You.com", "YouBot"],
+      "notes": "Single key without a kid member (use the thumbprint); request-style @authority proof."
+    },
+    {
+      "id": "browserbase",
+      "name": "Browserbase",
+      "host": "www.browserbase.com",
+      "directoryUrl": "https://www.browserbase.com/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://docs.browserbase.com/platform/identity/web-bot-auth",
+      "status": "directory",
+      "aliases": ["Browserbase"],
+      "notes": "Request-style @authority proof."
+    },
+    {
+      "id": "muse",
+      "name": "Muse",
+      "host": "muse.ai",
+      "directoryUrl": "https://muse.ai/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://muse.ai",
+      "status": "directory",
+      "aliases": ["Muse", "Meta Muse"],
+      "notes": "No operator page documenting Web Bot Auth was found; homepage used."
+    },
+    {
+      "id": "fossick",
+      "name": "Fossick",
+      "host": "fossick.bot",
+      "directoryUrl": "https://fossick.bot/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://fossick.bot",
+      "status": "directory",
+      "aliases": ["Fossick", "FossickBot"],
+      "notes": "Official site documents signing and opt-out."
+    },
+    {
+      "id": "enfilade",
+      "name": "Enfilade",
+      "host": "enfilade.guide",
+      "directoryUrl": "https://enfilade.guide/.well-known/http-message-signatures-directory",
+      "docsUrl": "https://enfilade.guide/en/about-our-crawler",
+      "status": "directory",
+      "aliases": ["Enfilade", "EnfiladeBot"],
+      "notes": "Draft-01 directory proof accepted by the default resolver."
+    }
+  ]
+}

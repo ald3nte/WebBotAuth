@@ -9,4 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebBotAuth\WebBotAuth.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\providers\providers.json" Link="providers\providers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

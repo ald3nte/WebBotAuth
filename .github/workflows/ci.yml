@@ -26,6 +26,8 @@ jobs:
         run: dotnet restore WebBotAuth.sln
       - name: Build
         run: dotnet build WebBotAuth.sln -c Release --no-restore --nologo
+      - name: ProviderCheck help smoke test
+        run: dotnet run --project samples/WebBotAuth.ProviderCheck/WebBotAuth.ProviderCheck.csproj -c Release --no-build --no-restore -- --help
       - name: Test
         run: dotnet test tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj -c Release --no-build --nologo -v q
       - name: Audit NuGet packages (fail on high or critical)

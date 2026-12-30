@@ -59,4 +59,38 @@ Environment variables:
 
 To test a complete browser/tunnel flow, expose the origin over HTTPS (so the directory URL is HTTPS), point the bot's `WEBBOTAUTH_SIGNATURE_AGENT` at that public URL, and publish the printed public JWKS through the origin's directory endpoint.
 
+## WebBotAuth.ProviderCheck — live provider directory check
+
+Fetches the 11 live provider key directories listed in [`providers/providers.json`](../providers/providers.json) and reports whether each resolves for the default resolver, the stricter `RequireProofForUse` policy, and an origin-only `Signature-Agent` URL.
+
+```bash
+dotnet run --project samples/WebBotAuth.ProviderCheck -- --providers providers/providers.json
+```
+
+Options:
+
+- `--providers <path>` — registry file to use. Default: the copied `providers/providers.json` next to the binary, else the nearest `providers/providers.json` found walking up from the binary directory or the current directory.
+- `-h`, `--help` — print usage and exit.
+
+Columns:
+
+| Column | What it checks |
+| --- | --- |
+| `Default` | `ValidatePresent` against the registry `directoryUrl`. |
+| `RequireProof` | `RequireProofForUse` against the registry `directoryUrl`. Shown for information; it does not affect the exit code. |
+| `Origin` | `ValidatePresent` against `https://<host>` (origin-only, canonicalized to the well-known directory). |
+| `KeyId` | The directory proof key id when present, else the first key's `kid` or thumbprint (truncated to 24 characters). |
+
+Each provider makes 4 HTTP GETs: one direct directory read (20 second timeout, no redirects, `WebBotAuth.Net/1.0` user agent) and three fresh resolver checks (no cache reuse, default SSRF-protected resolver handler, `StrictDraft01 = false`). A row succeeds when the directory is readable and both `Default` and `Origin` resolve; `RequireProof` differences are informational.
+
+Exit codes:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | All providers succeeded. |
+| `1` | At least one provider failed. |
+| `2` | Usage or registry configuration error. |
+
+This tool checks directory reachability and resolver compatibility; it is **not** a trust policy — pick `AllowedAgentHosts`/`AllowedAgentIdentifiers` from the provider's official documentation. The sample's unit and registry consistency tests are offline; CI only runs the offline `--help` smoke check, never live directory requests.
+
 See `docs/guides/` for production guidance, security model, reverse proxy notes and error codes.
