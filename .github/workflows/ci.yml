@@ -61,3 +61,24 @@ jobs:
         run: dotnet restore tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj -p:EnableNet11ForwardCompat=true
       - name: Test net10.0 assets on .NET 11
         run: dotnet test tests/WebBotAuth.Tests/WebBotAuth.Tests.csproj -c Release -f net11.0 -p:EnableNet11ForwardCompat=true --no-restore --nologo -v q
+
+  paddle-worker-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/paddle-worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: infra/paddle-worker/package-lock.json
+      - name: Install worker dependencies
+        run: npm ci
+      - name: Test worker
+        run: npm test
+      - name: Audit runtime dependencies (fail on high or critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit dev toolchain (fail on high or critical)
+        run: npm audit --audit-level=high
