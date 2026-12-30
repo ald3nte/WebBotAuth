@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using WebBotAuth;
 
 namespace WebBotAuth.AspNetCore;
@@ -62,11 +63,12 @@ public sealed class WebBotAuthMiddlewareOptions
 }
 
 /// <summary>Verifies Web Bot Auth request signatures and makes the result available through HttpContext.</summary>
-public sealed class WebBotAuthMiddleware
+public sealed partial class WebBotAuthMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly WebBotAuthVerifier _verifier;
     private readonly WebBotAuthMiddlewareOptions _options;
+    private readonly ILogger? _logger;
 
     public WebBotAuthMiddleware(
         RequestDelegate next,
@@ -74,6 +76,17 @@ public sealed class WebBotAuthMiddleware
         WebBotAuthMiddlewareOptions? options = null,
         IWebBotAuthReplayCache? replayCache = null,
         TimeProvider? timeProvider = null)
+        : this(next, resolver, options, replayCache, timeProvider, logger: null)
+    {
+    }
+
+    internal WebBotAuthMiddleware(
+        RequestDelegate next,
+        IWebBotAuthKeyResolver resolver,
+        WebBotAuthMiddlewareOptions? options,
+        IWebBotAuthReplayCache? replayCache,
+        TimeProvider? timeProvider,
+        ILogger? logger)
     {
         _next = next ?? throw new ArgumentNullException(nameof(next));
         ArgumentNullException.ThrowIfNull(resolver);
@@ -95,7 +108,11 @@ public sealed class WebBotAuthMiddleware
 
         var time = timeProvider ?? TimeProvider.System;
         replayCache ??= new InMemoryWebBotAuthReplayCache(timeProvider: time);
-        _verifier = new WebBotAuthVerifier(_options.Verification, resolver, replayCache, time);
+        _logger = logger;
+        var policyTag = _options.Policy == WebBotAuthRequestPolicy.RequireVerified
+            ? WebBotAuthDiagnostics.PolicyRequireVerified
+            : WebBotAuthDiagnostics.PolicyPassThrough;
+        _verifier = new WebBotAuthVerifier(_options.Verification, resolver, replayCache, time, policyTag);
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -109,6 +126,7 @@ public sealed class WebBotAuthMiddleware
         }
 
         WebBotAuthVerificationResult result;
+        var synthesized = false;
         try
         {
             var message = WebBotAuthRequestFactory.CreateRequestMessage(context, body);
@@ -116,6 +134,7 @@ public sealed class WebBotAuthMiddleware
         }
         catch (SignatureBaseException ex)
         {
+            synthesized = true;
             result = new WebBotAuthVerificationResult
             {
                 Outcome = WebBotAuthOutcome.Invalid,
@@ -130,6 +149,19 @@ public sealed class WebBotAuthMiddleware
                 },
             };
         }
+
+        var policyTag = WebBotAuthLogValues.Policy(_options.Policy);
+        if (synthesized)
+        {
+            WebBotAuthDiagnostics.RecordVerification(null, result, policyTag, startTimestamp: -1);
+        }
+
+        _logger?.LogVerificationCompleted(
+            WebBotAuthLogValues.Outcome(result.Outcome),
+            WebBotAuthLogValues.Code(result),
+            policyTag,
+            result.Signatures.Count,
+            result.Outcome == WebBotAuthOutcome.Verified ? result.PrimarySignature?.AgentIdentifier : null);
 
         context.SetWebBotAuthResult(result);
         if (_options.Policy == WebBotAuthRequestPolicy.RequireVerified && !result.IsVerified)
@@ -222,7 +254,8 @@ public static class WebBotAuthApplicationBuilderExtensions
             ?? throw new InvalidOperationException("Register an IWebBotAuthKeyResolver (for example AddWebBotAuthDirectoryResolver) before calling UseWebBotAuth.");
         var replayCache = app.ApplicationServices.GetService<IWebBotAuthReplayCache>();
         var timeProvider = app.ApplicationServices.GetService<TimeProvider>();
-        return app.UseWebBotAuth(resolver, configure, replayCache, timeProvider);
+        var logger = app.ApplicationServices.GetService<ILoggerFactory>()?.CreateLogger<WebBotAuthMiddleware>();
+        return app.UseWebBotAuth(resolver, configure, replayCache, timeProvider, logger);
     }
 
     /// <summary>Adds the verification middleware with an explicit resolver.</summary>
@@ -237,7 +270,21 @@ public static class WebBotAuthApplicationBuilderExtensions
         ArgumentNullException.ThrowIfNull(resolver);
         var options = new WebBotAuthMiddlewareOptions();
         configure?.Invoke(options);
-        return app.Use(next => new WebBotAuthMiddleware(next, resolver, options, replayCache, timeProvider).InvokeAsync);
+        var logger = app.ApplicationServices.GetService<ILoggerFactory>()?.CreateLogger<WebBotAuthMiddleware>();
+        return app.Use(next => new WebBotAuthMiddleware(next, resolver, options, replayCache, timeProvider, logger).InvokeAsync);
+    }
+
+    private static IApplicationBuilder UseWebBotAuth(
+        this IApplicationBuilder app,
+        IWebBotAuthKeyResolver resolver,
+        Action<WebBotAuthMiddlewareOptions>? configure,
+        IWebBotAuthReplayCache? replayCache,
+        TimeProvider? timeProvider,
+        ILogger? logger)
+    {
+        var options = new WebBotAuthMiddlewareOptions();
+        configure?.Invoke(options);
+        return app.Use(next => new WebBotAuthMiddleware(next, resolver, options, replayCache, timeProvider, logger).InvokeAsync);
     }
 }
 

@@ -117,6 +117,6 @@ Label `sig1`, lifetime 5 minutes, nonce generated (128-bit base64url), `alg` inc
 - [ ] Shared atomic replay cache for multiple instances.
 - [ ] `AllowPrivateNetwork = false`; directory egress restricted to public HTTPS.
 - [ ] Forwarded headers only from trusted proxies.
-- [ ] Logging of outcomes/codes without secrets; alerts on `key_resolution_failed`/`replay_cache_unavailable` spikes.
+- [ ] Diagnostics enabled/exported as needed ([observability](../observability.md)): built-in `Debug` logging and traces/metrics with bounded, secret-free tags; alerts on `key_resolution_failed`/`replay_cache_unavailable` spikes.
 - [ ] Package versions pinned; dependency update process; read `CHANGELOG.md` before upgrades.
 - [ ] Key rotation runbook; directory endpoint availability monitored.

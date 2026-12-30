@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using WebBotAuth.StructuredFields;
 
 namespace WebBotAuth;
@@ -13,18 +14,30 @@ public sealed class WebBotAuthVerifier
     private readonly TimeProvider _timeProvider;
     private readonly HashSet<string>? _allowedAgentIdentifiers;
     private readonly string[]? _allowedAgentHosts;
+    private readonly string _policyTag;
 
     public WebBotAuthVerifier(
         WebBotAuthVerificationOptions? options,
         IWebBotAuthKeyResolver resolver,
         IWebBotAuthReplayCache? replayCache = null,
         TimeProvider? timeProvider = null)
+        : this(options, resolver, replayCache, timeProvider, WebBotAuthDiagnostics.PolicyDirect)
+    {
+    }
+
+    internal WebBotAuthVerifier(
+        WebBotAuthVerificationOptions? options,
+        IWebBotAuthKeyResolver resolver,
+        IWebBotAuthReplayCache? replayCache,
+        TimeProvider? timeProvider,
+        string policyTag)
     {
         _options = options ?? new WebBotAuthVerificationOptions();
         _options.Validate();
         _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
         _timeProvider = timeProvider ?? TimeProvider.System;
         _replayCache = replayCache ?? new InMemoryWebBotAuthReplayCache(timeProvider: _timeProvider);
+        _policyTag = policyTag;
         if (_options.AllowedAgentIdentifiers is not null)
         {
             _allowedAgentIdentifiers = new HashSet<string>(StringComparer.Ordinal);
@@ -52,6 +65,17 @@ public sealed class WebBotAuthVerifier
         ArgumentNullException.ThrowIfNull(message);
         cancellationToken.ThrowIfCancellationRequested();
 
+        var startTimestamp = WebBotAuthDiagnostics.GetStartTimestamp(WebBotAuthDiagnostics.VerificationDuration);
+        using var activity = WebBotAuthDiagnostics.Source.StartActivity(WebBotAuthDiagnostics.VerifyActivityName, ActivityKind.Internal);
+        var result = await VerifyCoreAsync(message, cancellationToken).ConfigureAwait(false);
+        WebBotAuthDiagnostics.RecordVerification(activity, result, _policyTag, startTimestamp);
+        return result;
+    }
+
+    private async ValueTask<WebBotAuthVerificationResult> VerifyCoreAsync(
+        HttpSignatureMessage message,
+        CancellationToken cancellationToken)
+    {
         var hasInput = message.Headers.Contains(WebBotAuthConstants.SignatureInputHeader);
         var hasSignature = message.Headers.Contains(WebBotAuthConstants.SignatureHeader);
         if (!hasInput && !hasSignature)
@@ -420,9 +444,11 @@ public sealed class WebBotAuthVerifier
             }
             catch (Exception ex)
             {
+                WebBotAuthDiagnostics.RecordReplay(WebBotAuthDiagnostics.ReplayUnavailable);
                 return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.ReplayCacheUnavailable, ex.Message);
             }
 
+            WebBotAuthDiagnostics.RecordReplay(accepted ? WebBotAuthDiagnostics.ReplayAccepted : WebBotAuthDiagnostics.ReplayReplayed);
             if (!accepted)
             {
                 return Fail(WebBotAuthOutcome.Invalid, WebBotAuthReasonCodes.ReplayDetected, "The nonce has already been used with this key.");
