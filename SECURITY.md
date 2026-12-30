@@ -55,6 +55,10 @@ Out of scope: vulnerabilities in third-party services (GitHub, NuGet, Paddle), i
 
 We welcome good-faith research that follows this policy, avoids privacy violations, data destruction and disruption of services, and does not test against third-party systems without authorization. We will not pursue legal action for research conducted in accordance with this policy.
 
+## Threat model
+
+The structured threat model — assets, adversaries and assumptions, trust boundaries, per-threat mitigations mapped to code and tests, residual risks, secure defaults, SBOM/build provenance and open items — is published in [`docs/security/threat-model.md`](docs/security/threat-model.md). It records honestly that no independent review or certification has been completed.
+
 ## Security model and defaults
 
 - SSRF protection blocks loopback, private, link-local, CGNAT, multicast, reserved and transition addresses by default (literal IPs and DNS results).

@@ -29,7 +29,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
 ## Steps for a new version
 
 1. Decide the version (SemVer: patch/minor/major, optional `-preview.N` suffix) and update `<VersionPrefix>` in `Directory.Build.props`.
-2. Update `CHANGELOG.md` (move Unreleased items into the new version section).
+2. Update `CHANGELOG.md`: move Unreleased items into a new version section headed exactly `## [X.Y.Z] - <date>` (the version must match `<VersionPrefix>`). The release workflow fails before packing when the tag does not match `VersionPrefix` or when `CHANGELOG.md` has no non-empty `## [X.Y.Z]` section. The GitHub Release notes are extracted from that section only, with a footer linking the NuGet packages, the SBOM filename and the `gh attestation verify` command.
 3. Update affected documentation in `docs/guides/` and `README.md`.
 4. Run locally:
 
@@ -52,7 +52,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    git push origin main --tags
    ```
 
-6. The `release.yml` workflow's `verify` job builds, tests, packs, verifies and uploads the packages artifact without an environment; the `publish` job is the only job that enters the `release` environment (policy: `v*` tags only), re-verifies the downloaded artifact, logs in via Trusted Publishing and pushes the `.nupkg` and `.snupkg` files. Watch both jobs in the run.
+6. The `release.yml` workflow runs three jobs. `verify` (no environment) runs tests, the NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation for the packages, attestation self-verification, and uploads the `packages` and `sbom` artifacts. `publish` is the only job that enters the `release` environment (policy: `v*` tags only); it re-verifies the downloaded packages and attestations, logs in via Trusted Publishing and pushes the `.nupkg` and `.snupkg` files. `release` runs only after `publish` succeeds and creates or updates the GitHub Release from the matching `CHANGELOG.md` section with the packages, SBOM and checksums. Watch all three jobs in the run.
 7. Check the package pages on nuget.org: README, icon, license, versions and symbols.
 8. Smoke-test from nuget.org in a clean folder and with a clean NuGet cache:
 
@@ -68,9 +68,29 @@ If Trusted Publishing cannot be configured before the first package exists, fall
 
    If the global packages folder cached a previous build of the same version (should not happen for a new version), run `dotnet nuget locals all --clear`.
 
-9. Create a GitHub Release from the tag with notes copied from `CHANGELOG.md` and links to NuGet.
-10. If this is the first release: send the prefix reservation request (below).
-11. Announce significant releases; patch releases usually need no announcement.
+9. If this is the first release: send the prefix reservation request (below).
+10. Announce significant releases; patch releases usually need no announcement.
+
+## Release integrity & verification
+
+**Dry-run.** Actions → **Release NuGet packages** → Run workflow on `main` with `publish` set to `false`. Only `verify` runs: tests, NuGet vulnerability audit, pack, package verification, SBOM generation and validation, build provenance attestation creation, attestation self-verification and artifact upload. `publish` and `release` are skipped, so the `release` environment is not entered, no package is pushed to nuget.org and no GitHub Release is created. A dry-run still creates attestations for the dry-run package digests in the repository's GitHub attestation store. Download the `packages` and `sbom` artifacts from the run and verify the packages locally:
+
+```bash
+for f in artifacts/*.nupkg artifacts/*.snupkg; do
+  gh attestation verify "$f" --repo ald3nte/WebBotAuth \
+    --signer-workflow ald3nte/WebBotAuth/.github/workflows/release.yml
+done
+```
+
+**Automatic GitHub Release.** A `v*` tag push (or a dispatch on a `v*` tag with `publish=true`) runs `release` only after `publish` succeeds. Notes come from the exact `CHANGELOG.md` section for `<VersionPrefix>` plus a footer; the release attaches the three `.nupkg`, three `.snupkg`, `webbotauth-X.Y.Z.cdx.json` and `SHA256SUMS.txt`. GitHub Release assets are uploaded flat by basename (the SBOM is `webbotauth-X.Y.Z.cdx.json`, not `sbom/webbotauth-X.Y.Z.cdx.json`; locally the generated file is `artifacts/sbom/webbotauth-X.Y.Z.cdx.json`), and `SHA256SUMS.txt` lists only those flat asset names, so `sha256sum -c SHA256SUMS.txt` passes in a directory containing the downloaded release assets. Tags containing `-` are marked as prereleases. Unrelated runs do not modify existing releases; `v1.0.0` is not rewritten.
+
+**Rerun semantics.** Rerunning a failed run is safe: `verify` rebuilds and re-attests the same package digests, `publish` pushes with `--skip-duplicate`, and `release` edits the existing release notes and re-uploads assets with `--clobber`. Because `release` depends on `publish`, a blocked or rejected `release` environment leaves no GitHub Release.
+
+**SBOM.** `verify` restores the pinned `CycloneDX` .NET tool (version 6.3.2, from `dotnet-tools.json`), generates CycloneDX 1.6 JSON from the restored dependency graph and validates it with `scripts/verify-sbom.py`: `BouncyCastle.Cryptography` is present and matches every nuspec dependency, test packages are absent, the package files are exactly the expected set, and no SBOM is packed inside a package. It covers runtime third-party packages only, is attached to the GitHub Release, is uploaded as the `sbom` workflow artifact, and is not embedded in the `.nupkg` files.
+
+**Attestations.** Build provenance attestations (SLSA provenance v1, GitHub Actions build provenance, SLSA Build L2-equivalent; no higher-level claim is made) are created for the three `.nupkg` and three `.snupkg` files and stored in GitHub's repository attestation store, not inside the packages. `verify` self-verifies them with retries; `publish` repeats the verification as a hard gate before `NuGet/login`. Release actions in `release.yml` are pinned to commit SHAs, checkouts use `persist-credentials: false`, and each job has least-privilege permissions (`verify`: `contents: read`, `id-token: write`, `attestations: write`; `publish`: `contents: read`, `id-token: write`, `attestations: read`; `release`: `contents: write`). NuGet author package signing is not configured.
+
+**Local verification.** Run all tests on each target framework, then `scripts/verify-packages.ps1`, `dotnet tool restore`, the `CycloneDX` generation command, `scripts/verify-sbom.py` and `scripts/changelog-notes.py X.Y.Z --check` locally before tagging.
 
 ## Manual publish (fallback)
 

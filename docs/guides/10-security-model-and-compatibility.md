@@ -89,6 +89,8 @@ Label `sig1`, lifetime 5 minutes, nonce generated (128-bit base64url), `alg` inc
 
 ## Threat considerations
 
+See [`docs/security/threat-model.md`](../security/threat-model.md) for the structured threat model: assets, adversaries, trust boundaries, per-threat mitigations mapped to code and tests, assumptions, non-goals and open items. One open item is **R9-FU1**: the Structured Fields parser stores dictionary members and parameters in list-backed collections with linear lookup, so parsing is quadratic in the number of members or parameters. Kestrel request-header limits bound this in the ASP.NET Core path; direct parser or verifier callers should cap untrusted input until the 1.2.0 fix.
+
 - **SSRF:** untrusted `Signature-Agent` values could target internal services. Defaults block private/loopback/reserved addresses for literal IPs and for DNS answers resolved through `ConnectCallback`, disable redirects and limit response sizes. `AllowPrivateNetwork = false` is essential; enabling it on untrusted input removes this protection.
 - **DNS rebinding:** DNS answers are filtered at connection time through the network guard.
 - **Decompression bombs / oversized directories:** size is enforced while reading the decompressed stream (256 KiB default) and `MaxKeys` bounds parsed keys.
