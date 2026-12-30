@@ -23,6 +23,23 @@ semantic versioning.
   fetch/cache and replay with bounded redacted tags, and opt-in `Debug`
   logging (EventId `1000`) in `WebBotAuth.AspNetCore`; see
   `docs/observability.md`.
+- Structured threat model published at `docs/security/threat-model.md`, with
+  assets, adversaries, trust boundaries, per-threat mitigations mapped to code
+  and tests, residual risks, non-goals and open items, linked from
+  `SECURITY.md` and guide 10.
+- Release workflow generates a CycloneDX 1.6 JSON software inventory (SBOM)
+  for the runtime package closure, validates it against the packed packages
+  and attaches it to the GitHub Release and workflow artifacts.
+- Build provenance attestations for the three `.nupkg` and three `.snupkg`
+  release packages, self-verified in `verify`, gated before publishing and
+  verifiable with `gh attestation verify`.
+- Automatic GitHub Release created or updated after publishing, with notes
+  extracted from the matching `CHANGELOG.md` version section plus package
+  links, SBOM filename, checksums and attestation verification command.
+- Deterministic parser property tests (input exception taxonomy, generated
+  valid-field round-trip/idempotency, duplicate-key handling, JSON Web Key Set
+  and URL invariants, malformed verifier headers returning `Invalid`) and
+  32 KiB parser timing-budget tests.
 
 ### Changed
 
@@ -48,6 +65,10 @@ semantic versioning.
   draft-01-only syntax: it does not disable origin-only `Signature-Agent`
   canonicalization, and legacy bare String acceptance is controlled by
   `AcceptLegacySignatureAgentString`.
+- Release workflow actions are pinned to commit SHAs; each job declares
+  least-privilege permissions (`verify`, `publish`, `release`), checkouts do
+  not persist credentials, and the CHANGELOG version section and tag match
+  are checked on tag refs.
 
 ### Deprecated
 

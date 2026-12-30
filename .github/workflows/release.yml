@@ -16,9 +16,15 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             8.0.x
@@ -26,18 +32,30 @@ jobs:
             10.0.x
           cache: true
           cache-dependency-path: "**/*.csproj"
-      - name: Verify tag matches VersionPrefix
-        if: ${{ github.event_name == 'push' }}
+      - name: Derive version
         shell: bash
         run: |
           set -euo pipefail
           version=$(sed -n 's/.*<VersionPrefix>\(.*\)<\/VersionPrefix>.*/\1/p' Directory.Build.props | head -n 1 | tr -d '\r')
-          tag="${GITHUB_REF_NAME#v}"
-          if [ -z "$version" ] || [ "$tag" != "$version" ]; then
-            echo "Tag v$tag does not match VersionPrefix '$version' in Directory.Build.props"
+          if [ -z "$version" ]; then
+            echo "VersionPrefix not found in Directory.Build.props"
             exit 1
           fi
-          echo "Tag matches VersionPrefix $version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Verify tag matches VersionPrefix
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$VERSION" ]; then
+            echo "Tag v$tag does not match VersionPrefix '$VERSION' in Directory.Build.props"
+            exit 1
+          fi
+          echo "Tag matches VersionPrefix $VERSION"
+      - name: Verify CHANGELOG has a section for this version
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: python3 scripts/changelog-notes.py "$VERSION" --check
       - name: Restore
         run: dotnet restore WebBotAuth.sln
       - name: Test
@@ -50,13 +68,57 @@ jobs:
       - name: Verify packages
         shell: pwsh
         run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts
+      - name: Restore pinned SBOM tool
+        run: dotnet tool restore
+      - name: Generate CycloneDX SBOM
+        run: dotnet CycloneDX src/WebBotAuth/WebBotAuth.csproj -o artifacts/sbom -fn "webbotauth-${VERSION}.cdx.json" -F Json -spv 1.6 -sn WebBotAuth -sv "${VERSION}" -ns -dpr
+      - name: Verify SBOM against packages
+        run: python3 scripts/verify-sbom.py --sbom "artifacts/sbom/webbotauth-${VERSION}.cdx.json" --packages artifacts --version "$VERSION"
+      - name: Attest package build provenance (.nupkg)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "artifacts/*.nupkg"
+      - name: Attest package build provenance (.snupkg)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "artifacts/*.snupkg"
+      - name: Verify build provenance attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in artifacts/*.nupkg artifacts/*.snupkg; do
+            ok=0
+            for attempt in 1 2 3; do
+              if gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"; then
+                ok=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                echo "Attestation verification for $file failed (attempt $attempt); retrying in 5s..."
+                sleep 5
+              fi
+            done
+            if [ "$ok" != 1 ]; then
+              echo "Attestation verification failed for $file"
+              exit 1
+            fi
+          done
       - name: Upload packages artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: packages
           path: |
             artifacts/*.nupkg
             artifacts/*.snupkg
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom
+          path: artifacts/sbom/webbotauth-*.cdx.json
           if-no-files-found: error
           retention-days: 7
 
@@ -68,19 +130,45 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Download packages artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: packages
           path: artifacts
       - name: Verify packages
         shell: pwsh
         run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts
+      - name: Verify build provenance attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in artifacts/*.nupkg artifacts/*.snupkg; do
+            ok=0
+            for attempt in 1 2 3; do
+              if gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"; then
+                ok=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                echo "Attestation verification for $file failed (attempt $attempt); retrying in 5s..."
+                sleep 5
+              fi
+            done
+            if [ "$ok" != 1 ]; then
+              echo "Attestation verification failed for $file"
+              exit 1
+            fi
+          done
       - name: NuGet login (OIDC -> short-lived API key)
         id: login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: "${{ secrets.NUGET_USER }}"
       - name: Push packages and symbols
@@ -91,3 +179,61 @@ jobs:
             dotnet nuget push $_.FullName --api-key $key --source https://api.nuget.org/v3/index.json --skip-duplicate
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+  release:
+    needs: [verify, publish]
+    if: ${{ (github.event_name == 'push' || inputs.publish == true) && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Derive version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*<VersionPrefix>\(.*\)<\/VersionPrefix>.*/\1/p' Directory.Build.props | head -n 1 | tr -d '\r')
+          if [ -z "$version" ]; then
+            echo "VersionPrefix not found in Directory.Build.props"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Download packages artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: packages
+          path: artifacts
+      - name: Download SBOM artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sbom
+          path: artifacts/sbom
+      - name: Generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd artifacts
+          # GitHub Release uploads assets flat by basename, so checksum entries must use flat names.
+          sha256sum *.nupkg *.snupkg > SHA256SUMS.txt
+          (cd sbom && sha256sum *.cdx.json) >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Generate release notes from CHANGELOG
+        run: python3 scripts/changelog-notes.py "$VERSION" --output release-notes.md
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          exists=0; gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && exists=1
+          assets=(artifacts/*.nupkg artifacts/*.snupkg artifacts/sbom/*.cdx.json artifacts/SHA256SUMS.txt)
+          pre=(); [[ "$TAG" == *-* ]] && pre=(--prerelease)
+          if [ "$exists" = 1 ]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}"
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}" "${assets[@]}"
+          fi
