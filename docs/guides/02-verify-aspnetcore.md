@@ -157,9 +157,10 @@ For large uploads, consider a separate endpoint or accept that body coverage has
 
 ## 8. Behind a reverse proxy
 
-`@authority` and `@target-uri` are derived from the scheme, host, path and query that the middleware sees. Behind a proxy, forwarded headers must be configured correctly:
+`@authority` and `@target-uri` are derived from the scheme, host, path and query that the middleware sees. Behind a proxy, forwarded headers must be configured correctly and trusted only from your proxy:
 
 ```csharp
+using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -167,13 +168,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
         | ForwardedHeaders.XForwardedProto
         | ForwardedHeaders.XForwardedHost;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-    // Add your proxy IPs/networks here instead of clearing blindly in production.
+    // Trust only your proxy/CDN. Never clear KnownProxies or the known-networks list
+    // without re-adding every proxy that is allowed to set forwarded headers.
+    options.KnownProxies.Add(IPAddress.Parse("203.0.113.10"));
+    // For proxy CIDR ranges, add the network too: KnownNetworks on .NET 8/9,
+    // KnownIPNetworks on .NET 10.
 });
 ```
 
-Call `app.UseForwardedHeaders()` before `app.UseWebBotAuth()`. See [09 — Reverse proxy and hosting](09-reverse-proxy-and-hosting.md).
+Call `app.UseForwardedHeaders()` before `app.UseWebBotAuth()`. See [09 — Reverse proxy and hosting](09-reverse-proxy-and-hosting.md); for YARP and gateway topologies see [12 — ASP.NET Core: verified-agent authorization and rate limiting](12-aspnetcore-authorization-rate-limiting.md#7-forwarded-headers-reverse-proxy-and-yarp).
 
 ## 9. Testing locally
 
@@ -186,9 +189,11 @@ curl -i https://localhost:5001/protected
 # Accept-Signature: sig1=("@authority" "@method" "@path" "signature-agent";key="sig1");created;expires;keyid;tag="web-bot-auth"
 ```
 
-For a valid request, use the offline demo (`samples/WebBotAuth.LocalDemo`) or a bot using [03 — Sign requests with HttpClient](03-sign-httpclient.md) and a directory published with [04 — Publish a signed key directory](04-publish-key-directory.md).
+For tests, inject an `HttpMessageHandler` into `WebBotAuthDirectoryKeyResolver` or register an `InMemoryWebBotAuthKeyResolver` as `IWebBotAuthKeyResolver` instead of calling a real directory; `AllowPrivateNetwork` stays `false`. See [11 — Testing WebBotAuth integrations](11-testing.md) for the handler-injected directory, `WebApplicationFactory` recipe, manual clock and scenario table.
 
-When testing against `http://localhost`, configure the resolver with `AllowPrivateNetwork = true` (dev only) and use an HTTPS tunnel or a test scheme/host that matches the signed URI.
+For a valid manual request, use the offline demo (`samples/WebBotAuth.LocalDemo`) or a bot using [03 — Sign requests with HttpClient](03-sign-httpclient.md) and a directory published with [04 — Publish a signed key directory](04-publish-key-directory.md).
+
+`AllowPrivateNetwork = true` is only for a real localhost socket test (dev only) and is not needed for handler-injected tests. When testing against a live `http://localhost` endpoint, use an HTTPS tunnel or a test scheme/host that matches the signed URI.
 
 ## Production checklist
 

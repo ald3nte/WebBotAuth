@@ -14,9 +14,10 @@ The built-in signer covers `@authority`, `@method`, `@path`, unique `@query-para
 
 ## 2. Forwarded headers in ASP.NET Core
 
-If TLS terminates at a proxy/CDN and the origin receives plain HTTP or an internal host name, enable forwarded headers **before** `UseWebBotAuth`:
+If TLS terminates at a proxy/CDN and the origin receives plain HTTP or an internal host name, enable forwarded headers **before** `UseWebBotAuth`, and trust forwarded headers only from your proxy:
 
 ```csharp
+using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -24,10 +25,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
         | ForwardedHeaders.XForwardedProto
         | ForwardedHeaders.XForwardedHost;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-    // Production: add only your proxy/CDN IPs or networks instead of clearing both lists.
-    // options.KnownProxies.Add(IPAddress.Parse("203.0.113.10"));
+    // Trust only your proxy/CDN. Never clear KnownProxies or the known-networks list
+    // without re-adding every proxy that is allowed to set forwarded headers.
+    options.KnownProxies.Add(IPAddress.Parse("203.0.113.10"));
+    // For proxy CIDR ranges, add the network too: KnownNetworks on .NET 8/9,
+    // KnownIPNetworks on .NET 10.
 });
 
 var app = builder.Build();
@@ -35,7 +37,7 @@ app.UseForwardedHeaders();
 app.UseWebBotAuth(/* ... */);
 ```
 
-`ForwardedHeadersMiddleware` maps `X-Forwarded-Proto` to `Request.Scheme` and `X-Forwarded-Host` to `Request.Host`, which `WebBotAuthMiddleware` uses to build the target URI. Do not accept forwarded headers from arbitrary clients; trust only your proxy.
+`ForwardedHeadersMiddleware` maps `X-Forwarded-Proto` to `Request.Scheme` and `X-Forwarded-Host` to `Request.Host`, which `WebBotAuthMiddleware` uses to build the target URI. Do not accept forwarded headers from arbitrary clients; trust only your proxy. For YARP, gateway-verification and multiple-proxy topologies, see [12 — ASP.NET Core: verified-agent authorization and rate limiting](12-aspnetcore-authorization-rate-limiting.md#7-forwarded-headers-reverse-proxy-and-yarp).
 
 Example nginx settings:
 

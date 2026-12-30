@@ -126,7 +126,7 @@ The verifier rejects an incomplete chain with `invalid_signature_chain`.
 
 ## 9. Verify your own requests locally
 
-Use the offline demo for the full round-trip, or construct `HttpSignatureMessage` from your request and call `WebBotAuthVerifier` with an `InMemoryWebBotAuthKeyResolver` (as `samples/WebBotAuth.LocalDemo` does). The verifier must see the same method, URI, covered headers and body that were signed.
+Use the offline demo for the full round-trip, or construct `HttpSignatureMessage` from your request and call `WebBotAuthVerifier` with an `InMemoryWebBotAuthKeyResolver` (as `samples/WebBotAuth.LocalDemo` does). The verifier must see the same method, URI, covered headers and body that were signed. For test recipes (manual clock, fake directory, scenario table) see [11 — Testing WebBotAuth integrations](11-testing.md).
 
 ## Common mistakes
 

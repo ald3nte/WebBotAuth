@@ -83,7 +83,7 @@ Because clients pin signatures by `keyid` (thumbprint), two keys can coexist saf
 - `samples/WebBotAuth.LocalDemo` round-trips a signed directory through `WebBotAuthDirectoryKeyResolver` with `RequireProofForUse`.
 - Test with `curl -i https://your-host/.well-known/http-message-signatures-directory`; expect `200`, the directory media type, `Content-Digest`, `Signature-Input` and `Signature`.
 - Test `curl -i -H 'If-None-Match: "<etag>"' ...` and expect `304`.
-- For `http://localhost` tests, set `AllowPrivateNetwork = true` only in the test environment and point `Signature-Agent` at an HTTPS URL matching the test setup.
+- For automated tests, pass a fake `HttpMessageHandler` to `WebBotAuthDirectoryKeyResolver(options, handler, timeProvider)` or use the `WebBotAuthDirectoryEndpoint.HandleAsync` fake-directory recipe in [11 — Testing WebBotAuth integrations](11-testing.md). With an injected handler no sockets or DNS are used, `AllowPrivateNetwork` stays `false`, and reserved names such as `https://agent.example/.well-known/http-message-signatures-directory` work. Keep `AllowPrivateNetwork = true` for a real localhost socket test only.
 
 ## 6. Common mistakes
 

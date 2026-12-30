@@ -11,9 +11,11 @@ Practical, copy-paste guides for Web Bot Auth in .NET.
 | [02 — Verify requests in ASP.NET Core](02-verify-aspnetcore.md) | Middleware, trust policy, result handling, body limits, production checklist |
 | [03 — Sign requests with HttpClient](03-sign-httpclient.md) | `WebBotAuthSigningHandler`, Content-Digest, retries, key rotation, chained signatures |
 | [04 — Publish a signed key directory](04-publish-key-directory.md) | Well-known endpoint, signed proofs, caching, common mistakes |
-| [05 — KMS/HSM signing](05-kms-hsm-signing.md) | Implement `IWebBotAuthAsyncSigner` with a local simulator and cloud notes |
+| [05 — KMS/HSM signing](05-kms-hsm-signing.md) | Implement `IWebBotAuthAsyncSigner`, local simulator and self-test, Azure Key Vault / AWS KMS facts, directory-proof gap |
 | [06 — Distributed replay cache](06-distributed-replay-cache.md) | Redis `SET NX`, TTL, failure policy and DI |
 | [07 — Trust policy and allowlists](07-trust-policy.md) | Agent identifiers, host patterns, custom validators, Appendix B proofs |
 | [08 — Content-Digest and error codes](08-content-digest-and-errors.md) | Body buffering limits, complete reason-code table and troubleshooting |
 | [09 — Reverse proxy and hosting](09-reverse-proxy-and-hosting.md) | Forwarded headers, CDNs, egress, directory caching |
 | [10 — Security model and compatibility](10-security-model-and-compatibility.md) | Threat model, defaults, limitations, versions, support policy |
+| [11 — Testing WebBotAuth integrations](11-testing.md) | Manual clock, signing handler tests, `WebApplicationFactory`, fake directory without network, scenario table |
+| [12 — ASP.NET Core: verified-agent authorization and rate limiting](12-aspnetcore-authorization-rate-limiting.md) | Resource-based policies over the verification result, status codes, per-agent rate limiting, forwarded headers and YARP |
