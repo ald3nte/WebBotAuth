@@ -18,6 +18,11 @@ semantic versioning.
 
 ### Changed
 
+- The release workflow is split into a `verify` job without an environment
+  (tests, packs, verifies and uploads packages on every trigger) and a
+  `publish` job that is the only job in the protected `release` environment.
+  Dry-run dispatch (`publish=false`) no longer enters the `release`
+  environment, while publishing remains restricted to `v*` tags.
 - CI, CodeQL and release workflows use .NET SDK 10 with the .NET 8, 9 and 10
   runtimes installed.
 - `scripts/verify-packages.ps1` verifies the `net8.0`, `net9.0` and `net10.0`

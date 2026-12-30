@@ -22,7 +22,7 @@ NuGet API keys created after 2026-08-17 are limited to 30 days, and existing lon
 2. In GitHub: create an environment named `release` (Settings → Environments). Add required reviewers if you want a manual approval before publishing.
 3. Add a repository secret `NUGET_USER` with your **nuget.org username** (profile name, not email).
 4. The policy may be temporarily active for 7 days before the first publish (for private repositories); if no publish happens in that window, restart the window on nuget.org. A successful publish makes it permanently active.
-5. Dry-run the workflow before a real release: Actions → **Release NuGet packages** → Run workflow → set `publish` to `false`. It runs tests, packs and verifies packages without logging in or pushing.
+5. Dry-run the workflow before a real release: Actions → **Release NuGet packages** → Run workflow (on `main`) → set `publish` to `false`. The `verify` job runs without any environment: it runs tests, packs and verifies packages without logging in or pushing. Only the `publish` job uses the `release` environment, whose deployment policy allows only `v*` tags, so a dry-run on `main` never enters it. Real releases are triggered by pushing a `vX.Y.Z` tag (or by dispatching the workflow on that tag ref with `publish` set to `true`); dispatching on `main` with `publish=true` is intentionally rejected by the environment protection rules.
 
 If Trusted Publishing cannot be configured before the first package exists, fall back to a manual push with a short-lived API key (scope: push new packages and package versions, glob `WebBotAuth*`, expiry ≤ 30 days). Remove the key after publishing, then fix Trusted Publishing for later versions.
 
@@ -52,7 +52,7 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    git push origin main --tags
    ```
 
-6. The `release.yml` workflow builds, tests, packs, verifies and pushes `.nupkg` and `.snupkg` via Trusted Publishing. Watch the run.
+6. The `release.yml` workflow's `verify` job builds, tests, packs, verifies and uploads the packages artifact without an environment; the `publish` job is the only job that enters the `release` environment (policy: `v*` tags only), re-verifies the downloaded artifact, logs in via Trusted Publishing and pushes the `.nupkg` and `.snupkg` files. Watch both jobs in the run.
 7. Check the package pages on nuget.org: README, icon, license, versions and symbols.
 8. Smoke-test from nuget.org in a clean folder and with a clean NuGet cache:
 

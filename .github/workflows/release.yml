@@ -12,12 +12,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment: release
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -29,7 +27,7 @@ jobs:
           cache: true
           cache-dependency-path: "**/*.csproj"
       - name: Verify tag matches VersionPrefix
-        if: github.event_name == 'push'
+        if: ${{ github.event_name == 'push' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -52,14 +50,40 @@ jobs:
       - name: Verify packages
         shell: pwsh
         run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts
+      - name: Upload packages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: ${{ github.event_name == 'push' || inputs.publish == true }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download packages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+      - name: Verify packages
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts
       - name: NuGet login (OIDC -> short-lived API key)
-        if: github.event_name == 'push' || inputs.publish == true
         id: login
         uses: NuGet/login@v1
         with:
-          user: ${{ secrets.NUGET_USER }}
+          user: "${{ secrets.NUGET_USER }}"
       - name: Push packages and symbols
-        if: github.event_name == 'push' || inputs.publish == true
         shell: pwsh
         run: |
           $key = "${{ steps.login.outputs.NUGET_API_KEY }}"
