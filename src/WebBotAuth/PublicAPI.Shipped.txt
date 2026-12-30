@@ -21,6 +21,8 @@ const WebBotAuth.WebBotAuthConstants.SignatureInputHeader = "Signature-Input" ->
 const WebBotAuth.WebBotAuthConstants.SignatureInputHeaderComponentName = "signature-input" -> string!
 const WebBotAuth.WebBotAuthConstants.Tag = "web-bot-auth" -> string!
 const WebBotAuth.WebBotAuthConstants.WellKnownDirectoryPath = "/.well-known/http-message-signatures-directory" -> string!
+const WebBotAuth.WebBotAuthDiagnostics.ActivitySourceName = "WebBotAuth" -> string!
+const WebBotAuth.WebBotAuthDiagnostics.MeterName = "WebBotAuth" -> string!
 const WebBotAuth.WebBotAuthReasonCodes.AlgorithmNotAllowed = "algorithm_not_allowed" -> string!
 const WebBotAuth.WebBotAuthReasonCodes.ContentDigestBodyMissing = "content_digest_body_missing" -> string!
 const WebBotAuth.WebBotAuthReasonCodes.ContentDigestInvalid = "content_digest_invalid" -> string!
@@ -327,6 +329,7 @@ WebBotAuth.WebBotAuthAgentUrl.IsWellKnown.init -> void
 WebBotAuth.WebBotAuthAgentUrl.WebBotAuthAgentUrl(System.Uri! FetchUri, string! Identifier, bool IsWellKnown) -> void
 WebBotAuth.WebBotAuthAgentUrls
 WebBotAuth.WebBotAuthConstants
+WebBotAuth.WebBotAuthDiagnostics
 WebBotAuth.WebBotAuthDirectoryKeyResolver
 WebBotAuth.WebBotAuthDirectoryKeyResolver.Dispose() -> void
 WebBotAuth.WebBotAuthDirectoryKeyResolver.ResolveAsync(System.Uri! agentUrl, string! keyId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WebBotAuth.WebBotAuthKeyResolution!>

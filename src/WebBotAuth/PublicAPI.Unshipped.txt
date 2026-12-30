@@ -1,4 +1,1 @@
 #nullable enable
-const WebBotAuth.WebBotAuthDiagnostics.ActivitySourceName = "WebBotAuth" -> string!
-const WebBotAuth.WebBotAuthDiagnostics.MeterName = "WebBotAuth" -> string!
-WebBotAuth.WebBotAuthDiagnostics

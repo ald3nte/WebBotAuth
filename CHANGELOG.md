@@ -4,7 +4,7 @@ All notable changes to WebBotAuth are documented in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-30
 
 ### Added
 
@@ -63,6 +63,15 @@ semantic versioning.
   `-SelfTest`), `scripts/d1-restore-verify.ps1` (manifest/MAC verification,
   SQL verification and optional local D1 import) and `scripts/verify-d1-sql.py`
   (integrity, table/column checks and aggregate counts only).
+- Public API compatibility gates: `PublicApiAnalyzers` with per-package
+  `PublicAPI.Shipped.txt`/`PublicAPI.Unshipped.txt` files and pack-time
+  package validation against the 1.0.0 baseline; a single `eng/packages.json`
+  manifest drives packing and package verification; `scripts/smoke-test-published.ps1`
+  verifies a published version in an isolated clean NuGet cache.
+- Paddle license worker lifecycle: renewal handling by subscription, license
+  status handling for cancellation, past-due and approved refunds/chargebacks,
+  durable alert outbox, deep `/health` checks, additive `0002_lifecycle.sql`
+  migration, Node 22 tests in CI and npm Dependabot/audit coverage.
 
 ### Changed
 
@@ -157,5 +166,6 @@ semantic versioning.
   templates, CI and Trusted Publishing release workflows, Dependabot, package
   icon and third-party notices, static landing page under `site/`.
 
-[Unreleased]: https://github.com/ald3nte/WebBotAuth/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ald3nte/WebBotAuth/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ald3nte/WebBotAuth/compare/v1.0.0...v1.1.0
 [1.0.0]: https://www.nuget.org/packages/WebBotAuth/1.0.0
