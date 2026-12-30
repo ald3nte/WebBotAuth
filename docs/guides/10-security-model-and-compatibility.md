@@ -6,7 +6,7 @@
 - Validates JWK/JWKS key material and RFC 7638 / OKP JWK thumbprints, `Content-Digest` (RFC 9530) and the profile's required signature parameters.
 - Discovers keys via HTTPS `Signature-Agent` directories with bounded fetches, SSRF filtering and caching; validates Appendix B possession proofs when configured.
 - Enforces timestamps, lifetime, clock skew, profile coverage, `Signature-Agent` binding, test-key rejection, algorithm allowlists and atomic nonce replay protection.
-- Interoperates with deployed draft variants: canonicalizes origin-only `Signature-Agent` values to the well-known directory, verifies legacy directory-proof coverage (including request-style proofs), and matches operator key labels such as short `kid` values. Set `StrictDraft01 = true` to opt out.
+- Interoperates with deployed draft variants: canonicalizes origin-only `Signature-Agent` values to the well-known directory, verifies legacy directory-proof coverage (including request-style proofs), and matches operator key labels such as short `kid` values. Set `StrictDraft01 = true` on `WebBotAuthVerificationOptions` and/or `WebBotAuthDirectoryOptions` to require thumbprint `keyid` values and keyid-to-key binding, reject non-thumbprint `kid` labels in well-known directories, and require strict draft-01 directory-proof coverage and thumbprint proof keyids; it does not disable origin-only `Signature-Agent` canonicalization, and legacy bare String values are controlled separately by `AcceptLegacySignatureAgentString`. See the [tolerance table](../spec-tracking.md#tolerances-and-deviations).
 
 ## What it does NOT do
 
@@ -22,7 +22,7 @@
 
 ## Standards status
 
-The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-httpsig-protocol-01`, October 2026), not a final RFC. Expect clarifications and changes; the library follows SemVer and ships updated test vectors and behavior in minor/major releases. Pin package versions and read `CHANGELOG.md` before upgrading.
+The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-httpsig-protocol-01`, October 2026), not a final RFC. Expect clarifications and changes; the library follows SemVer and ships updated test vectors and behavior in minor/major releases. Pin package versions and read `CHANGELOG.md` before upgrading. See [IETF draft conformance & tracking](../spec-tracking.md) for the requirement matrix, tolerances, vector map and revision-tracking process.
 
 ## Defaults
 
@@ -34,7 +34,7 @@ The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-http
 | `MaxSignatureLifetime` | 24 hours (`null` disables) |
 | `RejectKnownTestKeys` | `true` |
 | `AcceptLegacySignatureAgentString` | `true` (set `false` for strict draft-01 Dictionary-only verification) |
-| `StrictDraft01` | `false` (set `true` to require thumbprint `keyid` and strict draft-01 syntax only) |
+| `StrictDraft01` | `false` (set `true` to require thumbprint `keyid` and keyid-vs-`kid` binding; origin-only canonicalization remains enabled and legacy bare String is controlled by `AcceptLegacySignatureAgentString`) |
 | `DefaultRsaAlgorithm` | `rsa-pss-sha512` |
 | `RequireNonce` | `false` |
 | `EnableReplayProtection` | `true` |
@@ -57,7 +57,7 @@ The Web Bot Auth protocol is an IETF Internet-Draft (`draft-ietf-webbotauth-http
 | `NegativeCacheDuration` | 60 seconds (max 5 minutes) |
 | `AllowPrivateNetwork` | `false` |
 | `SignaturePolicy` | `ValidatePresent` |
-| `StrictDraft01` | `false` (set `true` to reject operator `kid` labels and legacy proof coverage) |
+| `StrictDraft01` | `false` (set `true` to require thumbprint `kid` in well-known directories, strict draft-01 proof coverage and thumbprint proof keyid) |
 | `RejectKnownTestKeys` | `true` |
 
 ### Middleware (`WebBotAuthMiddlewareOptions`)
@@ -85,7 +85,7 @@ Label `sig1`, lifetime 5 minutes, nonce generated (128-bit base64url), `alg` inc
 | `rsa-v1_5-sha256` | RSASSA-PKCS1-v1_5 with SHA-256 |
 | `hmac-sha256` | Parsed by the RFC 9421 core, **rejected** by the Web Bot Auth profile |
 
-Unsupported key types include `oct` in directories, OKP curves other than Ed25519, EC curves other than P-256/P-384, and `none`.
+`oct` keys and malformed known key types fail closed in directories. The directory resolver skips structurally valid entries with an unsupported `kty` (for example AKP/ML-DSA), unsupported OKP/EC curves other than Ed25519 and P-256/P-384, or a non-signing `use` value; valid signing keys in the same directory remain usable. Public `JsonWebKeySet.Parse` remains strict and throws for unsupported entries.
 
 ## Threat considerations
 

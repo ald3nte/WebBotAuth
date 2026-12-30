@@ -41,9 +41,9 @@ If Trusted Publishing cannot be configured before the first package exists, fall
    dotnet run --project samples/WebBotAuth.LocalDemo
    ```
 
-   Expected: build with 0 warnings/errors, 159/159 tests on each of `net8.0`, `net9.0` and `net10.0` (477 total), packages containing three target-framework asset sets (`lib/net8.0`, `lib/net9.0`, `lib/net10.0` with matching nuspec dependency groups), `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
+   Expected: build with 0 warnings/errors, 214/214 tests on each of `net8.0`, `net9.0` and `net10.0` (642 total), packages containing three target-framework asset sets (`lib/net8.0`, `lib/net9.0`, `lib/net10.0` with matching nuspec dependency groups), `All packages verified.`, and the LocalDemo exiting with code 0. Before you set real `RepositoryUrl` and `PackageProjectUrl` in `Directory.Build.props`, pass `-SkipPublicUrlCheck` to `verify-packages.ps1` for a layout-only check; the full verification (and the publish script) refuses to proceed until real repository/project URLs are configured.
 
-   The CI workflow also runs a separate `.NET 11` forward-compat job that is non-blocking initially (`continue-on-error: true`). It installs SDK 11 only and runs the opt-in `net11.0` test target (`-p:EnableNet11ForwardCompat=true`) against the `net10.0` assets, expecting 160/160 tests on the `net11.0` leg (159 shared tests plus the forward-compat assertion). It is not a package target; after one green cycle on `main`, remove `continue-on-error` and promote it to a required check.
+   The CI workflow also runs a separate `.NET 11` forward-compat job that is non-blocking initially (`continue-on-error: true`). It installs SDK 11 only and runs the opt-in `net11.0` test target (`-p:EnableNet11ForwardCompat=true`) against the `net10.0` assets, expecting 215/215 tests on the `net11.0` leg (214 shared tests plus the forward-compat assertion). It is not a package target; after one green cycle on `main`, remove `continue-on-error` and promote it to a required check.
 
 5. Commit `release: vX.Y.Z` and create a tag:
 

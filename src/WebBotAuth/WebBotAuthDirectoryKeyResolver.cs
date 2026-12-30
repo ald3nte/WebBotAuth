@@ -453,7 +453,7 @@ public sealed class WebBotAuthDirectoryKeyResolver : IWebBotAuthKeyResolver, IDi
             JsonWebKeySet keys;
             try
             {
-                keys = JsonWebKeySet.Parse(json, _options.MaxKeys);
+                keys = JsonWebKeySet.ParseForDirectory(json, _options.MaxKeys, out _);
             }
             catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException)
             {

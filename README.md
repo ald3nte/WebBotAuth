@@ -71,7 +71,7 @@ applications select the `net10.0` assets.
   coverage, legacy bare String `Signature-Agent` verification compatibility
   (`AcceptLegacySignatureAgentString`, on by default; disable for strict
   Dictionary-only verification), Content-Digest usage.
-- **Live interoperability out of the box**: origin-only `Signature-Agent` values (for example `https://chatgpt.com`, `https://agent.bot.goog`) resolve to the host's well-known directory; deployed legacy directory-proof shapes (including request-style `@authority` proofs) are verified cryptographically; operator key labels such as Google's short `kid` match after thumbprint lookup fails; `StrictDraft01` restores draft-01-only syntax when required.
+- **Live interoperability out of the box**: origin-only `Signature-Agent` values (for example `https://chatgpt.com`, `https://agent.bot.goog`) resolve to the host's well-known directory; deployed legacy directory-proof shapes (including request-style `@authority` proofs) are verified cryptographically; operator key labels such as Google's short `kid` match after thumbprint lookup fails. `StrictDraft01` requires thumbprint `keyid` values and strict draft-01 directory-proof coverage when required, but does not disable origin-only `Signature-Agent` canonicalization; see [tolerances and deviations](docs/spec-tracking.md#tolerances-and-deviations).
 - **Chained signatures**: when a signature covers `"signature";key="X"`, the
   signer automatically adds `"signature-input";key="X"` and every component
   identifier listed by the inner signature, and the verifier enforces this
@@ -360,8 +360,8 @@ be deferred; issues and reproduction reports are welcome (see
 ## Building and testing
 
 Building and testing require .NET SDK 10. The solution builds and the tests run
-on all three target frameworks (`net8.0`, `net9.0` and `net10.0`; 159 tests per
-target framework, 477 total), so the .NET 8, 9 and 10 runtimes must be
+on all three target frameworks (`net8.0`, `net9.0` and `net10.0`; 214 tests per
+target framework, 642 total), so the .NET 8, 9 and 10 runtimes must be
 installed. A separate, initially non-blocking CI job runs an opt-in `net11.0`
 test target against the `net10.0` assets to check forward compatibility with
 .NET 11; it is not a package target.
@@ -446,6 +446,7 @@ own license.
 
 - [RFC 9421 — HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421)
 - [draft-ietf-webbotauth-httpsig-protocol-01 — Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/)
+- [IETF draft conformance & tracking](docs/spec-tracking.md)
 - [RFC 9530 — Digest Fields](https://www.rfc-editor.org/rfc/rfc9530)
 - [RFC 9651 — Structured Field Values for HTTP](https://www.rfc-editor.org/rfc/rfc9651)
 - [RFC 7517 — JSON Web Key (JWK)](https://www.rfc-editor.org/rfc/rfc7517)

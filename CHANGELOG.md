@@ -15,6 +15,9 @@ semantic versioning.
   assets. The job is non-blocking initially and can be promoted to a required
   check after one green cycle.
 - Samples now target `net10.0`.
+- `docs/spec-tracking.md`: IETF draft-01 conformance matrix, tolerance/deviations
+  table, Appendix E test-vector map, change log and draft-revision process,
+  linked from `README.md`, the guides and `CONTRIBUTING.md`.
 
 ### Changed
 
@@ -29,6 +32,17 @@ semantic versioning.
   package assets (libraries, XML docs, symbols) and the matching nuspec
   dependency groups.
 - `VersionPrefix` is `1.1.0`.
+- The directory resolver now skips structurally valid entries with an
+  unsupported `kty` or curve and entries with a non-signing `use` value, so a
+  mixed directory that previously failed as malformed resolves as `Found`
+  for its supported signing keys. Public `JsonWebKeySet.Parse` remains
+  strict. `oct`/symmetric keys, malformed known key types, raw `MaxKeys`
+  overflow, ambiguous accepted `kid` values and directory proofs referencing
+  only skipped keys remain fail-closed.
+- Documentation no longer describes `StrictDraft01` as restoring
+  draft-01-only syntax: it does not disable origin-only `Signature-Agent`
+  canonicalization, and legacy bare String acceptance is controlled by
+  `AcceptLegacySignatureAgentString`.
 
 ### Deprecated
 

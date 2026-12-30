@@ -55,6 +55,13 @@ public sealed class JsonWebKey
 
     public static JsonWebKey FromElement(JsonElement element)
     {
+        var jwk = ReadElement(element);
+        jwk.ValidateStructure();
+        return jwk;
+    }
+
+    internal static JsonWebKey ReadElement(JsonElement element)
+    {
         if (element.ValueKind != JsonValueKind.Object)
         {
             throw new FormatException("A JWK must be a JSON object.");
@@ -94,7 +101,6 @@ public sealed class JsonWebKey
             throw new FormatException("JWK is missing the 'kty' member.");
         }
 
-        jwk.ValidateStructure();
         return jwk;
     }
 
@@ -255,6 +261,25 @@ public sealed class JsonWebKey
         }
     }
 
+    internal void ValidateUnsupportedCurveStructure()
+    {
+        switch (Kty)
+        {
+            case "EC":
+                ValidateBase64Url(X, nameof(X));
+                ValidateBase64Url(Y, nameof(Y));
+                break;
+            case "OKP":
+                ValidateBase64Url(X, nameof(X));
+                break;
+        }
+
+        if (D is not null)
+        {
+            ValidateBase64Url(D, nameof(D));
+        }
+    }
+
     private static void ValidateBase64Url(string? value, string name)
     {
         if (string.IsNullOrEmpty(value))
@@ -339,6 +364,66 @@ public sealed class JsonWebKeySet
         foreach (var keyElement in keysElement.EnumerateArray())
         {
             keys.Add(JsonWebKey.FromElement(keyElement));
+        }
+
+        return new JsonWebKeySet(keys);
+    }
+
+    internal static JsonWebKeySet ParseForDirectory(string json, int maxKeys, out int skippedEntries)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        if (maxKeys < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxKeys));
+        }
+
+        skippedEntries = 0;
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("keys", out var keysElement) || keysElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new FormatException("A JWKS must be an object with a 'keys' array.");
+        }
+
+        if (keysElement.GetArrayLength() > maxKeys)
+        {
+            throw new FormatException($"JWKS contains more than the allowed {maxKeys} keys.");
+        }
+
+        var keys = new List<JsonWebKey>();
+        foreach (var keyElement in keysElement.EnumerateArray())
+        {
+            var key = JsonWebKey.ReadElement(keyElement);
+            switch (key.Kty)
+            {
+                case "oct":
+                    throw new FormatException("Key directories must not publish symmetric keys.");
+                case "RSA":
+                    key.ValidateStructure();
+                    break;
+                case "EC" when string.IsNullOrEmpty(key.Crv):
+                case "OKP" when string.IsNullOrEmpty(key.Crv):
+                case "EC" when key.Crv is "P-256" or "P-384":
+                case "OKP" when key.Crv == "Ed25519":
+                    key.ValidateStructure();
+                    break;
+                case "EC":
+                case "OKP":
+                    key.ValidateUnsupportedCurveStructure();
+                    skippedEntries++;
+                    continue;
+                default:
+                    skippedEntries++;
+                    continue;
+            }
+
+            if (key.Use is not null && !string.Equals(key.Use, "sig", StringComparison.Ordinal))
+            {
+                skippedEntries++;
+                continue;
+            }
+
+            keys.Add(key);
         }
 
         return new JsonWebKeySet(keys);

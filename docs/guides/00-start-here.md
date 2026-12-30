@@ -29,7 +29,7 @@ Think of it as a passport, not a security guard: the signature proves who signed
 - **It does not recognise a model or brand by itself.** You decide which agent hosts/identifiers you trust. WebBotAuth checks the cryptography; your allowlist decides whether `chatgpt.com` or `agent.bot.goog` is welcome.
 - **It does not replace authorization.** `Verified` means "signed by a key published at this URL", not "may read customer data" or "can ignore rate limits". Keep authentication, permissions and quotas.
 - **It is not a WAF, CAPTCHA, IP reputation system or analytics tool.** Keep normal bot protection for everything else.
-- **It does not require you to learn provider quirks.** WebBotAuth accepts full directory URLs and origin-only `Signature-Agent` values, verifies the directory-proof shapes deployed by live operators, and supports operator key labels such as Google's short `kid` out of the box. You configure trust policy, not format workarounds. Use `StrictDraft01` if you need draft-01-only syntax.
+- **It does not require you to learn provider quirks.** WebBotAuth accepts full directory URLs and origin-only `Signature-Agent` values, verifies the directory-proof shapes deployed by live operators, and supports operator key labels such as Google's short `kid` out of the box. You configure trust policy, not format workarounds. Use `StrictDraft01` if you need thumbprint `keyid` values and strict draft-01 directory-proof coverage; it does not disable origin-only `Signature-Agent` canonicalization (see [tolerances and deviations](../spec-tracking.md#tolerances-and-deviations)).
 
 ---
 
@@ -291,9 +291,9 @@ You do not have to configure provider-specific workarounds. WebBotAuth verifies 
 
 Live check (2026-12-28) using [`samples/WebBotAuth.ProviderCheck`](../../samples/WebBotAuth.ProviderCheck/Program.cs): all 11 providers returned `Found (proof OK)` with `ValidatePresent`, with `RequireProofForUse`, and when called with the origin-only URL. Some directories sign only specific keys with a possession proof; if a provider does not prove every key, the default `ValidatePresent` is the most compatible choice.
 
-### If you want strict draft-01 only
+### If you want stricter draft-01 checks
 
-Set `StrictDraft01 = true` on `WebBotAuthVerificationOptions` and/or `WebBotAuthDirectoryOptions` to restore strict draft-01 syntax: thumbprint `keyid` required, non-thumbprint `kid` rejected in well-known directories, and directory proofs must use strict draft-01 coverage (`@authority;req` + `content-digest`). The default is `false` (interoperable).
+Set `StrictDraft01 = true` on `WebBotAuthVerificationOptions` and/or `WebBotAuthDirectoryOptions` to require thumbprint `keyid` values, reject non-thumbprint `kid` values in well-known directories, and require strict draft-01 directory-proof coverage (`@authority;req` + `content-digest`) and thumbprint proof keyids. It does not disable origin-only `Signature-Agent` canonicalization, and legacy bare String values are controlled separately by `AcceptLegacySignatureAgentString`. The default is `false` (interoperable); see the [tolerance table](../spec-tracking.md#tolerances-and-deviations).
 
 Security boundaries do not change: you still need an explicit `AllowedAgentHosts` / `AllowedAgentIdentifiers` allowlist in production, SSRF/redirect/media-type/size limits stay on, and test keys, bad signatures, bad digests and expired proofs are rejected.
 
@@ -305,7 +305,7 @@ Security boundaries do not change: you still need an explicit `AllowedAgentHosts
 - [ ] Read the provider's official documentation; do not guess the host.
 - [ ] Verify the directory with `curl` (200, correct media type, JSON `keys`).
 - [ ] Configure an explicit `AllowedAgentHosts` or `AllowedAgentIdentifiers`; never use `*.com` or `*`.
-- [ ] Use the default interoperable mode; set `StrictDraft01 = true` only if your compliance policy requires strict draft-01 syntax.
+- [ ] Use the default interoperable mode; set `StrictDraft01 = true` only if your compliance policy requires the stricter checks listed above.
 - [ ] Keep fallback verification (IP/UA/auth/rate limits) for unsigned and unsupported agents.
 - [ ] Handle `Verified`, `Invalid`, `Unverified` and `NotSigned` separately.
 - [ ] Log `Outcome`, `Code`, `AgentIdentifier` and `KeyId`; never log private keys or full request bodies.

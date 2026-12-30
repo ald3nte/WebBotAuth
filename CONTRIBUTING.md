@@ -42,3 +42,9 @@ Guidelines:
 - Do not add new runtime dependencies without discussing it in an issue first.
 - Do not include secrets, private keys, customer data or generated `bin/`, `obj/`, `artifacts/` in commits.
 - Documentation and comments in code are English.
+
+## Specification tracking
+
+The tracked IETF draft, conformance matrix, tolerances, test-vector mapping and revision checklist live in [`docs/spec-tracking.md`](docs/spec-tracking.md).
+
+Maintenance process: a weekly 15-minute watch of public sources (the datatracker document-change feed for `draft-ietf-webbotauth-httpsig-protocol`, the draft GitHub repository and the Web Bot Auth WG mailing list), with new revisions or relevant issues triaged within 14 days. Only public sources are used; no credentials, tokens or paid access are requested. Tracking labels are `spec` and `spec:draft-02` (created by the maintainer in GitHub; not repo files).
