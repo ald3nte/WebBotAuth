@@ -10,6 +10,11 @@ TestResults/
 samples/**/Properties/launchSettings.json
 node_modules/
 .wrangler/
+__pycache__/
+*.pyc
+
+# Private D1 backup outputs (encrypted exports and manifests) - never commit.
+backups/
 
 # Internal business, pricing and release-planning documents - never publish in the public repo.
 docs/release/

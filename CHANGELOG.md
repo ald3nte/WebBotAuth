@@ -58,6 +58,11 @@ semantic versioning.
   `--archive` check (`LEGAL-ARCHIVE-CURRENT`). `scripts/legal-archive.py`
   snapshots and verifies the private immutable legal archive, and the release
   `verify` job runs the checker self-tests and plain check before packing.
+- Encrypted D1 backup and restore verification scripts: `scripts/d1-backup.ps1`
+  (WBA1 AES-256-CBC + HMAC-SHA256 with PBKDF2, manifest hashes, retention and
+  `-SelfTest`), `scripts/d1-restore-verify.ps1` (manifest/MAC verification,
+  SQL verification and optional local D1 import) and `scripts/verify-d1-sql.py`
+  (integrity, table/column checks and aggregate counts only).
 
 ### Changed
 
