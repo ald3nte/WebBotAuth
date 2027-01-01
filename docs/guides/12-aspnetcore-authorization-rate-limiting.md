@@ -1,6 +1,6 @@
 # 12 - ASP.NET Core: verified-agent authorization and rate limiting
 
-WebBotAuth 1.1.0 has **no repository API** for authorization policies, claims mapping, named authentication schemes or rate-limiter partition keys. Everything in this guide is a recipe built on ASP.NET Core built-ins from the `Microsoft.AspNetCore.App` shared framework plus the existing `HttpContext.GetWebBotAuthResult()` result — no new NuGet dependency and no changes to the library. The helper types below are user code you copy into your application.
+WebBotAuth 1.2.0 has **no repository API** for authorization policies, claims mapping, named authentication schemes or rate-limiter partition keys. Everything in this guide is a recipe built on ASP.NET Core built-ins from the `Microsoft.AspNetCore.App` shared framework plus the existing `HttpContext.GetWebBotAuthResult()` result — no new NuGet dependency and no changes to the library. The helper types below are user code you copy into your application.
 
 Companion guides: [02 — Verify requests in ASP.NET Core](02-verify-aspnetcore.md) for middleware setup and the result model, [11 — Testing WebBotAuth integrations](11-testing.md) for manual clocks, fake directories and `WebApplicationFactory`.
 
@@ -622,6 +622,6 @@ Use [11 — Testing WebBotAuth integrations](11-testing.md) for the manual clock
 
 ## 9. Limits and deferred features
 
-- In 1.1.0 there is no built-in `RequireWebBotAuth`, `RequireWebBotAuthAgent`, named WebBotAuth authentication scheme, claims principal or partition-key helper. The types and snippets in this guide are application code built over `HttpContext.GetWebBotAuthResult()`.
+- In 1.2.0 there is no built-in `RequireWebBotAuth`, `RequireWebBotAuthAgent`, named WebBotAuth authentication scheme, claims principal or partition-key helper. The types and snippets in this guide are application code built over `HttpContext.GetWebBotAuthResult()`.
 - The library never mutates `HttpContext.User`, never persists agent identity into cookies or sessions, and sets no default authorization policy.
 - Do not register WebBotAuth as the default authentication scheme; keep it as an explicit, per-endpoint resource-based policy until a future release ships a supported API.

@@ -219,7 +219,7 @@ test("migrations can be applied twice in sequence on the same connection via hel
   sqlite.close();
 });
 
-test("initial certificate rendering stays byte-compatible and renewal adds term/renewal line", () => {
+test("initial certificate rendering keeps stable layout and renewal adds term/renewal line", () => {
   const tx = {
     id: "txn_01test",
     customer_email: "buyer@example.com",
@@ -234,8 +234,8 @@ test("initial certificate rendering stays byte-compatible and renewal adds term/
     licenseId: "WBA-2026-0001",
     issuedAt: "2026-12-28T10:00:00.000Z",
     customData: {
-      terms_version: "2026-12-27",
-      license_version: "2026-12-27",
+      terms_version: "2027-01-01",
+      license_version: "2027-01-01",
       checkout_reference: "ref-123",
       accepted_at: "2026-12-28T09:59:00.000Z",
     },
@@ -255,7 +255,7 @@ test("initial certificate rendering stays byte-compatible and renewal adds term/
     customer: { email: "buyer@example.com", name: "ACME <Sp. z o.o.>" },
     licenseId: "WBA-2026-0001",
     issuedAt: "2026-12-28T10:00:00.000Z",
-    customData: { terms_version: "2026-12-27", license_version: "2026-12-27", checkout_reference: "ref-123", accepted_at: "2026-12-28T09:59:00.000Z" },
+    customData: { terms_version: "2027-01-01", license_version: "2027-01-01", checkout_reference: "ref-123", accepted_at: "2026-12-28T09:59:00.000Z" },
     env: BASE_ENV,
     termStart: "2026-12-28",
     termEnd: "2028-12-27",
@@ -284,8 +284,8 @@ test("renewal email renderers follow R12a LicenseId copy rules and include renew
     term_start: "2026-12-28",
     term_end: "2028-12-27",
     paddle_transaction_id: "txn_01test",
-    terms_version: "2026-12-27",
-    license_version: "2026-12-28",
+    terms_version: "2027-01-01",
+    license_version: "2027-01-02",
   };
   const renewal = { transactionId: "txn_01renew", date: "2027-12-28", amount: "199.00", currency: "USD" };
   const managementHtml = '<div id="manage">Manage your subscription</div>';
@@ -300,8 +300,15 @@ test("renewal email renderers follow R12a LicenseId copy rules and include renew
     assert.match(body, /2027-12-28/);
     assert.match(body, /199\.00 USD/);
     assert.match(body, /2026-12-28 to 2028-12-27 \(24 months\)/);
+    assert.match(body, /USD 1,000,000 Annual Gross\s+Revenue/);
+    assert.match(body, /2027-01-01 \/ 2027-01-02/);
+    assert.doesNotMatch(body, /Community License/);
     assert.match(body, /Manage your subscription/);
-    assert.doesNotMatch(body, /\boptional\b|\binformational\b|\bnot required\b/i);
+    for (const line of body.split("\n")) {
+      if (/LicenseId|License\s+ID/i.test(line)) {
+        assert.doesNotMatch(line, /\boptional\b|\binformational\b|\bnot required\b/i);
+      }
+    }
     assert.doesNotMatch(body, /\(12 months\)/);
   }
   assert.match(html, /ACME &lt;Sp\. z o\.o\.&gt;/);

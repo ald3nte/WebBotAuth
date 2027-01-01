@@ -64,9 +64,9 @@ What each result means:
 ## Step 2: install the packages in your project
 
 ```bash
-dotnet add package WebBotAuth
-dotnet add package WebBotAuth.HttpClient
-dotnet add package WebBotAuth.AspNetCore
+dotnet add package WebBotAuth --version 1.2.0
+dotnet add package WebBotAuth.HttpClient --version 1.2.0
+dotnet add package WebBotAuth.AspNetCore --version 1.2.0
 ```
 
 Pick only what you need:
@@ -77,7 +77,7 @@ Pick only what you need:
 | A bot / agent that signs requests | `WebBotAuth.HttpClient` (brings `WebBotAuth`) |
 | A directory endpoint or custom integration | `WebBotAuth.AspNetCore` / `WebBotAuth` |
 
-Current version: `1.1.0`. Packages target `net8.0`, `net9.0` and `net10.0`. .NET 8 and .NET 9 applications select the `net8.0` and `net9.0` assets; .NET 10 and .NET 11 applications select the `net10.0` assets. The samples target `net10.0`. The `net8.0` and `net9.0` assets are best-effort only (out of support upstream since 2026-11-10); see the [runtime support and retirement policy](../../README.md#compatibility) in the README.
+Current version: `1.2.0`. Packages target `net8.0`, `net9.0` and `net10.0`. .NET 8 and .NET 9 applications select the `net8.0` and `net9.0` assets; .NET 10 and .NET 11 applications select the `net10.0` assets. The samples target `net10.0`. The `net8.0` and `net9.0` assets are best-effort only (out of support upstream since 2026-11-10); see the [runtime support and retirement policy](../../README.md#compatibility) in the README.
 
 ## Step 3: choose your path
 
@@ -102,16 +102,16 @@ Bot (private key)                                   Origin
                                               Verified / Invalid / Unverified / NotSigned
 ```
 
-## Configure your Commercial License ID in code (required for licensed deployments)
+## Configure your Commercial License ID in code (required for Commercial deployments)
 
-Commercial license holders must configure their certificate's License ID (for example `WBA-2026-0001`) in the WebBotAuth options they use. This is a required configuration step for licensed deployments. WebBotAuth does not validate or enforce `LicenseId` at runtime, does not read or transmit it, and there is no license key, activation or DRM.
+Commercial License holders must configure their certificate's License ID (for example `WBA-2026-0001`) in the WebBotAuth options they use. This is a required configuration step for Commercial deployments. WebBotAuth does not validate or enforce `LicenseId` at runtime, does not read or transmit it, and there is no license key, activation or DRM. The Small Business License is free and has no certificate and no License ID, so free Small Business users do not configure `LicenseId`. See the [README license section](../../README.md#license) for the Small Business / Commercial licensing model. 1.2.0 is a licensing-only release: there are no public API or runtime behavior changes.
 
 **ASP.NET Core — verification middleware (`UseWebBotAuth`):**
 
 ```csharp
 app.UseWebBotAuth(options =>
 {
-    options.LicenseId = "WBA-2026-0001"; // from your license certificate
+    options.LicenseId = "WBA-2026-0001"; // from your Commercial License certificate
     options.Policy = WebBotAuthRequestPolicy.RequireVerified;
 });
 ```
@@ -121,13 +121,13 @@ app.UseWebBotAuth(options =>
 ```csharp
 using var signingHandler = new WebBotAuthSigningHandler(new WebBotAuthSigningHandlerOptions
 {
-    LicenseId = "WBA-2026-0001", // from your license certificate
+    LicenseId = "WBA-2026-0001", // Commercial License holders: from your license certificate
     Key = privateKey,
     SignatureAgent = agentUrl,
 });
 ```
 
-The same property is available on `WebBotAuthDirectoryOptions` (resolver), `WebBotAuthDirectoryEndpointOptions`, `WebBotAuthSigningOptions` and `WebBotAuthVerificationOptions`. It is configuration metadata required for licensed deployments only; it is not a license key and is not validated at runtime.
+The same property is available on `WebBotAuthDirectoryOptions` (resolver), `WebBotAuthDirectoryEndpointOptions`, `WebBotAuthSigningOptions` and `WebBotAuthVerificationOptions`. It is configuration metadata required for Commercial deployments only; it is not a license key and is not validated at runtime.
 
 ## Next steps
 

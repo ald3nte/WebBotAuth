@@ -9,6 +9,10 @@ on:
         description: "Push packages to nuget.org (dry-run when false)"
         type: boolean
         default: false
+      resume_run_id:
+        description: "Partial-publish recovery: earlier workflow run id whose verified packages artifact should be published instead of this run's artifact (leave empty for normal releases)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -135,6 +139,7 @@ jobs:
     environment: release
     permissions:
       contents: read
+      actions: read
       id-token: write
       attestations: read
     steps:
@@ -142,10 +147,25 @@ jobs:
         with:
           persist-credentials: false
       - name: Download packages artifact
+        if: ${{ (inputs.resume_run_id || '') == '' }}
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: packages
           path: artifacts
+      - name: Download packages artifact from resumed run
+        if: ${{ (inputs.resume_run_id || '') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$RESUME_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "Invalid resume_run_id: $RESUME_RUN_ID"
+            exit 1
+          fi
+          mkdir -p artifacts
+          gh run download "$RESUME_RUN_ID" --repo "$GITHUB_REPOSITORY" -n packages -D artifacts
       - name: Verify packages
         shell: pwsh
         run: pwsh -NoProfile -File scripts/verify-packages.ps1 -PackageDirectory artifacts
@@ -180,9 +200,144 @@ jobs:
       - name: Push packages and symbols
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $key = "${{ steps.login.outputs.NUGET_API_KEY }}"
-          Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.nupkg', '.snupkg' } | Sort-Object Name | ForEach-Object {
-            dotnet nuget push $_.FullName --api-key $key --source https://api.nuget.org/v3/index.json --skip-duplicate
+          $source = "https://api.nuget.org/v3/index.json"
+          $packages = @(Get-ChildItem artifacts -File | Where-Object { $_.Extension -eq '.nupkg' } | Sort-Object Name)
+          $symbols = @(Get-ChildItem artifacts -File | Where-Object { $_.Extension -eq '.snupkg' } | Sort-Object Name)
+          if ($packages.Count -eq 0) { Write-Error "No .nupkg files found in artifacts"; exit 1 }
+          if ($symbols.Count -eq 0) { Write-Error "No .snupkg files found in artifacts"; exit 1 }
+
+          function Get-PackageIdentityFromFile {
+            param([System.IO.FileInfo]$File)
+            $match = [regex]::Match($File.Name, '^(?<id>.+)\.(?<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.nupkg$')
+            if (-not $match.Success) {
+              throw "Cannot derive package id and version from filename: $($File.Name)"
+            }
+            return @{
+              Id = $match.Groups['id'].Value
+              Version = $match.Groups['version'].Value
+            }
+          }
+
+          function Compare-NuGetPackageContent {
+            param(
+              [string]$RemotePath,
+              [string]$LocalPath
+            )
+            try {
+              [void][System.IO.Compression.ZipFile]
+            }
+            catch {
+              Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
+            }
+
+            function Get-ContentEntryDigests {
+              param([string]$ZipPath)
+              $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+              try {
+                $digests = @{}
+                foreach ($entry in $zip.Entries) {
+                  $name = $entry.FullName.Replace('\', '/')
+                  if ($name.EndsWith('/')) { continue }
+                  if ($name -ieq '.signature.p7s') { continue }
+                  $stream = $entry.Open()
+                  try {
+                    $sha = [System.Security.Cryptography.SHA256]::Create()
+                    try { $hashBytes = $sha.ComputeHash($stream) } finally { $sha.Dispose() }
+                  }
+                  finally {
+                    $stream.Dispose()
+                  }
+                  $hex = -join ($hashBytes | ForEach-Object { $_.ToString('x2') })
+                  if ($digests.ContainsKey($name)) {
+                    throw "Duplicate zip entry '$name' in $ZipPath"
+                  }
+                  $digests[$name] = $hex
+                }
+                return $digests
+              }
+              finally {
+                $zip.Dispose()
+              }
+            }
+
+            $remoteDigests = Get-ContentEntryDigests -ZipPath $RemotePath
+            $localDigests = Get-ContentEntryDigests -ZipPath $LocalPath
+            $remoteNames = @($remoteDigests.Keys | Sort-Object)
+            $localNames = @($localDigests.Keys | Sort-Object)
+            if (($remoteNames -join "`n") -ne ($localNames -join "`n")) {
+              $remoteOnly = @($remoteNames | Where-Object { -not $localDigests.ContainsKey($_) })
+              $localOnly = @($localNames | Where-Object { -not $remoteDigests.ContainsKey($_) })
+              return @{
+                Identical = $false
+                Reason = "entry lists differ (remote-only: $($remoteOnly -join ', '); local-only: $($localOnly -join ', '))"
+              }
+            }
+            foreach ($name in $localNames) {
+              if ($remoteDigests[$name] -ne $localDigests[$name]) {
+                return @{
+                  Identical = $false
+                  Reason = "entry '$name' differs (remote SHA-256 $($remoteDigests[$name]), local $($localDigests[$name]))"
+                }
+              }
+            }
+            return @{ Identical = $true; Reason = "$($localNames.Count) entries match" }
+          }
+
+          function Test-NuGetPackageAlreadyPublished {
+            param(
+              [string]$Id,
+              [string]$Version,
+              [string]$LocalPath
+            )
+            $idLower = $Id.ToLowerInvariant()
+            $versionLower = $Version.ToLowerInvariant()
+            $url = "https://api.nuget.org/v3-flatcontainer/$idLower/$versionLower/$idLower.$versionLower.nupkg"
+            $tempFile = Join-Path ([System.IO.Path]::GetTempPath()) ('webbotauth-resume-' + [Guid]::NewGuid().ToString('N') + '.nupkg')
+            try {
+              try {
+                Invoke-WebRequest -Uri $url -OutFile $tempFile -ErrorAction Stop
+              }
+              catch {
+                $statusCode = $null
+                if ($null -ne $_.Exception.Response) {
+                  try { $statusCode = [int]$_.Exception.Response.StatusCode } catch { $statusCode = $null }
+                }
+                if ($statusCode -eq 404) { return $false }
+                throw "NuGet flatcontainer check failed for $Id $Version (HTTP $statusCode): $($_.Exception.Message)"
+              }
+              if (-not (Test-Path -LiteralPath $tempFile -PathType Leaf)) {
+                throw "NuGet flatcontainer response for $Id $Version did not produce a package file."
+              }
+              $comparison = Compare-NuGetPackageContent -RemotePath $tempFile -LocalPath $LocalPath
+              if (-not $comparison.Identical) {
+                throw "NuGet already has $Id $Version with different package contents (excluding .signature.p7s): $($comparison.Reason); refusing to push or skip."
+              }
+              Write-Host "NuGet already has $Id $Version with identical package contents (excluding .signature.p7s; $($comparison.Reason)); skipping push."
+              return $true
+            }
+            finally {
+              if (Test-Path -LiteralPath $tempFile) {
+                Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue
+              }
+            }
+          }
+
+          # Push each .nupkg with --no-symbols unless NuGet already has identical package contents.
+          # NuGet repository signing adds .signature.p7s, so compare zip entry names and bytes excluding that file.
+          # Never use --skip-duplicate: differing remote contents or push errors fail the job visibly.
+          foreach ($package in $packages) {
+            $identity = Get-PackageIdentityFromFile -File $package
+            if (Test-NuGetPackageAlreadyPublished -Id $identity.Id -Version $identity.Version -LocalPath $package.FullName) {
+              continue
+            }
+            dotnet nuget push $package.FullName --api-key $key --source $source --no-symbols
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          # Do not skip .snupkg: push each symbol package and let errors fail the job.
+          foreach ($symbol in $symbols) {
+            dotnet nuget push $symbol.FullName --api-key $key --source $source
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
@@ -227,7 +382,7 @@ jobs:
           cat SHA256SUMS.txt
       - name: Generate release notes from CHANGELOG
         run: python3 scripts/changelog-notes.py "$VERSION" --output release-notes.md
-      - name: Create or update GitHub Release
+      - name: Create or update draft GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -238,8 +393,9 @@ jobs:
           assets=(artifacts/*.nupkg artifacts/*.snupkg artifacts/sbom/*.cdx.json artifacts/SHA256SUMS.txt)
           pre=(); [[ "$TAG" == *-* ]] && pre=(--prerelease)
           if [ "$exists" = 1 ]; then
+            # Keep the existing release's draft/published state; the owner publishes the draft manually.
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}"
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}" "${assets[@]}"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}" "${assets[@]}"
           fi

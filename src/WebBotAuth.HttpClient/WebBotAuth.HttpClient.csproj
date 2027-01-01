@@ -19,7 +19,7 @@
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
     <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
-    <None Include="..\..\LICENSE-COMMUNITY.md" Pack="true" PackagePath="licenses/" Visible="false" />
+    <None Include="..\..\LICENSE-SMALL-BUSINESS.md" Pack="true" PackagePath="licenses/" Visible="false" />
     <None Include="..\..\LICENSE-COMMERCIAL.md" Pack="true" PackagePath="licenses/" Visible="false" />
     <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
     <None Include="..\..\icon.png" Pack="true" PackagePath="\" Visible="false" />

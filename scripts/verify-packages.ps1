@@ -34,6 +34,23 @@ function Get-ManifestRelativePath {
     return $relative.Replace('\', '/')
 }
 
+function Read-ZipEntryText {
+    param([System.IO.Compression.ZipArchiveEntry]$Entry)
+    $stream = $Entry.Open()
+    try {
+        $reader = New-Object System.IO.StreamReader($stream)
+        try {
+            return $reader.ReadToEnd()
+        }
+        finally {
+            $reader.Dispose()
+        }
+    }
+    finally {
+        $stream.Dispose()
+    }
+}
+
 # Single source of truth for package ids, projects, assemblies and target frameworks.
 $manifestPath = Join-Path (Join-Path $root 'eng') 'packages.json'
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
@@ -145,13 +162,36 @@ if ($listedProjects.Count -ne $discovered.Count) {
     throw "Package manifest $manifestPath lists project(s) not found in src/*/*.csproj."
 }
 
+$propsPath = Join-Path $root 'Directory.Build.props'
+if (-not (Test-Path -LiteralPath $propsPath -PathType Leaf)) {
+    throw "Directory.Build.props not found: $propsPath"
+}
+$propsXml = New-Object System.Xml.XmlDocument
+try {
+    $propsXml.Load($propsPath)
+}
+catch {
+    throw "Unable to read Directory.Build.props: $($_.Exception.Message)"
+}
+$expectedVersion = Get-CsprojProperty -Project $propsXml -Name 'VersionPrefix'
+if ([string]::IsNullOrWhiteSpace($expectedVersion)) {
+    throw "VersionPrefix not found in Directory.Build.props."
+}
+
 $expectedRootAssets = @(
     'LICENSE.md',
-    'licenses/LICENSE-COMMUNITY.md',
+    'licenses/LICENSE-SMALL-BUSINESS.md',
     'licenses/LICENSE-COMMERCIAL.md',
     'README.md',
     'icon.png',
     'THIRD-PARTY-NOTICES.md'
+)
+$forbiddenAssets = @(
+    'LICENSE-COMMUNITY.md',
+    'licenses/LICENSE-COMMUNITY.md',
+    'licenses/LICENSE.md',
+    'LICENSE-SMALL-BUSINESS.md',
+    'LICENSE-COMMERCIAL.md'
 )
 
 try {
@@ -167,10 +207,10 @@ catch {
 }
 
 foreach ($package in $packages) {
-    $idPattern = '^' + [regex]::Escape($package.id) + '\.\d[^\\/]*\.nupkg$'
+    $idPattern = '^' + [regex]::Escape($package.id) + '\.' + [regex]::Escape($expectedVersion) + '\.nupkg$'
     $candidates = @(Get-ChildItem -LiteralPath $directory -File | Where-Object { $_.Name -match $idPattern })
     if ($candidates.Count -eq 0) {
-        throw "Missing package for $($package.id) in $directory."
+        throw "Missing package for $($package.id) version $expectedVersion in $directory (expected $($package.id).$expectedVersion.nupkg)."
     }
 
     $file = $candidates | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -201,6 +241,22 @@ foreach ($package in $packages) {
             throw "Package $($package.id) is missing expected files: $($missing -join ', ')"
         }
 
+        $presentForbidden = @($entries | Where-Object { $forbiddenAssets -contains $_ -or $_ -match '(?i)community' })
+        if ($presentForbidden.Count -gt 0) {
+            throw "Package $($package.id) contains forbidden legacy or misplaced license files: $($presentForbidden -join ', ')"
+        }
+
+        $licenseEntry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -eq 'LICENSE.md' } | Select-Object -First 1
+        $readmeEntry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -eq 'README.md' } | Select-Object -First 1
+        $licenseContent = Read-ZipEntryText -Entry $licenseEntry
+        $readmeContent = Read-ZipEntryText -Entry $readmeEntry
+        if ($licenseContent -notmatch 'Small Business' -or $readmeContent -notmatch 'Small Business') {
+            throw "Package $($package.id) LICENSE.md/README.md must describe the Small Business License model."
+        }
+        if ($licenseContent -match 'LICENSE-COMMUNITY|LICENSE-COMMUNITY\.md' -or $readmeContent -match '\]\([^)]*LICENSE-COMMUNITY') {
+            throw "Package $($package.id) LICENSE.md/README.md still references the retired LICENSE-COMMUNITY.md license file."
+        }
+
         $unexpected = $entries | Where-Object {
             $_ -match '\.(user|suo|binlog)$' -or
             $_ -match '(^|/)(obj|bin|TestResults)/' -or
@@ -215,8 +271,7 @@ foreach ($package in $packages) {
 
         $nuspec = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
         if ($null -eq $nuspec) { throw "Package $($package.id) has no .nuspec." }
-        $reader = New-Object System.IO.StreamReader($nuspec.Open())
-        try { $nuspecText = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        $nuspecText = Read-ZipEntryText -Entry $nuspec
         if ($nuspecText -notmatch '<license type="file">LICENSE\.md</license>') {
             throw "Package $($package.id) nuspec does not declare LICENSE.md as license file."
         }
@@ -280,7 +335,7 @@ foreach ($package in $packages) {
             $symbolZip.Dispose()
         }
 
-        Write-Host "OK $($package.id): $($entries.Count) files, license/readme/XML/symbols verified."
+        Write-Host "OK $($package.id) $expectedVersion`: $($entries.Count) files, Small Business/Commercial license assets, readme/XML/symbols verified."
     }
     finally {
         $zip.Dispose()

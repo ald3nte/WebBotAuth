@@ -147,7 +147,7 @@ Call `await SelfTestAsync(signer)` during startup (for example in the signer fac
 
 ## 4. Azure Key Vault — implementation notes
 
-> **Outline only** — not compiled in this repository. No Azure SDK package is referenced in 1.1.0; the KMS sample is deferred to 1.2.0. These notes describe the required shape so you can implement and test the adapter in your own solution.
+> **Outline only** — not compiled in this repository. No Azure SDK package is referenced in 1.2.0; the KMS sample is deferred to a future release (1.2.0 is the licensing-model release). These notes describe the required shape so you can implement and test the adapter in your own solution.
 
 Azure Key Vault signs a **digest** — it does not hash content as part of signature creation. Hash the signature base locally (SHA-256 for `ES256`, SHA-384 for `ES384`, SHA-512 for `PS512`, SHA-256 for `RS256`), call `SignAsync` with that digest, and return the Key Vault signature bytes unchanged: Key Vault returns IEEE P1363 `r||s` for ECDSA (64 bytes for P-256, 96 bytes for P-384), so there is **no** DER→P1363 conversion step.
 
@@ -190,7 +190,7 @@ public sealed class AzureKeyVaultP256Signer : IWebBotAuthAsyncSigner
 
 ## 5. AWS KMS — implementation notes
 
-> **Outline only** — not compiled in this repository. No AWS SDK package is referenced in 1.1.0; the KMS sample is deferred to 1.2.0.
+> **Outline only** — not compiled in this repository. No AWS SDK package is referenced in 1.2.0; the KMS sample is deferred to a future release (1.2.0 is the licensing-model release).
 
 ### EC and RSA: hash locally, send `MessageType=DIGEST`
 
@@ -333,19 +333,19 @@ Never select `ED25519_PH_SHA_512`: it produces a prehash Ed25519 signature that 
 
 ## 6. Directory proofs and KMS-only agents
 
-There is a gap in 1.1.0: **request signing works with a KMS key, but the built-in directory endpoint cannot sign its possession proofs with `IWebBotAuthAsyncSigner`.**
+There is a gap in 1.2.0: **request signing works with a KMS key, but the built-in directory endpoint cannot sign its possession proofs with `IWebBotAuthAsyncSigner`.**
 
 - Request signing accepts an async signer through `WebBotAuthSigningHandlerOptions.Signer` and `WebBotAuthSigner.SignRequestAsync`.
 - `WebBotAuthDirectoryEndpoint` requires private JWK `SigningKeys` with `D` present (`WebBotAuthDirectoryEndpoint.cs:17-18`, validated at `:47-50`) and signs each proof synchronously with `HttpSignatureCrypto.SignSignatureBase` using that private key (`:159-167`).
 
 A KMS-only agent therefore **cannot serve a proof-signed directory** with the built-in endpoint, and the built-in endpoint only publishes keys listed in `SigningKeys` (each with its own proof). Your options are:
 
-1. **Split key (recommended for 1.1.0):** keep a second, in-process private key for the directory proof and sign requests with the KMS key. Note two constraints:
+1. **Split key (recommended for 1.2.0):** keep a second, in-process private key for the directory proof and sign requests with the KMS key. Note two constraints:
    - If you use the built-in `WebBotAuthDirectoryEndpoint` with `SigningKeys = new[] { proofKey }`, the directory publishes only the in-process proof key, so the KMS public key is not in that directory. Either sign requests with the in-process key as well (the KMS key is then unused for Web Bot Auth), or serve a directory that publishes both keys.
    - Under the default `WebBotAuthDirectorySignaturePolicy.ValidatePresent`, an unsigned or separately proven directory still lets the KMS key verify (with `DirectoryResponseSigned == false`). Under `RequireProofForUse`, only keys whose own thumbprint carries a valid proof are usable, so the KMS key needs its own proof — which brings you back to the async gap below or to option 2.
-2. **Hand-rolled directory endpoint (not recommended):** build the response yourself with `HttpSignatureMessage.CreateResponse`, `SignatureInput.Create` and `HttpSignatureBase.Create`, sign the proof base with your async KMS signer, and implement `Content-Digest`, `ETag`/`304`, CORS and proof parameters yourself. This is the only way in 1.1.0 to publish a KMS public key with a valid proof signed by that KMS key; it must track protocol changes and is easy to get subtly wrong.
+2. **Hand-rolled directory endpoint (not recommended):** build the response yourself with `HttpSignatureMessage.CreateResponse`, `SignatureInput.Create` and `HttpSignatureBase.Create`, sign the proof base with your async KMS signer, and implement `Content-Digest`, `ETag`/`304`, CORS and proof parameters yourself. This is the only way in 1.2.0 to publish a KMS public key with a valid proof signed by that KMS key; it must track protocol changes and is easy to get subtly wrong.
 
-In short: with the built-in endpoint, an agent whose **only** signing key is in KMS cannot produce a directory proof; under `RequireProofForUse` it is unusable. Async directory-proof signing (`IWebBotAuthAsyncSigner` for the directory endpoint) is tracked for 1.2.0 and is not part of 1.1.0. See [04 — Publish a signed key directory](04-publish-key-directory.md) for the directory format and proof rules.
+In short: with the built-in endpoint, an agent whose **only** signing key is in KMS cannot produce a directory proof; under `RequireProofForUse` it is unusable. Async directory-proof signing (`IWebBotAuthAsyncSigner` for the directory endpoint) is tracked for a future release and is not part of 1.2.0, which is the licensing-model release with no API or behavior changes. See [04 — Publish a signed key directory](04-publish-key-directory.md) for the directory format and proof rules.
 
 ## 7. Operational guidance
 

@@ -1,10 +1,12 @@
 # WebBotAuth Contributor License Agreement (Individual)
 
+Version: 2027-01-01
+
 By submitting a contribution (code, documentation or other material) to WebBotAuth, you ("Contributor") agree to the following terms:
 
 1. **Copyright ownership.** You retain copyright ownership of your contribution.
 
-2. **License grant.** You grant CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742 (the "Project Owner"), and its successors and assigns a perpetual, worldwide, non-exclusive, royalty-free, irrevocable, transferable and sublicensable copyright license (with the right to sublicense through multiple tiers) to reproduce, modify, adapt, prepare derivative works of, combine with other works, publicly display, publicly communicate, distribute, make available, commercially exploit and otherwise use your contribution as part of WebBotAuth under the WebBotAuth Community License, the WebBotAuth Commercial License and any future versions of them.
+2. **License grant.** You grant CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742 (the "Project Owner"), and its successors and assigns a perpetual, worldwide, non-exclusive, royalty-free, irrevocable, transferable and sublicensable copyright license (with the right to sublicense through multiple tiers) to reproduce, modify, adapt, prepare derivative works of, combine with other works, publicly display, publicly communicate, distribute, make available, commercially exploit and otherwise use your contribution as part of WebBotAuth under the WebBotAuth Small Business License, the WebBotAuth Commercial License and any future versions of them.
 
 3. **Patent license.** To the extent your contribution includes patent rights that you own or control and that are necessarily infringed by your contribution alone or by its combination with WebBotAuth as submitted, you grant the Project Owner and its successors and assigns a perpetual, worldwide, non-exclusive, royalty-free, irrevocable patent license to make, have made, use, offer to sell, sell, import and otherwise transfer your contribution as part of WebBotAuth. This patent license terminates automatically as to any patent claim if the Contributor initiates a patent infringement claim alleging that WebBotAuth or a contribution incorporated into WebBotAuth infringes that patent claim.
 

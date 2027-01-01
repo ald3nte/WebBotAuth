@@ -90,6 +90,18 @@ DOCS: dict[str, DocSpec] = {
             r"\bVersion\s+(\d{4}-\d{2}-\d{2})",
         ),
     ),
+    "small-business-license": DocSpec(
+        "LICENSE-SMALL-BUSINESS.md",
+        "LICENSE-SMALL-BUSINESS.md",
+        "licenseVersion",
+        (
+            r"(?im)^\s*License\s+version:\s*(\d{4}-\d{2}-\d{2})\s*$",
+            r"\bVersion\s+(\d{4}-\d{2}-\d{2})",
+        ),
+    ),
+    # Retired in the 1.2.0 licensing model (replaced by the Small Business License).
+    # Kept only so historical manifest entries and archive files remain valid and
+    # hash-checked; never snapshotted, required or drift-checked.
     "community-license": DocSpec(
         "LICENSE-COMMUNITY.md",
         "LICENSE-COMMUNITY.md",
@@ -111,6 +123,12 @@ DOCS: dict[str, DocSpec] = {
         ),
     ),
 }
+
+RETIRED_DOCS = frozenset({"community-license"})
+
+
+def active_docs() -> list[str]:
+    return [doc for doc in DOCS if doc not in RETIRED_DOCS]
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -302,10 +320,14 @@ def snapshot(
         selected: list[str] = []
         for raw_doc in docs:
             key = resolve_doc_arg(raw_doc)
+            if key in RETIRED_DOCS:
+                raise ArchiveError(
+                    f"doc {key!r} is retired (source file removed) and cannot be snapshotted"
+                )
             if key not in selected:
                 selected.append(key)
     else:
-        selected = list(DOCS)
+        selected = active_docs()
     if not selected:
         raise ArchiveError("no documents selected")
 
@@ -488,7 +510,37 @@ def verify(root: Path, archive: Path) -> list[tuple[str, str, str]]:
                 )
             )
 
+    small_business_versions = versions_by_doc.get("small-business-license", [])
+    if not small_business_versions:
+        findings.append(
+            ("ARCHIVE-CURRENT", "small-business-license", "no archive snapshot for small-business-license")
+        )
+    else:
+        latest_small = max(small_business_versions)
+        config_license_version = cfg["licenseVersion"]
+        if latest_small != config_license_version:
+            findings.append(
+                (
+                    "ARCHIVE-CURRENT",
+                    "small-business-license",
+                    f"latest archived version {latest_small} does not match config licenseVersion {config_license_version}",
+                )
+            )
+        if ("small-business-license", config_license_version) not in seen:
+            findings.append(
+                (
+                    "ARCHIVE-CURRENT",
+                    "small-business-license",
+                    f"no archive entry for config licenseVersion {config_license_version}",
+                )
+            )
+
     for doc, spec in DOCS.items():
+        if doc in RETIRED_DOCS:
+            # Retired docs have no current source file and are never required or
+            # drift-checked; any historical manifest entries were already validated
+            # and hash-checked above.
+            continue
         source = root / spec.source
         versions = versions_by_doc.get(doc, [])
         if not versions:
@@ -551,54 +603,55 @@ def run_self_tests() -> int:
         tmp_path = Path(tmp)
         root = tmp_path / "repo"
         archive = tmp_path / "archive"
-        terms_bytes = b"<p>Version 2026-12-27 \xc2\xb7 Last updated: 2026-12-27</p>\n"
-        license_bytes = b"License version: 2026-12-27\nEffective date: 2026-12-27\n"
+        terms_bytes = b"<p>Version 2027-01-01 \xc2\xb7 Last updated: 2027-01-01</p>\n"
+        license_bytes = b"License version: 2027-01-01\nEffective date: 2027-01-01\n"
         docs = {
             "terms": terms_bytes,
             "commercial-license": license_bytes,
-            "privacy": b"<p>Last updated: 2026-12-28</p>\n",
-            "refunds": b"<p>Last updated: 2026-12-27</p>\n",
-            "commercial-license-summary": b"<h1>Commercial License summary</h1>\n",
-            "license-md": b"WebBotAuth Dual License\n",
-            "community-license": b"WebBotAuth Community License\n",
-            "cla": b"# Contributor License Agreement\n",
+            "small-business-license": b"License version: 2027-01-01\nEffective date: 2027-01-01\n",
+            "privacy": b"<p>Last updated: 2027-01-02</p>\n",
+            "refunds": b"<p>Last updated: 2027-01-01</p>\n",
+            "commercial-license-summary": b"<h1>Commercial License summary Version: 2027-01-01</h1>\n",
+            "license-md": b"WebBotAuth Dual License (Small Business / Commercial)\nLicense version: 2027-01-01\n",
+            "cla": b"# Contributor License Agreement\nLicense version: 2027-01-01\n",
         }
         cfg = {
-            "termsVersion": "2026-12-27",
-            "licenseVersion": "2026-12-27",
+            "termsVersion": "2027-01-01",
+            "licenseVersion": "2027-01-01",
             "termsHash": sha256_bytes(terms_bytes),
             "licenseHash": sha256_bytes(license_bytes),
         }
         _write_fixture(root, docs, cfg)
 
-        result = snapshot(root, archive, now="2026-12-30T00:00:00Z", source_commit="test-commit")
+        result = snapshot(root, archive, now="2027-01-02T00:00:00Z", source_commit="test-commit")
         manifest = load_manifest(archive)
         expect("snapshot archives all tracked docs", len(result["added"]) == 8 and len(result["unchanged"]) == 0)
         expect("manifest has all entries", len(manifest) == 8)
         expect("manifest entries use required fields", all(set(entry) == set(ENTRY_KEYS) for entry in manifest))
         expected_paths = {
-            "terms/2026-12-27/terms.html",
-            "commercial-license/2026-12-27/LICENSE-COMMERCIAL.md",
-            "privacy/2026-12-28/privacy.html",
-            "refunds/2026-12-27/refunds.html",
-            "commercial-license-summary/2026-12-27/commercial-license.html",
-            "license-md/2026-12-27/LICENSE.md",
-            "community-license/2026-12-27/LICENSE-COMMUNITY.md",
-            "cla/2026-12-27/CLA.md",
+            "terms/2027-01-01/terms.html",
+            "commercial-license/2027-01-01/LICENSE-COMMERCIAL.md",
+            "small-business-license/2027-01-01/LICENSE-SMALL-BUSINESS.md",
+            "privacy/2027-01-02/privacy.html",
+            "refunds/2027-01-01/refunds.html",
+            "commercial-license-summary/2027-01-01/commercial-license.html",
+            "license-md/2027-01-01/LICENSE.md",
+            "cla/2027-01-01/CLA.md",
         }
         expect("manifest layout paths match plan", {entry["path"] for entry in manifest} == expected_paths)
         expect("fresh snapshot verifies clean", verify(root, archive) == [])
+        expect("default snapshot excludes retired docs", not any(entry["doc"] == "community-license" for entry in manifest))
 
-        second = snapshot(root, archive, now="2026-12-30T00:01:00Z", source_commit="test-commit")
+        second = snapshot(root, archive, now="2027-01-02T00:01:00Z", source_commit="test-commit")
         expect("repeat snapshot is idempotent", len(second["added"]) == 0 and len(second["unchanged"]) == 8)
         expect("repeat snapshot does not duplicate manifest", len(load_manifest(archive)) == 8)
 
-        archived_terms = archive / "terms" / "2026-12-27" / "terms.html"
-        modified_terms = b"<p>Version 2026-12-27 \xc2\xb7 Last updated: 2026-12-27</p>\n<!-- edited -->"
+        archived_terms = archive / "terms" / "2027-01-01" / "terms.html"
+        modified_terms = b"<p>Version 2027-01-01 \xc2\xb7 Last updated: 2027-01-01</p>\n<!-- edited -->"
         (root / "site" / "terms.html").write_bytes(modified_terms)
         refused = False
         try:
-            snapshot(root, archive, docs=["terms"], now="2026-12-30T00:02:00Z", source_commit="test-commit")
+            snapshot(root, archive, docs=["terms"], now="2027-01-02T00:02:00Z", source_commit="test-commit")
         except ImmutabilityError:
             refused = True
         expect("same version with different bytes is refused", refused)
@@ -608,7 +661,7 @@ def run_self_tests() -> int:
         (root / "site" / "terms.html").write_bytes(terms_bytes)
         expect("restored current doc verifies clean", verify(root, archive) == [])
 
-        archived_privacy = archive / "privacy" / "2026-12-28" / "privacy.html"
+        archived_privacy = archive / "privacy" / "2027-01-02" / "privacy.html"
         archived_privacy.write_bytes(archived_privacy.read_bytes() + b"tamper")
         expect("tampered archive file fails verify", any(rule == "ARCHIVE-HASH-MISMATCH" for rule, _, _ in verify(root, archive)))
         archived_privacy.write_bytes(docs["privacy"])
@@ -624,22 +677,22 @@ def run_self_tests() -> int:
         config_path = root / "site" / "assets" / "config.js"
         config_path.write_text(_config_text(cfg["termsVersion"], cfg["licenseVersion"], "0" * 64, cfg["licenseHash"]), encoding="utf-8")
         expect("config hash mismatch fails verify", any(rule == "ARCHIVE-CURRENT" for rule, _, _ in verify(root, archive)))
-        config_path.write_text(_config_text("2026-12-28", cfg["licenseVersion"], cfg["termsHash"], cfg["licenseHash"]), encoding="utf-8")
+        config_path.write_text(_config_text("2027-01-02", cfg["licenseVersion"], cfg["termsHash"], cfg["licenseHash"]), encoding="utf-8")
         expect("config version mismatch fails verify", any(rule == "ARCHIVE-CURRENT" for rule, _, _ in verify(root, archive)))
         config_path.write_text(_config_text(cfg["termsVersion"], cfg["licenseVersion"], cfg["termsHash"], cfg["licenseHash"]), encoding="utf-8")
 
-        new_terms = b"<p>Version 2026-12-28 \xc2\xb7 Last updated: 2026-12-28</p>\n"
+        new_terms = b"<p>Version 2027-01-02 \xc2\xb7 Last updated: 2027-01-02</p>\n"
         (root / "site" / "terms.html").write_bytes(new_terms)
         new_terms_hash = sha256_bytes(new_terms)
-        config_path.write_text(_config_text("2026-12-28", cfg["licenseVersion"], new_terms_hash, cfg["licenseHash"]), encoding="utf-8")
-        added = snapshot(root, archive, docs=["terms"], now="2026-12-30T00:03:00Z", source_commit="test-commit")
+        config_path.write_text(_config_text("2027-01-02", cfg["licenseVersion"], new_terms_hash, cfg["licenseHash"]), encoding="utf-8")
+        added = snapshot(root, archive, docs=["terms"], now="2027-01-02T00:03:00Z", source_commit="test-commit")
         manifest = load_manifest(archive)
         terms_entries = sorted((entry for entry in manifest if entry["doc"] == "terms"), key=lambda e: e["version"])
         expect("new version appends an entry", len(added["added"]) == 1 and len(terms_entries) == 2)
         expect(
             "older entry gets supersededBy",
-            terms_entries[0]["version"] == "2026-12-27"
-            and terms_entries[0]["supersededBy"] == "2026-12-28"
+            terms_entries[0]["version"] == "2027-01-01"
+            and terms_entries[0]["supersededBy"] == "2027-01-02"
             and terms_entries[1]["supersededBy"] is None,
         )
         expect("old archived bytes remain immutable", archived_terms.read_bytes() == terms_bytes)
@@ -650,6 +703,72 @@ def run_self_tests() -> int:
         manifest_path(archive).write_text(json.dumps(traversal, indent=2) + "\n", encoding="utf-8")
         expect("manifest path traversal fails verify", any(rule == "ARCHIVE-MANIFEST" for rule, _, _ in verify(root, archive)))
         write_manifest(archive, manifest)
+
+        # Retired community-license entries remain valid and hash-checked without a current source file.
+        legacy_rel = "community-license/2026-12-27/LICENSE-COMMUNITY.md"
+        legacy_bytes = b"WebBotAuth Community License\nLicense version: 2026-12-27\n"
+        legacy_path = archive / legacy_rel
+        legacy_path.parent.mkdir(parents=True, exist_ok=True)
+        legacy_path.write_bytes(legacy_bytes)
+        legacy_entry = {
+            "doc": "community-license",
+            "version": "2026-12-27",
+            "path": legacy_rel,
+            "sha256": sha256_bytes(legacy_bytes),
+            "archivedAt": "2027-01-02T00:00:00Z",
+            "sourceCommit": "test-commit",
+            "supersededBy": None,
+        }
+        write_manifest(archive, load_manifest(archive) + [legacy_entry])
+        expect("legacy retired entry verifies clean without source file", verify(root, archive) == [])
+        legacy_path.write_bytes(legacy_bytes + b"tamper")
+        expect(
+            "tampered legacy retired entry fails hash check",
+            any(rule == "ARCHIVE-HASH-MISMATCH" for rule, _, _ in verify(root, archive)),
+        )
+        legacy_path.write_bytes(legacy_bytes)
+        expect("restored legacy entry verifies clean", verify(root, archive) == [])
+
+        legacy_rel2 = "community-license/2026-12-28/LICENSE-COMMUNITY.md"
+        legacy_bytes2 = b"WebBotAuth Community License\nLicense version: 2026-12-28\n"
+        legacy_path2 = archive / legacy_rel2
+        legacy_path2.parent.mkdir(parents=True, exist_ok=True)
+        legacy_path2.write_bytes(legacy_bytes2)
+        legacy_entry2 = {
+            **legacy_entry,
+            "version": "2026-12-28",
+            "path": legacy_rel2,
+            "sha256": sha256_bytes(legacy_bytes2),
+        }
+        write_manifest(archive, load_manifest(archive) + [legacy_entry2])
+        expect(
+            "retired supersededBy mismatch is reported",
+            any(
+                rule == "ARCHIVE-MANIFEST" and loc == "community-license/2026-12-27"
+                for rule, loc, _ in verify(root, archive)
+            ),
+        )
+        snapshot(root, archive, docs=["terms"], now="2027-01-02T00:04:00Z", source_commit="test-commit")
+        legacy_entries = sorted(
+            (entry for entry in load_manifest(archive) if entry["doc"] == "community-license"),
+            key=lambda e: e["version"],
+        )
+        expect(
+            "supersededBy logic includes retired docs",
+            len(legacy_entries) == 2
+            and legacy_entries[0]["supersededBy"] == "2026-12-28"
+            and legacy_entries[1]["supersededBy"] is None,
+        )
+        expect("verify clean after retired supersededBy refresh", verify(root, archive) == [])
+
+        refused_retired = False
+        try:
+            snapshot(root, archive, docs=["community-license"], now="2027-01-02T00:05:00Z", source_commit="test-commit")
+        except ArchiveError:
+            refused_retired = True
+        expect("explicit snapshot of retired doc is refused", refused_retired)
+        default_again = snapshot(root, archive, now="2027-01-02T00:06:00Z", source_commit="test-commit")
+        expect("default snapshot excludes retired docs", len(default_again["added"]) == 0)
 
         missing = verify(root, tmp_path / "empty-archive")
         expect("missing manifest fails verify", any(rule == "ARCHIVE-MANIFEST" for rule, _, _ in missing))

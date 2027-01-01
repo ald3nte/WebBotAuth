@@ -10,7 +10,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Authors>WebBotAuth Contributors</Authors>
     <Product>WebBotAuth</Product>
-    <VersionPrefix>1.1.0</VersionPrefix>
+    <VersionPrefix>1.2.0</VersionPrefix>
     <PublicApiAnalyzersVersion>5.6.0</PublicApiAnalyzersVersion>
     <WebBotAuthPackageValidationBaseline>1.1.0</WebBotAuthPackageValidationBaseline>
     <PackageTags>webbotauth;http-message-signatures;rfc9421;jwks;bots;security;aspnetcore;httpclient</PackageTags>
@@ -22,7 +22,7 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Description>Web Bot Auth (RFC 9421 profile) for .NET: sign and verify bot HTTP requests with JWKS key discovery.</Description>
-    <Copyright>Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI</Copyright>
+    <Copyright>Copyright (c) 2026-2027 CODE BLINDERS DAWID ALEJSKI</Copyright>
     <RepositoryUrl>https://github.com/ald3nte/WebBotAuth</RepositoryUrl>
     <PackageProjectUrl>https://webbotauth.codeblinders.dev</PackageProjectUrl>
   </PropertyGroup>

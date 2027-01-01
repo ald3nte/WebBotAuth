@@ -15,8 +15,8 @@ export const BASE_ENV = {
   SUPPORT_EMAIL: "support@codeblinders.dev",
   MAIL_FROM: "WebBotAuth <sales@codeblinders.dev>",
   PUBLIC_SITE_URL: "https://webbotauth.codeblinders.dev",
-  TERMS_VERSION: "2026-12-27",
-  LICENSE_VERSION: "2026-12-27",
+  TERMS_VERSION: "2027-01-01",
+  LICENSE_VERSION: "2027-01-01",
 };
 
 export function signBody(body, ts, secret = TEST_WEBHOOK_SECRET) {
@@ -51,8 +51,8 @@ export function makeTransaction(overrides = {}) {
       ends_at: "2027-12-30T00:00:00.000Z",
     },
     custom_data: {
-      terms_version: "2026-12-27",
-      license_version: "2026-12-27",
+      terms_version: "2027-01-01",
+      license_version: "2027-01-01",
       terms_hash: "a".repeat(64),
       license_hash: "b".repeat(64),
       accepted_at: "2026-12-30T11:59:00.000Z",

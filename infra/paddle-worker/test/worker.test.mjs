@@ -78,8 +78,8 @@ test("certificate data and rendering include accepted order and license details"
     licenseId: "WBA-2026-0001",
     issuedAt: "2026-12-28T10:00:00.000Z",
     customData: {
-      terms_version: "2026-12-27",
-      license_version: "2026-12-27",
+      terms_version: "2027-01-01",
+      license_version: "2027-01-01",
       checkout_reference: "ref-123",
       accepted_at: "2026-12-28T09:59:00.000Z",
     },
@@ -99,11 +99,23 @@ test("certificate data and rendering include accepted order and license details"
   assert.match(text, /Term:\s+2026-12-28 to 2027-12-27 \(12 months\)/);
   assert.match(text, /Purchase reference: txn_01test/);
   assert.match(text, /VAT ID:\s+PL7773396742/);
+  assert.match(text, /Terms version:\s+2027-01-01/);
+  assert.match(text, /License version:\s+2027-01-01/);
+  assert.match(text, /License scope:\s+Commercial License/);
+  assert.match(text, /USD 1,000,000 Annual Gross\s+Revenue/);
+  assert.match(text, /Small Business License is self-certified/);
+  assert.match(text, /Pricing\/licenses:\s+https:\/\/webbotauth\.codeblinders\.dev\/pricing\.html/);
+  assert.doesNotMatch(text, /Community License/);
 
   const html = renderCertificateHtml(data);
   assert.match(html, /WBA-2026-0001/);
   assert.match(html, /ACME &lt;Sp\. z o\.o\.&gt;/);
   assert.match(html, /2027-12-27/);
+  assert.match(html, /2027-01-01/);
+  assert.match(html, /USD 1,000,000 Annual Gross Revenue/);
+  assert.match(html, /Small Business License is self-certified/);
+  assert.match(html, /https:\/\/webbotauth\.codeblinders\.dev\/pricing\.html/);
+  assert.doesNotMatch(html, /Community License/);
   assert.doesNotMatch(html, /ACME <Sp/);
   assert.equal(escapeHtml("<a href=\"x\">&'"), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
 });
@@ -121,8 +133,8 @@ test("license email clearly highlights the License ID and explains how to use it
     term_end: "2027-12-27",
     invoice_number: "169599-10005",
     paddle_transaction_id: "txn_01test",
-    terms_version: "2026-12-27",
-    license_version: "2026-12-27",
+    terms_version: "2027-01-01",
+    license_version: "2027-01-01",
   };
   const managementHtml = '<div id="manage">Manage your subscription</div>';
   const managementText = "Manage your subscription: https://example.test/manage";
@@ -140,6 +152,10 @@ test("license email clearly highlights the License ID and explains how to use it
   assert.match(html, /ACME &lt;Sp\. z o\.o\.&gt;/);
   assert.match(html, /Manage your subscription/);
   assert.match(html, /2026-12-28 to 2027-12-27/);
+  assert.match(html, /2027-01-01 \/ 2027-01-01/);
+  assert.match(html, /USD 1,000,000 Annual Gross Revenue/);
+  assert.match(html, /https:\/\/webbotauth\.codeblinders\.dev\/pricing\.html/);
+  assert.doesNotMatch(html, /Community License/);
 
   const text = renderLicenseEmailText(license, managementText, {
     PUBLIC_SITE_URL: "https://webbotauth.codeblinders.dev",
@@ -152,6 +168,11 @@ test("license email clearly highlights the License ID and explains how to use it
   assert.match(text, /does not validate or enforce/);
   assert.match(text, /options\.LicenseId = "WBA-2026-0001";/);
   assert.match(text, /Manage your subscription: https:\/\/example\.test\/manage/);
+  assert.match(text, /Terms \/ License:\s+2027-01-01 \/ 2027-01-01/);
+  assert.match(text, /License scope:\s+Commercial License/);
+  assert.match(text, /USD 1,000,000 Annual Gross Revenue/);
+  assert.match(text, /Pricing\/licenses:\s+https:\/\/webbotauth\.codeblinders\.dev\/pricing\.html/);
+  assert.doesNotMatch(text, /Community License/);
 });
 
 test("toBase64Utf8 round-trips Polish characters", () => {

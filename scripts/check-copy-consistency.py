@@ -51,8 +51,8 @@ LEGAL_SITE_PAGES = {
 }
 LEGAL_INPUT_FILES = [
     "LICENSE.md",
+    "LICENSE-SMALL-BUSINESS.md",
     "LICENSE-COMMERCIAL.md",
-    "LICENSE-COMMUNITY.md",
     "site/terms.html",
     "site/privacy.html",
     "site/refunds.html",
@@ -71,6 +71,10 @@ REQUIRED_FILES = [
     "README.md",
     "SUPPORT.md",
     "SECURITY.md",
+    "LICENSE.md",
+    "LICENSE-SMALL-BUSINESS.md",
+    "LICENSE-COMMERCIAL.md",
+    "CLA.md",
     "docs/FAQ.md",
     "docs/guides/01-quickstart.md",
     "docs/guides/10-security-model-and-compatibility.md",
@@ -100,6 +104,20 @@ TFM_REQUIRED_FILES = [
     "site/index.html",
     "docs/FAQ.md",
     "site/faq.html",
+]
+LICENSE_MODEL_REQUIRED_FILES = [
+    "README.md",
+    "docs/FAQ.md",
+    "site/pricing.html",
+    "site/faq.html",
+    "site/commercial-license.html",
+    "LICENSE.md",
+    "LICENSE-SMALL-BUSINESS.md",
+    "LICENSE-COMMERCIAL.md",
+]
+LICENSE_MODEL_PRICING_FILES = [
+    "README.md",
+    "site/pricing.html",
 ]
 
 
@@ -352,6 +370,168 @@ def scan_versions(text: str, expected: str) -> list[tuple[str, int, str]]:
     return found
 
 
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def normalize_copy_text(text: str) -> str:
+    """Strip HTML tags and decode entities for content-presence rules."""
+    return re.sub(r"\s+", " ", HTML_TAG_RE.sub(" ", html_module.unescape(text)))
+
+
+def scan_license_model_requirements(text: str) -> list[tuple[str, int, str]]:
+    """Require the 1.2.0 Small Business / Commercial model terms in copy and license docs."""
+    plain = normalize_copy_text(text)
+    found: list[tuple[str, int, str]] = []
+    checks = (
+        ("Small Business", r"Small\s+Business\b"),
+        ("the USD 1,000,000 threshold", r"(?:USD\s*\$?\s*|\$\s*)1,000,000\b"),
+        ("Annual Gross Revenue", r"Annual\s+Gross\s+Revenue\b"),
+        ("Affiliates", r"\bAffiliates?\b"),
+    )
+    for label, pattern in checks:
+        if not re.search(pattern, plain, re.I):
+            found.append(("LICENSE-MODEL", 0, f"must mention {label} in the Small Business / Commercial license model"))
+    return found
+
+
+SMALL_BUSINESS_FREE_RE = re.compile(
+    r"Small\s+Business[\s\S]{0,300}?\bFree\b|\bFree\b[\s\S]{0,300}?Small\s+Business",
+    re.I,
+)
+COMMERCIAL_STANDARD_199_RE = re.compile(
+    r"(?:\$|USD)\s*199\s*(?:/|\bper\b)?\s*(?:year|yr)\b", re.I
+)
+PRICE_PER_LEGAL_ENTITY_RE = re.compile(r"per\s+(?:legal\s+entity|Licensed\s+Entity)\b", re.I)
+COMMERCIAL_ENTERPRISE_FROM_899_RE = re.compile(r"\bfrom\s*\$\s*899\b", re.I)
+
+
+def scan_pricing_model(text: str) -> list[tuple[str, int, str]]:
+    """Check the public pricing copy states Small Business free, Commercial Standard $199/year per legal entity and Enterprise from $899/year."""
+    plain = normalize_copy_text(text)
+    found: list[tuple[str, int, str]] = []
+    if not SMALL_BUSINESS_FREE_RE.search(plain):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must state that the Small Business License is free"))
+    if not re.search(r"Commercial\s+Standard\b", plain, re.I):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must name Commercial Standard"))
+    if not COMMERCIAL_STANDARD_199_RE.search(plain):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must state Commercial Standard is $199/year"))
+    if not PRICE_PER_LEGAL_ENTITY_RE.search(plain):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must state the price is per legal entity"))
+    if not re.search(r"Commercial\s+Enterprise\b", plain, re.I):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must name Commercial Enterprise"))
+    if not COMMERCIAL_ENTERPRISE_FROM_899_RE.search(plain):
+        found.append(("LICENSE-MODEL-PRICE", 0, "must state Commercial Enterprise is from $899/year"))
+    return found
+
+
+OLD_LICENSE_CLAIM_PATTERNS = [
+    re.compile(
+        r"\b(?:any\s+)?(?:business|commercial|organizational|organization|company|legal\s+entity|employer|client)"
+        r"(?:\s*(?:,|/|and|or)\s*(?:business|commercial|organizational|organization|company|legal\s+entity))*"
+        r"\s*(?:use\s+)?(?:requires?|needs?)\s+(?:a\s+)?(?:paid\s+)?Commercial\s+License\b",
+        re.I,
+    ),
+    re.compile(
+        r"\brequires?\s+(?:a\s+)?(?:paid\s+)?Commercial\s+License\s+(?:for\s+)?(?:any\s+)?"
+        r"(?:business|commercial|organizational|organization)(?:\s+use)?\b",
+        re.I,
+    ),
+    re.compile(
+        r"\bCommercial\s+License\s+is\s+required\s+for\s+(?:any\s+)?"
+        r"(?:business|commercial|organizational|organization)\s+use\b",
+        re.I,
+    ),
+]
+LICENSE_MODEL_QUALIFIER_RE = re.compile(
+    r"1,000,000|\bthreshold\b|\b30[-\s]?day\b|\b30\s+days\b|\bevaluat(?:ion|ing)\b|\babove\b|\bexceed(?:s|ed)?\b|\bcross(?:es|ing)?\b",
+    re.I,
+)
+
+
+def scan_old_license_claims(text: str) -> list[tuple[str, int, str]]:
+    """Flag blanket 'business/commercial use requires Commercial' claims from the retired model."""
+    found: list[tuple[str, int, str]] = []
+    for pattern in OLD_LICENSE_CLAIM_PATTERNS:
+        for match in pattern.finditer(text):
+            c_start, c_end = clause_bounds(text, match.start(), match.end())
+            if LICENSE_MODEL_QUALIFIER_RE.search(text[c_start:c_end]):
+                continue
+            found.append(
+                (
+                    "LICENSE-MODEL-OLD-CLAIM",
+                    match.start(),
+                    "blanket business/commercial use requires a Commercial License claim is outdated; qualify with the USD 1,000,000 Annual Gross Revenue threshold/30-day evaluation",
+                )
+            )
+    return found
+
+
+RETIRED_LICENSE_RE = re.compile(
+    r"LICENSE-COMMUNITY(?:\.md)?|Community\s+License|Community/Commercial", re.I
+)
+HISTORICAL_LICENSE_CONTEXT_RE = re.compile(
+    r"\b(?:version\s+scope|not\s+retroactively|retroactively|retired|former(?:ly)?|historical|superseded|"
+    r"earlier\s+versions?|older\s+versions?|previous\s+versions?|prior\s+versions?|"
+    r"1\.1\.0|applied\s+when\s+they\s+were\s+released|when\s+they\s+were\s+released|released\s+before\s+1\.2\.0)\b",
+    re.I,
+)
+
+
+def _license_retired_context(text: str, start: int, end: int) -> str:
+    before = text[:start]
+    blank = max(before.rfind("\n\n"), before.rfind("\r\n\r\n"))
+    context_start = blank + (2 if blank >= 0 and before[blank:blank + 2] == "\n\n" else 4) if blank >= 0 else max(0, start - 300)
+    after = text[end:]
+    next_blank = re.search(r"\r?\n\s*\r?\n", after)
+    context_end = end + next_blank.start() if next_blank else min(len(text), end + 300)
+    return text[context_start:context_end]
+
+
+def scan_retired_license(text: str) -> list[tuple[str, int, str]]:
+    """Ban the retired Community License name/file outside explicit historical version-scope notes."""
+    found: list[tuple[str, int, str]] = []
+    for match in RETIRED_LICENSE_RE.finditer(text):
+        context = _license_retired_context(text, match.start(), match.end())
+        if HISTORICAL_LICENSE_CONTEXT_RE.search(context):
+            continue
+        found.append(
+            (
+                "RETIRED-LICENSE",
+                match.start(),
+                f"retired Community License reference is not allowed in current public copy/legal docs/package references: {match.group(0)}",
+            )
+        )
+    return found
+
+
+def scan_readme_links(text: str) -> list[tuple[str, int, str]]:
+    """README repository-file Markdown links must be absolute for NuGet rendering."""
+    targets: list[tuple[int, str]] = list(extract_markdown_links(text))
+    for match in re.finditer(r"(?m)^\s*\[[^\]]+\]:\s*(\S+)", text):
+        raw = match.group(1).strip()
+        if raw.startswith("<"):
+            end = raw.find(">")
+            if end != -1:
+                raw = raw[1:end]
+        else:
+            raw = raw.split()[0] if raw.split() else ""
+        if raw:
+            targets.append((match.start(), raw))
+    found: list[tuple[str, int, str]] = []
+    for offset, target in targets:
+        low = target.lower()
+        if low.startswith(("http://", "https://", "mailto:", "tel:", "data:", "#")):
+            continue
+        found.append(
+            (
+                "README-ABSOLUTE-LINKS",
+                offset,
+                f"README Markdown link to a repository file must be an absolute https://github.com/ald3nte/WebBotAuth/... URL for NuGet rendering: {target}",
+            )
+        )
+    return found
+
+
 LICID_MENTION_RE = re.compile(r"LicenseId|License\s+ID|license\s+ID", re.I)
 LICID_BANNED_RE = re.compile(
     r"\boptional\b|\binformational\b|\bnot\s+required\b|\bpurely\s+informational\b",
@@ -423,9 +603,9 @@ HASH_RE = re.compile(r"^[0-9a-f]{64}$", re.I)
 VERSION_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TERMS_VERSION_LABEL_RE = re.compile(r"\bVersion\s+(\d{4}-\d{2}-\d{2})")
 LAST_UPDATED_RE = re.compile(r"(?i)Last\s+updated:\s*(\d{4}-\d{2}-\d{2})")
-COMMERCIAL_VERSION_LINE_RE = re.compile(r"(?im)^\s*License\s+version:\s*(\d{4}-\d{2}-\d{2})\s*$")
-COMMERCIAL_EFFECTIVE_LINE_RE = re.compile(r"(?im)^\s*Effective\s+date:\s*(\d{4}-\d{2}-\d{2})\s*$")
-COMMUNITY_VERSION_LINE_RE = re.compile(r"(?im)^\s*(?:License\s+)?version\s*:\s*(\d{4}-\d{2}-\d{2})\b")
+LICENSE_VERSION_LINE_RE = re.compile(r"(?im)^\s*(?:License\s+)?version\s*:\s*(\d{4}-\d{2}-\d{2})\s*$")
+LICENSE_EFFECTIVE_LINE_RE = re.compile(r"(?im)^\s*Effective\s+date:\s*(\d{4}-\d{2}-\d{2})\s*$")
+SUMMARY_VERSION_RE = re.compile(r"\bVersion\s*:?\s*(\d{4}-\d{2}-\d{2})\b")
 CHECKOUT_VERSION_RE = re.compile(
     r"(Terms(?:\s+of\s+Service)?|Commercial\s+License)[^0-9\n]{0,80}?(\d{4}-\d{2}-\d{2})",
     re.I,
@@ -453,18 +633,46 @@ def scan_terms_labels(text: str, expected: str) -> list[tuple[str, int, str]]:
     return found
 
 
-def scan_commercial_labels(text: str, expected: str) -> list[tuple[str, int, str]]:
+def scan_license_labels(
+    text: str,
+    expected: str,
+    source: str,
+    require_effective: bool = True,
+) -> list[tuple[str, int, str]]:
     found: list[tuple[str, int, str]] = []
-    for regex, label in (
-        (COMMERCIAL_VERSION_LINE_RE, "License version"),
-        (COMMERCIAL_EFFECTIVE_LINE_RE, "Effective date"),
-    ):
+    checks = [(LICENSE_VERSION_LINE_RE, "License version")]
+    if require_effective:
+        checks.append((LICENSE_EFFECTIVE_LINE_RE, "Effective date"))
+    for regex, label in checks:
         matches = list(regex.finditer(text))
         if not matches:
-            found.append(("LEGAL-LICENSE-LABEL", 0, f"LICENSE-COMMERCIAL.md has no '{label}:' line"))
+            found.append(("LEGAL-LICENSE-LABEL", 0, f"{source} has no '{label}:' line"))
         for match in matches:
             if match.group(1) != expected:
-                found.append(("LEGAL-LICENSE-LABEL", match.start(), f"LICENSE-COMMERCIAL.md '{label}:' does not match config.js licenseVersion"))
+                found.append(
+                    (
+                        "LEGAL-LICENSE-LABEL",
+                        match.start(),
+                        f"{source} '{label}:' does not match config.js licenseVersion",
+                    )
+                )
+    return found
+
+
+def scan_summary_version(text: str, expected: str) -> list[tuple[str, int, str]]:
+    matches = list(SUMMARY_VERSION_RE.finditer(text))
+    if not matches:
+        return [("LEGAL-SUMMARY-LABEL", 0, "site/commercial-license.html has no 'Version YYYY-MM-DD' label")]
+    found: list[tuple[str, int, str]] = []
+    for match in matches:
+        if match.group(1) != expected:
+            found.append(
+                (
+                    "LEGAL-SUMMARY-LABEL",
+                    match.start(),
+                    "site/commercial-license.html version label does not match config.js licenseVersion",
+                )
+            )
     return found
 
 
@@ -484,17 +692,6 @@ def scan_checkout_versions(text: str, terms_version: str, license_version: str) 
     return found
 
 
-def scan_community_version(text: str, expected: str) -> list[tuple[str, int, str]]:
-    matches = list(COMMUNITY_VERSION_LINE_RE.finditer(text))
-    if not matches:
-        return [("LEGAL-WARN-COMMUNITY", 0, "LICENSE-COMMUNITY.md has no version header (warn-only until the next legal revision)")]
-    found: list[tuple[str, int, str]] = []
-    for match in matches:
-        if match.group(1) != expected:
-            found.append(("LEGAL-VERSION-COMMUNITY", match.start(), "LICENSE-COMMUNITY.md version does not match config.js licenseVersion"))
-    return found
-
-
 def compare_legal_versions(cfg: dict[str, str], wrangler: dict[str, str]) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     if cfg["termsVersion"] != wrangler["TERMS_VERSION"]:
@@ -507,6 +704,7 @@ def compare_legal_versions(cfg: dict[str, str], wrangler: dict[str, str]) -> lis
 LEGAL_ARCHIVE_DOCS = (
     ("terms", "termsVersion", "termsHash", "site/terms.html"),
     ("commercial-license", "licenseVersion", "licenseHash", "LICENSE-COMMERCIAL.md"),
+    ("small-business-license", "licenseVersion", None, "LICENSE-SMALL-BUSINESS.md"),
 )
 
 
@@ -534,7 +732,6 @@ def check_archive_current(root: Path, archive: Path, cfg: dict[str, str]) -> lis
 
     for doc, version_key, hash_key, source_rel in LEGAL_ARCHIVE_DOCS:
         version = cfg[version_key]
-        expected_hash = cfg[hash_key].lower()
         matches = [
             entry
             for entry in manifest
@@ -557,18 +754,48 @@ def check_archive_current(root: Path, archive: Path, cfg: dict[str, str]) -> lis
             except ValueError:
                 findings.append(("LEGAL-ARCHIVE-MANIFEST", source_rel, f"archive path escapes archive root for {doc} {version}"))
                 continue
-            if sha != expected_hash:
-                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive SHA-256 for {doc} {version} does not match config.js {hash_key}"))
-                continue
             if not target.is_file():
                 findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive file is missing for {doc} {version}: {rel}"))
                 continue
             data = target.read_bytes()
-            if hashlib.sha256(data).hexdigest() != expected_hash:
-                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"archive file bytes do not match config.js {hash_key}: {rel}"))
+            actual_hash = hashlib.sha256(data).hexdigest()
+            if hash_key is not None:
+                expected_hash = cfg[hash_key].lower()
+                if sha != expected_hash:
+                    findings.append(
+                        (
+                            "LEGAL-ARCHIVE-CURRENT",
+                            source_rel,
+                            f"archive SHA-256 for {doc} {version} does not match config.js {hash_key}",
+                        )
+                    )
+                    continue
+                if actual_hash != expected_hash:
+                    findings.append(
+                        (
+                            "LEGAL-ARCHIVE-CURRENT",
+                            source_rel,
+                            f"archive file bytes do not match config.js {hash_key}: {rel}",
+                        )
+                    )
+                    continue
+            elif actual_hash != sha:
+                findings.append(
+                    (
+                        "LEGAL-ARCHIVE-CURRENT",
+                        source_rel,
+                        f"archive file bytes do not match manifest SHA-256 for {doc} {version}: {rel}",
+                    )
+                )
                 continue
             if source_bytes is None or source_bytes != data:
-                findings.append(("LEGAL-ARCHIVE-CURRENT", source_rel, f"current {source_rel} bytes differ from archive file {rel}"))
+                findings.append(
+                    (
+                        "LEGAL-ARCHIVE-CURRENT",
+                        source_rel,
+                        f"current {source_rel} is missing or differs from archive file {rel}",
+                    )
+                )
                 continue
     return findings
 
@@ -725,8 +952,9 @@ class Checker:
         if not csprojs:
             raise ConfigError("no src/**/*.csproj files found")
         for csproj in csprojs:
+            csproj_text = read_text(csproj)
             try:
-                tree = ET.fromstring(read_text(csproj))
+                tree = ET.fromstring(csproj_text)
             except ET.ParseError as exc:
                 raise ConfigError(f"cannot parse {self.rel(csproj)}: {exc}") from exc
             node = tree.find(".//TargetFrameworks")
@@ -736,6 +964,14 @@ class Checker:
             normalized = ";".join(part.strip() for part in value.split(";") if part.strip())
             if normalized != EXPECTED_TFM_STRING:
                 self.error("SRC-TFM", csproj, 1, f"src project target frameworks must be {EXPECTED_TFM_STRING} (found {normalized or 'none'})")
+            for asset in ("LICENSE.md", "LICENSE-SMALL-BUSINESS.md", "LICENSE-COMMERCIAL.md"):
+                if asset not in csproj_text:
+                    self.error(
+                        "SRC-PACKAGE-ASSETS",
+                        csproj,
+                        1,
+                        f"src project must pack {asset} (license package assets must be LICENSE.md, licenses/LICENSE-SMALL-BUSINESS.md and licenses/LICENSE-COMMERCIAL.md)",
+                    )
         return {"version": version}
 
     # -- VER/TFM/PRICE/CLAIM/SELLER/SALE/LICID on public copy -------------
@@ -759,6 +995,8 @@ class Checker:
             for rule, idx, message in scan_emails(text):
                 self.error(rule, path, line_of(text, idx), message)
             for rule, idx, message in scan_license_banned(text):
+                self.error(rule, path, line_of(text, idx), message)
+            for rule, idx, message in scan_old_license_claims(text):
                 self.error(rule, path, line_of(text, idx), message)
 
         for rel in TFM_REQUIRED_FILES:
@@ -797,6 +1035,73 @@ class Checker:
             html_text = read_text(html_path)
             for rule, idx, message in scan_seller_footer(html_text):
                 self.error(rule, html_path, line_of(html_text, idx), message)
+
+    # -- RETIRED / LICENSE MODEL ------------------------------------------
+    def retired_scan_files(self) -> list[Path]:
+        paths: list[Path] = list(self.public_copy_files())
+        for rel in (
+            *LEGAL_INPUT_FILES,
+            "CLA.md",
+            "THIRD-PARTY-NOTICES.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            "infra/paddle-worker/src/index.js",
+            "infra/paddle-worker/README.md",
+            "Directory.Build.props",
+        ):
+            candidate = self.root / rel
+            if candidate.is_file() and candidate not in paths:
+                paths.append(candidate)
+        docs = self.root / "docs"
+        if docs.is_dir():
+            excluded_prefixes = ("docs/release/", "docs/sales/")
+            for path in sorted(docs.rglob("*.md")):
+                rel_posix = self.rel(path)
+                if path in paths:
+                    continue
+                if any(rel_posix.startswith(prefix) for prefix in excluded_prefixes):
+                    continue
+                if rel_posix in ("docs/audit-and-plan.md", "docs/implementation-plan.md"):
+                    continue
+                paths.append(path)
+        src = self.root / "src"
+        if src.is_dir():
+            paths.extend(sorted(src.rglob("*.csproj")))
+        return paths
+
+    def check_retired_and_model(self) -> None:
+        old_license_file = self.root / "LICENSE-COMMUNITY.md"
+        if old_license_file.exists():
+            self.error(
+                "RETIRED-LICENSE-FILE",
+                old_license_file,
+                1,
+                "retired LICENSE-COMMUNITY.md must not exist in the current tree or packages",
+            )
+        for path in self.retired_scan_files():
+            text = read_text(path)
+            for rule, idx, message in scan_retired_license(text):
+                self.error(rule, path, line_of(text, idx), message)
+
+        for rel in LICENSE_MODEL_REQUIRED_FILES:
+            path = self.root / rel
+            text = read_required(self.root, rel)
+            for rule, idx, message in scan_license_model_requirements(text):
+                self.error(rule, path, line_of(text, idx) if idx else 1, f"{rel}: {message}")
+            if rel in LEGAL_INPUT_FILES or rel in (
+                "LICENSE.md",
+                "LICENSE-SMALL-BUSINESS.md",
+                "LICENSE-COMMERCIAL.md",
+                "site/commercial-license.html",
+            ):
+                for rule, idx, message in scan_old_license_claims(text):
+                    self.error(rule, path, line_of(text, idx), message)
+
+        for rel in LICENSE_MODEL_PRICING_FILES:
+            path = self.root / rel
+            text = read_required(self.root, rel)
+            for rule, idx, message in scan_pricing_model(text):
+                self.error(rule, path, line_of(text, idx) if idx else 1, f"{rel}: {message}")
 
     # -- SIGNED ------------------------------------------------------------
     def check_signed(self) -> None:
@@ -1035,26 +1340,31 @@ class Checker:
             self.error(rule, terms_path, line_of(terms_text, idx), message)
 
         license_text = read_text(license_path)
-        for rule, idx, message in scan_commercial_labels(license_text, cfg["licenseVersion"]):
+        for rule, idx, message in scan_license_labels(license_text, cfg["licenseVersion"], "LICENSE-COMMERCIAL.md"):
             self.error(rule, license_path, line_of(license_text, idx), message)
+
+        for rel in ("LICENSE-SMALL-BUSINESS.md", "LICENSE.md"):
+            path = self.root / rel
+            text = read_text(path)
+            for rule, idx, message in scan_license_labels(text, cfg["licenseVersion"], rel):
+                self.error(rule, path, line_of(text, idx), message)
+
+        cla_path = self.root / "CLA.md"
+        cla_text = read_text(cla_path)
+        for rule, idx, message in scan_license_labels(
+            cla_text, cfg["licenseVersion"], "CLA.md", require_effective=False
+        ):
+            self.error(rule, cla_path, line_of(cla_text, idx), message)
 
         checkout_path = self.root / "site/checkout.html"
         checkout_text = read_text(checkout_path)
         for rule, lineno, message in scan_checkout_versions(checkout_text, cfg["termsVersion"], cfg["licenseVersion"]):
             self.error(rule, checkout_path, max(1, lineno), message)
 
-        community_path = self.root / "LICENSE-COMMUNITY.md"
-        community_text = read_text(community_path)
-        for rule, idx, message in scan_community_version(community_text, cfg["licenseVersion"]):
-            if rule == "LEGAL-WARN-COMMUNITY":
-                self.warn(rule, community_path, line_of(community_text, idx), message)
-            else:
-                self.error(rule, community_path, line_of(community_text, idx), message)
-
         commercial_path = self.root / "site/commercial-license.html"
         commercial_text = read_text(commercial_path)
-        if not re.search(r"\bVersion\s*:?\s*\d{4}-\d{2}-\d{2}\b", commercial_text):
-            self.warn("LEGAL-WARN", commercial_path, 1, "no document version label found (legal page unchanged by design)")
+        for rule, idx, message in scan_summary_version(commercial_text, cfg["licenseVersion"]):
+            self.error(rule, commercial_path, line_of(commercial_text, idx) if idx else 1, message)
 
     # -- LEGAL archive (optional, read-only) --------------------------------
     def check_archive(self, cfg: dict[str, str]) -> None:
@@ -1140,6 +1450,8 @@ class Checker:
                             self.error("LINK-MD-ANCHOR", path, line_of(text, offset), f"HTML anchor '#{fragment}' has no matching id in {path_part}")
 
         readme = read_required(self.root, "README.md")
+        for rule, idx, message in scan_readme_links(readme):
+            self.error(rule, "README.md", line_of(readme, idx), message)
         if "compatibility" not in markdown_heading_slugs(readme):
             self.error("LINK-EXPLICIT", "README.md", 1, "README anchor '#compatibility' does not exist")
         pricing = read_required(self.root, "site/pricing.html")
@@ -1160,6 +1472,7 @@ class Checker:
         wrangler = self.parse_wrangler()
         meta = self.check_sources()
         self.check_public_copy(meta["version"])
+        self.check_retired_and_model()
         self.check_signed()
         self.check_license_id()
         self.check_sale_and_legal(cfg, wrangler)
@@ -1264,28 +1577,134 @@ def run_self_tests() -> int:
     expect("hash match passes", hash_matches(good_hash, good_hash.upper()))
     expect("hash mismatch fails", not hash_matches(good_hash, "0" * 64))
 
-    # LEGAL labels / versions (M3)
-    expect("terms labels match passes", not scan_terms_labels("Version 2026-12-27 · Last updated: 2026-12-27", "2026-12-27"))
-    expect("terms version label mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2026-12-28 · Last updated: 2026-12-27", "2026-12-27")))
-    expect("terms missing version label fails", bool(scan_terms_labels("Last updated: 2026-12-27", "2026-12-27")))
-    expect("terms last updated mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2026-12-27 · Last updated: 2026-12-28", "2026-12-27")))
-    expect("terms missing last updated fails", bool(scan_terms_labels("Version 2026-12-27", "2026-12-27")))
-    expect("commercial labels match passes", not scan_commercial_labels("License version: 2026-12-27\nEffective date: 2026-12-27\n", "2026-12-27"))
-    expect("commercial version mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_commercial_labels("License version: 2026-12-28\nEffective date: 2026-12-27\n", "2026-12-27")))
-    expect("commercial effective date mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_commercial_labels("License version: 2026-12-27\nEffective date: 2026-12-28\n", "2026-12-27")))
-    expect("commercial missing effective date fails", bool(scan_commercial_labels("License version: 2026-12-27\n", "2026-12-27")))
-    expect("checkout versions match passes", not scan_checkout_versions("Terms of Service — version 2026-12-27\nCommercial License — version 2026-12-27", "2026-12-27", "2026-12-27"))
-    expect("checkout terms version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Terms of Service — version 2026-12-28", "2026-12-27", "2026-12-27")))
-    expect("checkout license version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Commercial License — version 2026-12-28", "2026-12-27", "2026-12-27")))
-    expect("checkout with no versions fails", any(r == "LEGAL-CHECKOUT-LABEL" for r, _, _ in scan_checkout_versions("Checkout", "2026-12-27", "2026-12-27")))
-    expect("community no version warns", any(r == "LEGAL-WARN-COMMUNITY" for r, _, _ in scan_community_version("WebBotAuth Community License", "2026-12-27")))
-    expect("community version match passes", not scan_community_version("License version: 2026-12-27\n", "2026-12-27"))
-    expect("community version mismatch fails", any(r == "LEGAL-VERSION-COMMUNITY" for r, _, _ in scan_community_version("License version: 2026-12-28\n", "2026-12-27")))
-    cfg_ok = {"termsVersion": "2026-12-27", "licenseVersion": "2026-12-27"}
-    wrangler_ok = {"TERMS_VERSION": "2026-12-27", "LICENSE_VERSION": "2026-12-27"}
+    # LEGAL labels / versions (1.2.0)
+    expect("terms labels match passes", not scan_terms_labels("Version 2027-01-01 · Last updated: 2027-01-01", "2027-01-01"))
+    expect("terms version label mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2027-01-02 · Last updated: 2027-01-01", "2027-01-01")))
+    expect("terms missing version label fails", bool(scan_terms_labels("Last updated: 2027-01-01", "2027-01-01")))
+    expect("terms last updated mismatch fails", any(r == "LEGAL-TERMS-LABEL" for r, _, _ in scan_terms_labels("Version 2027-01-01 · Last updated: 2027-01-02", "2027-01-01")))
+    expect("terms missing last updated fails", bool(scan_terms_labels("Version 2027-01-01", "2027-01-01")))
+    expect("commercial labels match passes", not scan_license_labels("License version: 2027-01-01\nEffective date: 2027-01-01\n", "2027-01-01", "LICENSE-COMMERCIAL.md"))
+    expect("commercial version mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_license_labels("License version: 2027-01-02\nEffective date: 2027-01-01\n", "2027-01-01", "LICENSE-COMMERCIAL.md")))
+    expect("commercial effective date mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_license_labels("License version: 2027-01-01\nEffective date: 2027-01-02\n", "2027-01-01", "LICENSE-COMMERCIAL.md")))
+    expect("commercial missing effective date fails", bool(scan_license_labels("License version: 2027-01-01\n", "2027-01-01", "LICENSE-COMMERCIAL.md")))
+    expect("small business labels match passes", not scan_license_labels("License version: 2027-01-01\nEffective date: 2027-01-01\n", "2027-01-01", "LICENSE-SMALL-BUSINESS.md"))
+    expect("small business version mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_license_labels("License version: 2027-01-02\nEffective date: 2027-01-01\n", "2027-01-01", "LICENSE-SMALL-BUSINESS.md")))
+    expect("small business missing effective date fails", bool(scan_license_labels("License version: 2027-01-01\n", "2027-01-01", "LICENSE-SMALL-BUSINESS.md")))
+    expect("license overview labels match passes", not scan_license_labels("License version: 2027-01-01\nEffective date: 2027-01-01\n", "2027-01-01", "LICENSE.md"))
+    expect("CLA Version label passes without effective date", not scan_license_labels("# CLA\n\nVersion: 2027-01-01\n", "2027-01-01", "CLA.md", require_effective=False))
+    expect("CLA Version mismatch fails", any(r == "LEGAL-LICENSE-LABEL" for r, _, _ in scan_license_labels("Version: 2027-01-02\n", "2027-01-01", "CLA.md", require_effective=False)))
+    expect("CLA missing version fails", bool(scan_license_labels("# CLA\n", "2027-01-01", "CLA.md", require_effective=False)))
+    expect("summary version match passes", not scan_summary_version("Version: 2027-01-01", "2027-01-01"))
+    expect("summary version mismatch fails", any(r == "LEGAL-SUMMARY-LABEL" for r, _, _ in scan_summary_version("Version: 2027-01-02", "2027-01-01")))
+    expect("summary missing version fails", any(r == "LEGAL-SUMMARY-LABEL" for r, _, _ in scan_summary_version("<h1>Licensing</h1>", "2027-01-01")))
+    expect("checkout versions match passes", not scan_checkout_versions("Terms of Service — version 2027-01-01\nCommercial License — version 2027-01-01", "2027-01-01", "2027-01-01"))
+    expect("checkout terms version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Terms of Service — version 2027-01-02", "2027-01-01", "2027-01-01")))
+    expect("checkout license version mismatch fails", any(r == "LEGAL-CHECKOUT-VERSION" for r, _, _ in scan_checkout_versions("Commercial License — version 2027-01-02", "2027-01-01", "2027-01-01")))
+    expect("checkout with no versions fails", any(r == "LEGAL-CHECKOUT-LABEL" for r, _, _ in scan_checkout_versions("Checkout", "2027-01-01", "2027-01-01")))
+    cfg_ok = {"termsVersion": "2027-01-01", "licenseVersion": "2027-01-01"}
+    wrangler_ok = {"TERMS_VERSION": "2027-01-01", "LICENSE_VERSION": "2027-01-01"}
     expect("config/wrangler legal versions match", not compare_legal_versions(cfg_ok, wrangler_ok))
-    expect("config/wrangler terms version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "TERMS_VERSION": "2026-12-28"})))
-    expect("config/wrangler license version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "LICENSE_VERSION": "2026-12-28"})))
+    expect("config/wrangler terms version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "TERMS_VERSION": "2027-01-02"})))
+    expect("config/wrangler license version mismatch fails", bool(compare_legal_versions(cfg_ok, {**wrangler_ok, "LICENSE_VERSION": "2027-01-02"})))
+
+    # RETIRED LICENSE / LICENSE MODEL
+    expect("retired file reference fails", bool(scan_retired_license("See LICENSE-COMMUNITY.md for details.")))
+    expect("retired community license name fails", bool(scan_retired_license("The Community License is free for individuals.")))
+    expect("retired community/commercial wording fails", bool(scan_retired_license("Community/Commercial dual license")))
+    expect(
+        "historical version-scope note allows Community License",
+        not scan_retired_license(
+            "Version scope: WebBotAuth 1.1.0 and earlier remain under the license terms that applied when they were released (Community License or Commercial License, as applicable).\n\nWebBotAuth 1.2.0 and later use the Small Business License."
+        ),
+    )
+    expect(
+        "historical retired file note allows LICENSE-COMMUNITY.md",
+        not scan_retired_license(
+            "Version scope: WebBotAuth 1.2.0 and later use the new model. The former `LICENSE-COMMUNITY.md` is retired from 1.2.0 onward and is not included in new packages."
+        ),
+    )
+    expect(
+        "retired reference outside historical note still fails",
+        bool(scan_retired_license("Version scope: see historical notes.\n\nThe Community License applies to all organizations for 30 days.")),
+    )
+    model_good = "Small Business License is free below USD 1,000,000 Annual Gross Revenue, including Affiliates."
+    expect("license model requirements pass", not scan_license_model_requirements(model_good))
+    expect(
+        "license model missing revenue term fails",
+        any(r == "LICENSE-MODEL" for r, _, _ in scan_license_model_requirements("Small Business is free below USD 1,000,000 with Affiliates.")),
+    )
+    expect(
+        "license model missing threshold fails",
+        any(r == "LICENSE-MODEL" for r, _, _ in scan_license_model_requirements("Small Business is free below the threshold with Affiliates and Annual Gross Revenue.")),
+    )
+    expect(
+        "license model missing affiliates fails",
+        any(r == "LICENSE-MODEL" for r, _, _ in scan_license_model_requirements("Small Business is free below USD 1,000,000 Annual Gross Revenue.")),
+    )
+    pricing_good = "Small Business | Free | Commercial Standard: $199/year per legal entity. Commercial Enterprise from $899/year."
+    expect("pricing model passes", not scan_pricing_model(pricing_good))
+    expect(
+        "pricing model missing free fails",
+        any(
+            r == "LICENSE-MODEL-PRICE"
+            for r, _, _ in scan_pricing_model(
+                "Small Business | Commercial Standard: $199/year per legal entity. Commercial Enterprise from $899/year."
+            )
+        ),
+    )
+    expect(
+        "pricing model missing per legal entity fails",
+        any(
+            r == "LICENSE-MODEL-PRICE"
+            for r, _, _ in scan_pricing_model(
+                "Small Business | Free | Commercial Standard: $199/year. Commercial Enterprise from $899/year."
+            )
+        ),
+    )
+    expect(
+        "pricing model missing enterprise from fails",
+        any(
+            r == "LICENSE-MODEL-PRICE"
+            for r, _, _ in scan_pricing_model(
+                "Small Business | Free | Commercial Standard: $199/year per legal entity. Commercial Enterprise $899/year."
+            )
+        ),
+    )
+    expect(
+        "old blanket business-use claim fails",
+        any(
+            r == "LICENSE-MODEL-OLD-CLAIM"
+            for r, _, _ in scan_old_license_claims("Commercial and organizational use requires a Commercial License.")
+        ),
+    )
+    expect(
+        "old blanket business-use claim 2 fails",
+        any(r == "LICENSE-MODEL-OLD-CLAIM" for r, _, _ in scan_old_license_claims("Business use requires a Commercial License.")),
+    )
+    expect(
+        "qualified threshold claim passes",
+        not scan_old_license_claims(
+            "A Commercial License is required for organizations at or above USD 1,000,000 Annual Gross Revenue."
+        ),
+    )
+    expect(
+        "qualified 30-day claim passes",
+        not scan_old_license_claims("After 30 days, continued organizational use requires a Commercial License."),
+    )
+    expect(
+        "old claim with threshold in same sentence passes",
+        not scan_old_license_claims(
+            "Commercial use requires a Commercial License at or above USD 1,000,000 Annual Gross Revenue."
+        ),
+    )
+    expect("readme relative link fails", bool(scan_readme_links("See [FAQ](docs/FAQ.md).")))
+    expect(
+        "readme absolute link passes",
+        not scan_readme_links("See [FAQ](https://github.com/ald3nte/WebBotAuth/blob/main/docs/FAQ.md)."),
+    )
+    expect("readme anchor link passes", not scan_readme_links("See [License](#license)."))
+    expect("readme external link passes", not scan_readme_links("See [site](https://webbotauth.codeblinders.dev/pricing.html)."))
+    expect("readme reference definition relative fails", bool(scan_readme_links("[faq]: docs/FAQ.md\n")))
 
     # LEGAL archive (optional --archive; temp dirs only)
     archive_mod = None
@@ -1310,13 +1729,14 @@ def run_self_tests() -> int:
             fixture_root = tmp_path / "repo"
             fixture_archive = tmp_path / "archive"
             (fixture_root / "site" / "assets").mkdir(parents=True)
-            terms_bytes = b"<p>Version 2026-12-27 \xc2\xb7 Last updated: 2026-12-27</p>\n"
-            license_bytes = b"License version: 2026-12-27\nEffective date: 2026-12-27\n"
+            terms_bytes = b"<p>Version 2027-01-01 \xc2\xb7 Last updated: 2027-01-01</p>\n"
+            license_bytes = b"License version: 2027-01-01\nEffective date: 2027-01-01\n"
+            small_business_bytes = b"License version: 2027-01-01\nEffective date: 2027-01-01\n"
             terms_hash = hashlib.sha256(terms_bytes).hexdigest()
             license_hash = hashlib.sha256(license_bytes).hexdigest()
             fixture_cfg = {
-                "termsVersion": "2026-12-27",
-                "licenseVersion": "2026-12-27",
+                "termsVersion": "2027-01-01",
+                "licenseVersion": "2027-01-01",
                 "termsHash": terms_hash,
                 "licenseHash": license_hash,
             }
@@ -1331,15 +1751,26 @@ def run_self_tests() -> int:
             (fixture_root / "site/assets/config.js").write_text(config_text, encoding="utf-8")
             (fixture_root / "site/terms.html").write_bytes(terms_bytes)
             (fixture_root / "LICENSE-COMMERCIAL.md").write_bytes(license_bytes)
+            (fixture_root / "LICENSE-SMALL-BUSINESS.md").write_bytes(small_business_bytes)
             try:
-                archive_mod.snapshot(fixture_root, fixture_archive, docs=["terms", "commercial-license"], now="2026-12-30T00:00:00Z", source_commit="test")
+                archive_mod.snapshot(
+                    fixture_root,
+                    fixture_archive,
+                    docs=["terms", "commercial-license", "small-business-license"],
+                    now="2027-01-02T00:00:00Z",
+                    source_commit="test",
+                )
                 snapshot_ok = True
             except Exception:
                 snapshot_ok = False
             expect("archive snapshot succeeds", snapshot_ok)
+            expect(
+                "archive archives small business license",
+                snapshot_ok and (fixture_archive / "small-business-license" / "2027-01-01" / "LICENSE-SMALL-BUSINESS.md").is_file(),
+            )
             expect("archive current matches config", snapshot_ok and not check_archive_current(fixture_root, fixture_archive, fixture_cfg))
 
-            archived_terms = fixture_archive / "terms" / "2026-12-27" / "terms.html"
+            archived_terms = fixture_archive / "terms" / "2027-01-01" / "terms.html"
             original_archived_terms = archived_terms.read_bytes() if archived_terms.is_file() else b""
             if archived_terms.is_file():
                 archived_terms.write_bytes(original_archived_terms + b"tamper")
@@ -1357,11 +1788,31 @@ def run_self_tests() -> int:
             manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             expect("archive current passes after manifest restore", snapshot_ok and not check_archive_current(fixture_root, fixture_archive, fixture_cfg))
 
+            archived_small = fixture_archive / "small-business-license" / "2027-01-01" / "LICENSE-SMALL-BUSINESS.md"
+            archived_small_bytes = archived_small.read_bytes() if archived_small.is_file() else b""
+            if archived_small.is_file():
+                archived_small.write_bytes(archived_small_bytes + b"tamper")
+            expect(
+                "archive tampered small business file fails",
+                snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)),
+            )
+            if archived_small.is_file():
+                archived_small.write_bytes(archived_small_bytes)
+            expect("archive small business restore passes", snapshot_ok and not check_archive_current(fixture_root, fixture_archive, fixture_cfg))
+
+            small_business_path = fixture_root / "LICENSE-SMALL-BUSINESS.md"
+            small_business_path.write_bytes(small_business_bytes + b"<!-- edited -->")
+            expect(
+                "archive current small business source mismatch fails",
+                snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)),
+            )
+            small_business_path.write_bytes(small_business_bytes)
+
             (fixture_root / "site/terms.html").write_bytes(terms_bytes + b"<!-- edited -->")
             expect("archive current docs mismatch fails", snapshot_ok and any(r == "LEGAL-ARCHIVE-CURRENT" for r, _, _ in check_archive_current(fixture_root, fixture_archive, fixture_cfg)))
             refused = False
             try:
-                archive_mod.snapshot(fixture_root, fixture_archive, docs=["terms"], now="2026-12-30T00:00:00Z", source_commit="test")
+                archive_mod.snapshot(fixture_root, fixture_archive, docs=["terms"], now="2027-01-02T00:00:00Z", source_commit="test")
             except archive_mod.ImmutabilityError:
                 refused = True
             except Exception:

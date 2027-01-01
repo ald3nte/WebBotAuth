@@ -23,35 +23,58 @@ WebBotAuth verifies a cryptographic signature against a key published at an agen
 
 ## License fit
 
-The Community License is free for individuals for personal, educational, hobby and non-commercial open-source use, and includes a 30-day evaluation in any organization (including a production pilot). Commercial and organizational use requires a Commercial License: Commercial Standard is $199 per year per legal entity; Commercial Enterprise starts from $899 per year. See the [README license section](../README.md#license), [LICENSE-COMMUNITY.md](../LICENSE-COMMUNITY.md), [LICENSE-COMMERCIAL.md](../LICENSE-COMMERCIAL.md) and the [pricing page](../site/pricing.html).
+WebBotAuth 1.2.0 and later use a **Small Business / Commercial dual-license** model (source-available; not OSI-approved open source). The **Small Business License** is free for (a) natural persons for personal, educational, hobby, non-commercial research and non-commercial open-source work, and (b) any company or organization (including a sole proprietorship/JDG, partnership, non-profit, university, public entity or other legal entity), together with its Affiliates, whose **Annual Gross Revenue is strictly below USD 1,000,000** — including commercial production use. It also covers a **30-day evaluation** in any organization, regardless of revenue, including a production pilot; the evaluation is available once for each organization. The **Commercial License** is required for any organization (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; it is available to any person or entity and is optional for smaller organizations that want a certificate, support, updates or Enterprise terms. Prices are unchanged: Commercial Standard is $199 per year per legal entity; Commercial Enterprise starts from $899 per year. See the [README license section](../README.md#license), [`LICENSE-SMALL-BUSINESS.md`](../LICENSE-SMALL-BUSINESS.md), [`LICENSE-COMMERCIAL.md`](../LICENSE-COMMERCIAL.md), the [pricing page](../site/pricing.html) and the [site FAQ](../site/faq.html#license-fit). WebBotAuth 1.1.0 and earlier remain under the license terms that applied when they were released.
 
-### Agency or consultancy work and client deliverables
+### How is the USD 1,000,000 threshold measured?
 
-Each legal entity that benefits from WebBotAuth needs a Commercial License. A Commercial Standard license covers the agency's own Licensed Entity (its employees and contractors working for it) and does not cover the agency's clients. For arrangements involving several client entities, contact `sales@codeblinders.dev` before relying on any multi-entity coverage; additional entities are covered only if expressly listed in an Enterprise Order Form.
+- **Annual Gross Revenue** is the consolidated gross revenue of the Licensee **and all of its Affiliates**, before deduction of costs, expenses, interest and taxes (after returns, credits and chargebacks in the ordinary course of business), for the most recent 12-month period (or since formation, if shorter).
+- **Affiliates** are entities that control, are controlled by, or are under common control with the Licensee, where control means more than 50% of the voting rights or capital, or effective control.
+- Amounts in currencies other than USD are converted to USD using the **European Central Bank (ECB) average reference rate** for the relevant period.
+- The boundary is strict: **strictly below USD 1,000,000 is free; equal to or above USD 1,000,000 requires a Commercial License.**
+
+### Is commercial production use free below the threshold?
+
+Yes. An organization (with its Affiliates) strictly below USD 1,000,000 Annual Gross Revenue may use WebBotAuth free of charge under the Small Business License, including in commercial production, its own products or services, hosted services/SaaS and revenue-generating projects. Where the organization acts as an agency or contractor building, hosting or operating a solution for a client, the end-client revenue rule applies instead (see below). There is no separate non-commercial restriction below the threshold.
 
 ### JDG or sole proprietor
 
-A JDG (sole proprietor) using WebBotAuth in connection with its business or professional activity is a business use and needs a Commercial License for that legal entity. Commercial Standard is $199 per year per legal entity. An individual's separate personal, hobby or non-commercial open-source project can use the Community License.
+A JDG (sole proprietor) or other legal entity below USD 1,000,000 Annual Gross Revenue — consolidated with its Affiliates — can use WebBotAuth free under the Small Business License. Commercial or business activity by a natural person or JDG for their own products or services, freelancing or a revenue-generating side project is assessed on their own Annual Gross Revenue (consolidated with Affiliates) against the USD 1,000,000 threshold; the personal/hobby limb is not an exemption from the threshold for such use. At or above USD 1,000,000, a Commercial License is required ($199 per year per legal entity for Commercial Standard). Where the JDG acts as an agency or contractor for a client, the end client's Annual Gross Revenue rule applies instead (see below). A natural person's separate personal, hobby or non-commercial open-source project is also free under the Small Business License.
+
+### Agency or consultancy work and client deliverables
+
+Where you build, host or operate a solution incorporating WebBotAuth for a client, the **end client's (beneficiary's) Annual Gross Revenue** determines whether that deployment is free — not the agency's or contractor's own revenue. If the end client is at or above USD 1,000,000, the deployment needs a Commercial License; if the end client is below USD 1,000,000, the deployment can use the Small Business License. You are responsible for confirming which revenue measure applies and obtaining a Commercial License where required. A Licensee's own product, hosted service or SaaS offering is assessed by the Licensee's own Annual Gross Revenue (consolidated with Affiliates), not by the revenue of its customers. When WebBotAuth is used for your own internal purposes, your own Annual Gross Revenue (consolidated with Affiliates) applies. A Commercial License covers only the Licensed Entity named in the certificate or Order Form; the agency's clients and other entities are covered only if expressly listed in an Enterprise Order Form.
 
 ### Employee using WebBotAuth for an employer
 
-The employer's Commercial License covers employees and contractors working solely for the benefit of the Licensed Entity. An employee cannot use the Community License for work done for their employer or client; that use is commercial use by the employer.
+The eligibility of the entity that benefits from the use governs. An employee or contractor working for an employer or end client at or above USD 1,000,000 cannot claim Small Business eligibility based on their own individual status; the employer needs a Commercial License. A Commercial License covers employees and contractors working solely for the benefit of the Licensed Entity.
 
 ### Development, test, staging, CI versus production
 
-Commercial and organizational use is not limited to production. After the 30-day evaluation period, continued business use in development, testing, staging, CI or production requires a Commercial License; there is no separate free business development exception. Personal, non-commercial evaluation by an individual remains covered by the Community License.
+Usage stage does not change the threshold. An organization below USD 1,000,000 Annual Gross Revenue may use WebBotAuth free in development, testing, staging, CI and production under the Small Business License. An organization at or above USD 1,000,000 may use the 30-day evaluation (available once for each organization, including development or a production pilot); after that, continued use in development, testing, staging, CI or production requires a Commercial License — there is no separate free business development exception.
 
-### When the evaluation starts and how it extends
+### 30-day evaluation: when does it start and can it be extended?
 
-The free 30-day evaluation in any organization starts with the organization's first use of WebBotAuth and runs for 30 calendar days; it may include production use or a production pilot. After 30 days, continued organizational use requires a Commercial License. Any extension must be agreed in writing by the Licensor; no extension is promised or implied.
+Every organization, regardless of revenue, may evaluate WebBotAuth free for up to 30 calendar days. The evaluation starts with the organization's first use and may include a production pilot or production environment. The evaluation is available once for each organization. After 30 days, an organization at or above USD 1,000,000 needs a Commercial License for continued use, while an organization below USD 1,000,000 may continue under the Small Business License. There is no automatic extension; contact `sales@codeblinders.dev` if you need more time (any longer evaluation is at the Licensor's discretion and is not guaranteed).
+
+### What happens if revenue crosses USD 1,000,000?
+
+If the Annual Gross Revenue of the Licensee and its Affiliates reaches or exceeds USD 1,000,000 during a measurement period, you must obtain a Commercial License within **30 days from the end of that measurement period**. Existing deployments may continue to operate during that 30-day period. After it, continued use requires a Commercial License. You have an ongoing obligation to monitor revenue and obtain a Commercial License when required; failure to do so is a breach of the Small Business License.
+
+### Non-profit, university, public entity and open-source organizations
+
+There is **no separate exception** for non-profits, universities, public entities or open-source organizations. Such an organization at or above USD 1,000,000 Annual Gross Revenue (consolidated with Affiliates) requires a Commercial License after the 30-day evaluation period; below the threshold it can use the Small Business License free, like any other organization. A company-backed open-source project is measured by the revenue of the company and its Affiliates. Contact `sales@codeblinders.dev` to discuss the use.
+
+### Optional Commercial License below the threshold
+
+Any person or entity, including one below USD 1,000,000 Annual Gross Revenue, may choose a Commercial License if it wants a paid certificate, email support, updates during the paid term or Enterprise terms. Commercial Standard is $199 per year per legal entity and includes unlimited developers within the Licensed Entity, updates and email support; Commercial Enterprise starts from $899 per year with priority support, multi-entity coverage, integration support and custom terms.
 
 ### Multiple entities and affiliates
 
-Commercial Standard covers one Licensed Entity (the person or legal entity identified in the certificate). Affiliates, subsidiaries and other group entities are not covered unless expressly listed in an Enterprise Order Form or certificate. Contact `sales@codeblinders.dev` for multi-entity Enterprise coverage.
+Commercial Standard covers one Licensed Entity (the person or legal entity identified in the certificate or Order Form). Affiliates, subsidiaries and other group entities are not covered unless expressly listed in an Enterprise Order Form or certificate. Contact `sales@codeblinders.dev` for multi-entity Enterprise coverage. Under the Small Business License, the revenue of the Licensee and all Affiliates is consolidated for the threshold test.
 
-### Company-backed open source
+### How is compliance verified? Is there telemetry or DRM?
 
-A project backed or used by a company or other organization in connection with its business is organizational/commercial use and requires a Commercial License. Contact `sales@codeblinders.dev` to discuss the use; there is no separate open-source exception beyond the Community License for individuals' non-commercial open-source work.
+The Small Business License operates on an honor-system and self-certification basis. WebBotAuth does not check, report or verify Annual Gross Revenue; there is no telemetry, DRM, activation, license key or phone-home in the software. The Licensor may request a written certification, signed by an authorized representative, confirming the Licensee's and its Affiliates' Annual Gross Revenue and compliance with the Small Business License; it must be provided within 30 days of the written request and will not be requested more than once per 12 months. Failure to provide it within that period, or any inaccuracy, is a material breach. The Commercial License likewise contains no revenue check, telemetry, DRM, activation, license key or phone-home: compliance is based on self-certification and the Commercial License's records and verification clause (reasonable prior notice during normal business hours, not more than once per 12-month period). Threshold eligibility for free use is governed by the Small Business License, and the Commercial License is available regardless of revenue.
 
 ### Paddle invoice, refund and cancellation
 
@@ -59,7 +82,7 @@ Paddle is the merchant of record for purchases completed through Paddle checkout
 
 ### Discounts
 
-The launch offer gives the first five Standard customers 50% off the first year with code `LAUNCH50` (valid for 30 days after launch). For startups, non-profits or multi-year/Enterprise deals, contact `sales@codeblinders.dev`.
+The launch offer is unchanged: the first five Standard customers get 50% off the first year with code `LAUNCH50` (valid for 30 days after launch). For startups, non-profits or multi-year/Enterprise deals, contact `sales@codeblinders.dev`.
 
 <a id="security-procurement"></a>
 
@@ -67,11 +90,11 @@ The launch offer gives the first five Standard customers 50% off the first year 
 
 ### How does WebBotAuth run and what does it contact?
 
-WebBotAuth is an in-process .NET library. There is no vendor service, no telemetry, no phone-home and no analytics. The only outbound network call is the HTTPS directory GET performed during key resolution (or when you call the resolver explicitly), subject to your configured timeout, size limits and SSRF protections. The library ships no analytics or cookies.
+WebBotAuth is an in-process .NET library. There is no vendor service, no telemetry, no phone-home and no analytics. The only outbound network call is the HTTPS directory GET performed during key resolution (or when you call the resolver explicitly), subject to your configured timeout, size limits and SSRF protections. The library ships no analytics or cookies. Licensing does not add any network call: Small Business eligibility is self-certified and the library sends no usage or revenue data.
 
-### Is there a license key, DRM or activation?
+### Is there a license key, DRM, activation or revenue check?
 
-No. There is no license key, activation server, DRM or phone-home check in the library. Commercial license holders must configure their certificate's License ID (`LicenseId`) in the WebBotAuth options they use. This is a required configuration step for licensed deployments; WebBotAuth does not validate or enforce `LicenseId` at runtime, and `LicenseId` is not a license key. See [README: Commercial License ID in code](../README.md#commercial-license-id-in-code) and the [quickstart](guides/01-quickstart.md).
+No. There is no license key, activation server, DRM, revenue check, license telemetry or phone-home check in the library. Small Business License use is free under an honor-system and self-certification model and has no certificate or License ID, so Small Business users do not configure `LicenseId`. Commercial license holders must configure their certificate's License ID (`LicenseId`) in the WebBotAuth options they use. This is a required configuration step for Commercial deployments; WebBotAuth does not validate or enforce `LicenseId` at runtime, does not read or transmit it, and `LicenseId` is not a license key. See [README: Commercial License ID in code](../README.md#commercial-license-id-in-code) and the [quickstart](guides/01-quickstart.md).
 
 ### What are the runtime dependencies?
 
@@ -97,7 +120,7 @@ GitHub Releases attach the CycloneDX 1.6 JSON SBOM (`webbotauth-X.Y.Z.cdx.json`)
 
 ### What about data processing, KMS and hosting?
 
-The library runs in your process and sends no data to us. For KMS/HSM signing, `IWebBotAuthAsyncSigner` keeps private keys in your vault or HSM; note the 1.1.0 directory-proof gap for KMS-only agents described in [guide 05](guides/05-kms-hsm-signing.md). For reverse proxies, forwarded headers and egress, see [guide 09](guides/09-reverse-proxy-and-hosting.md) and [guide 12](guides/12-aspnetcore-authorization-rate-limiting.md).
+The library runs in your process and sends no data to us. For KMS/HSM signing, `IWebBotAuthAsyncSigner` keeps private keys in your vault or HSM; note the 1.2.0 directory-proof gap for KMS-only agents described in [guide 05](guides/05-kms-hsm-signing.md). For reverse proxies, forwarded headers and egress, see [guide 09](guides/09-reverse-proxy-and-hosting.md) and [guide 12](guides/12-aspnetcore-authorization-rate-limiting.md).
 
 <a id="compatibility-matrix"></a>
 
@@ -121,4 +144,4 @@ The canonical runtime support and retirement policy is in the [README compatibil
 - [10 — Security model and compatibility](guides/10-security-model-and-compatibility.md): what the library does and does not do
 - [07 — Trust policy and allowlists](guides/07-trust-policy.md): deciding which verified agents you trust
 - [Security policy](../SECURITY.md) · [Threat model](security/threat-model.md) · [Observability](observability.md)
-- [Pricing](../site/pricing.html) · [Enterprise](../site/enterprise.html)
+- [Pricing](../site/pricing.html) · [Enterprise](../site/enterprise.html) · [Small Business License](../LICENSE-SMALL-BUSINESS.md) · [Commercial License](../LICENSE-COMMERCIAL.md)

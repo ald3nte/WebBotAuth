@@ -5,7 +5,7 @@ This guide signs outgoing HTTP requests with Web Bot Auth using `WebBotAuthSigni
 ## 1. Install
 
 ```bash
-dotnet add package WebBotAuth.HttpClient --version 1.1.0
+dotnet add package WebBotAuth.HttpClient --version 1.2.0
 ```
 
 ## 2. Create or load your signing key

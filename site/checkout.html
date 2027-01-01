@@ -49,6 +49,7 @@
           <thead><tr><th>Item</th><th>Details</th></tr></thead>
           <tbody>
             <tr><th>Product</th><td><strong>WebBotAuth Commercial Standard</strong> (digital license)</td></tr>
+            <tr><th>Who it is for</th><td>A Commercial License (Commercial Standard or Commercial Enterprise) is required for organizations (with their Affiliates) at or above USD 1,000,000 Annual Gross Revenue after the 30-day evaluation period or the 30-day threshold-crossing period. Commercial Standard can be purchased at this checkout and is also optional for smaller organizations that want a certificate, support and updates. The free <a href="commercial-license.html#small-business">Small Business License</a> is available for eligible users below the threshold and for the 30-day evaluation; it is not purchased through this checkout.</td></tr>
             <tr><th>Price</th><td><strong>$199 / year</strong> (USD), per Licensed Entity, for the initial 12-month term. Applicable taxes and local currency are calculated by Paddle at checkout.</td></tr>
             <tr><th>Licensed Entity</th><td>The person or legal entity identified in the checkout/certificate. Affiliates, subsidiaries and other group entities are not covered unless expressly listed in your Order Form or certificate.</td></tr>
             <tr><th>Developers</th><td>Unlimited within the Licensed Entity; employees and contractors may use it solely for the benefit of that entity.</td></tr>
@@ -56,7 +57,9 @@
             <tr><th>How to cancel</th><td>Cancel future renewals at any time in Paddle through the link in your receipt or the Paddle customer portal. Cancellation takes effect at the end of the current paid term; the license remains active until then, and the perpetual fallback right applies to versions delivered during the paid term.</td></tr>
             <tr><th>Updates and support</th><td>All releases during the paid 12-month term; commercial email support (initial response target 2 business days, 9:00–17:00 CET on business days; operational target, not a resolution guarantee).</td></tr>
             <tr><th>Refunds and withdrawal</th><td>Voluntary 14-day refund on your first purchase; renewals follow Paddle's Refund Policy and applicable law. Statutory consumer rights are not limited. See the <a href="refunds.html">Refund Policy</a> and <a href="terms.html">Terms of Service</a>.</td></tr>
-            <tr><th>License certificate and delivery</th><td>After payment is confirmed, the license certificate is sent by email within 1 business day. Digital delivery; no license key is required in v1.</td></tr>
+
+            <tr><th>License certificate and delivery</th><td>After payment is confirmed, the license certificate is sent by email within 1 business day. Digital delivery; no license key is required in v1. Commercial license holders must configure their certificate's License ID (<code>LicenseId</code>) in the WebBotAuth options they use as a required configuration step; WebBotAuth does not validate or enforce it at runtime.</td></tr>
+
             <tr><th>Payment and taxes</th><td>Payment is completed at Paddle's secure checkout. Paddle acts as merchant of record for purchases through Paddle checkout, calculates applicable taxes and issues the invoice/receipt.</td></tr>
           </tbody>
         </table>
@@ -69,9 +72,10 @@
     <div class="wrap">
       <h2>Acceptance before payment</h2>
       <p>WebBotAuth Commercial Standard is licensed under the Commercial License and offered under the Terms of Service. Both documents are versioned; the versions you accept are shown below. The exact SHA-256 hashes of the accepted Terms and Commercial License files are attached to the Paddle checkout as custom order data and recorded in our license register together with the acceptance timestamp, checkout reference and purchaser confirmation.</p>
+      <p class="small">This checkout is for Commercial Standard only. A Commercial License is required for organizations (with their Affiliates) at or above USD 1,000,000 Annual Gross Revenue after the 30-day evaluation period or the 30-day threshold-crossing period, and optional for smaller organizations. The free <a href="commercial-license.html#small-business">Small Business License</a> requires no purchase and is not bought here.</p>
       <ul class="checks">
-        <li><a href="terms.html">Terms of Service</a> — version 2026-12-27</li>
-        <li><a href="commercial-license.html">Commercial License</a> — version 2026-12-27 (full text: <a href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">LICENSE-COMMERCIAL.md</a>)</li>
+        <li><a href="terms.html">Terms of Service</a> — version 2027-01-01</li>
+        <li><a href="commercial-license.html">Commercial License</a> — version 2027-01-01 (full text: <a href="https://github.com/ald3nte/WebBotAuth/blob/main/LICENSE-COMMERCIAL.md">LICENSE-COMMERCIAL.md</a>)</li>
       </ul>
 
       <label class="check" for="purchaser-confirm">
@@ -81,7 +85,7 @@
 
       <label class="check" for="accept-terms">
         <input type="checkbox" id="accept-terms" name="accept-terms">
-        <span>I have read and agree to the Terms of Service (version 2026-12-27) and the Commercial License (version 2026-12-27).</span>
+        <span>I have read and agree to the Terms of Service (version 2027-01-01) and the Commercial License (version 2027-01-01).</span>
       </label>
 
       <label class="check" for="consumer-consent">
@@ -104,9 +108,9 @@
 
 <footer class="site">
   <div class="wrap">
-    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <p>© 2026–2027 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
     <div class="links">
-      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
+      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="commercial-license.html">Licensing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
     </div>
   </div>
 </footer>

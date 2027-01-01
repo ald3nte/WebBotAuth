@@ -47,7 +47,7 @@
         <a class="btn" href="https://github.com/ald3nte/WebBotAuth/blob/main/docs/guides/00-start-here.md">New? Start here</a>
         <a class="btn" href="docs.html">Read the guides</a>
       </div>
-      <p class="small">Works only for signed agents; unsigned traffic is <code>NotSigned</code>. Free for individuals; Commercial Standard $199/year per legal entity; Enterprise from $899/year. Packages target <code>net8.0</code>, <code>net9.0</code> and <code>net10.0</code>: <code>net10.0</code> is supported; <code>net8.0</code> and <code>net9.0</code> are best effort (removal planned in 2.0.0).</p>
+      <p class="small">Works only for signed agents; unsigned traffic is <code>NotSigned</code>. Free under the Small Business License below USD 1,000,000 Annual Gross Revenue (including commercial production use and a 30-day evaluation); Commercial Standard $199/year per legal entity; Commercial Enterprise from $899/year. Packages target <code>net8.0</code>, <code>net9.0</code> and <code>net10.0</code>: <code>net10.0</code> is supported; <code>net8.0</code> and <code>net9.0</code> are best effort (removal planned in 2.0.0).</p>
       <pre><code>dotnet add package WebBotAuth.AspNetCore
 dotnet add package WebBotAuth.HttpClient</code></pre>
     </div>
@@ -132,22 +132,23 @@ await http.PostAsync("https://origin.example/api/items",
 
   <section>
     <div class="wrap">
-      <h2>Free for individuals. Fair for companies.</h2>
+      <h2>Free below $1,000,000. Commercial at or above.</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Community</th><th>Commercial Standard</th><th>Commercial Enterprise</th></tr></thead>
+          <thead><tr><th>Small Business</th><th>Commercial Standard</th><th>Commercial Enterprise</th></tr></thead>
           <tbody>
             <tr>
-              <td><strong>Free</strong><br>Personal, educational and non-commercial use; 30-day evaluation in any organization (including a production pilot)</td>
-              <td><strong>$199 / year</strong> per legal entity<br>Production use, unlimited developers, updates and email support</td>
-              <td><strong>From $899 / year</strong><br>Priority support, integration help, custom SLA and multi-entity terms</td>
+              <td><strong>Free</strong><br>Natural persons (personal, education, hobby, non-commercial research, non-commercial open source) and any organization (with Affiliates) below USD 1,000,000 Annual Gross Revenue — including commercial production use; 30-day evaluation in any organization (including a production pilot)</td>
+              <td><strong>$199 / year</strong> per legal entity<br>Required for organizations (with Affiliates) at or above USD 1,000,000 after evaluation or threshold crossing; optional for smaller organizations. One Licensed Entity, unlimited developers, updates and email support</td>
+              <td><strong>From $899 / year</strong><br>For organizations at or above USD 1,000,000 or those wanting priority support, integration help, custom SLA and multi-entity terms</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="actions">
         <a class="btn btn-primary" href="pricing.html">See full pricing and FAQ</a>
-        <a class="btn" href="commercial-license.html">Commercial License</a>
+        <a class="btn" href="commercial-license.html#small-business">Small Business License</a>
+        <a class="btn" href="commercial-license.html#commercial">Commercial License</a>
       </div>
     </div>
   </section>
@@ -157,8 +158,10 @@ await http.PostAsync("https://origin.example/api/items",
       <h2>FAQ</h2>
       <p class="small">Read the <a href="faq.html">full FAQ</a> for <a href="faq.html#when-not-to-use">when not to use WebBotAuth</a>, license fit, security and procurement, and the compatibility matrix.</p>
       <details><summary>Is WebBotAuth official OpenAI or Cloudflare software?</summary><p>No. It is an independent implementation of the public Web Bot Auth specifications. It is not affiliated with or endorsed by OpenAI, Google, Cloudflare or any other bot operator.</p></details>
-      <details><summary>Do I need to buy a license to try it?</summary><p>No. Evaluation in any organization is free for up to 30 days under the Community License, including a production pilot. After that, continued business or organizational use requires a Commercial License.</p></details>
-      <details><summary>Is this open source?</summary><p>It is source-available under a dual license: the Community License is free for individuals and non-commercial use, and a paid Commercial License covers business use. It is not an OSI-approved open-source license.</p></details>
+      <details><summary>Do I need to buy a license to try it?</summary><p>No. Evaluation in any organization is free for up to 30 days under the Small Business License, including a production pilot. After that, organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue need a Commercial License; organizations below the threshold may continue under the Small Business License.</p></details>
+      <details><summary>Can I use WebBotAuth in production for free?</summary><p>Yes, if you qualify under the Small Business License: natural persons for personal, educational, hobby, non-commercial research or non-commercial open-source projects, or any company or organization (with Affiliates) whose Annual Gross Revenue is strictly below USD 1,000,000 — commercial production use is allowed. Every organization may also evaluate WebBotAuth free for 30 days, including a production pilot. Organizations at or above USD 1,000,000 need a Commercial License after the evaluation or threshold-crossing period.</p></details>
+      <details><summary>Is the Commercial License optional if we are below USD 1,000,000?</summary><p>Yes. A smaller organization may continue under the free Small Business License or choose a Commercial License if it wants a paid certificate, support, updates or Enterprise terms. The Commercial License is available to any person or entity regardless of revenue.</p></details>
+      <details><summary>Is this open source?</summary><p>It is source-available under a dual license: the free Small Business License for natural persons and for organizations below USD 1,000,000 Annual Gross Revenue (including commercial production), and the paid Commercial License required at or above that threshold (optional below). It is not an OSI-approved open-source license.</p></details>
       <details><summary>Does the library prove a request came from a human or a bot?</summary><p>No. A valid signature proves control of a key published at the agent directory URL. Unsigned requests remain unsigned; browsers do not send Web Bot Auth signatures.</p></details>
       <details><summary>Where do I find an agent's key directory or the host for AllowedAgentHosts?</summary><p>Check the operator's official documentation and the dated live directory snapshot in our <a href="https://github.com/ald3nte/WebBotAuth/blob/main/docs/guides/00-start-here.md">plain-language guide</a> (checked 2026-12-28), which lists current hosts, missing-directory fallbacks and how to verify a directory yourself. Provider status is guidance, not endorsement — providers can change.</p></details>
       <details><summary>Does it work with live providers out of the box?</summary><p>Yes. WebBotAuth accepts origin-only <code>Signature-Agent</code> values as well as full directory URLs, verifies the directory-proof variants deployed by live providers, and handles short operator key IDs such as Google's. You configure trust policy, not format workarounds; <code>StrictDraft01</code> requires thumbprint key IDs and strict draft-01 directory-proof coverage when needed and does not disable origin-only <code>Signature-Agent</code> canonicalization.</p></details>
@@ -169,9 +172,9 @@ await http.PostAsync("https://origin.example/api/items",
 
 <footer class="site">
   <div class="wrap">
-    <p>© 2026 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
+    <p>© 2026–2027 CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland, NIP 7773396742. WebBotAuth is an independent project, not affiliated with OpenAI, Google, Cloudflare or any other bot operator.</p>
     <div class="links">
-      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a><a href="commercial-license.html">Commercial License</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
+      <a href="https://github.com/ald3nte/WebBotAuth">GitHub</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a><a href="commercial-license.html">Licensing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="contact.html">Contact</a>
     </div>
   </div>
 </footer>

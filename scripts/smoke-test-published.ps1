@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
-    [Console]::Error.WriteLine('ERROR: -Version is required (for example -Version 1.1.0).')
+    [Console]::Error.WriteLine('ERROR: -Version is required (for example -Version 1.2.0).')
     exit 1
 }
 if ($TimeoutSeconds -lt 0) {
@@ -30,6 +30,49 @@ catch {
 }
 
 $packageIds = @('WebBotAuth', 'WebBotAuth.HttpClient', 'WebBotAuth.AspNetCore')
+
+function Assert-InstalledPackageLicenseAssets {
+    param(
+        [string]$PackagesRoot,
+        [string]$PackageId,
+        [string]$PackageVersion
+    )
+    $idDir = Get-ChildItem -LiteralPath $PackagesRoot -Directory | Where-Object { $_.Name -ieq $PackageId } | Select-Object -First 1
+    if ($null -eq $idDir) {
+        throw "Installed package cache directory not found for $PackageId in $PackagesRoot."
+    }
+    $versionDir = Join-Path $idDir.FullName $PackageVersion
+    if (-not (Test-Path -LiteralPath $versionDir -PathType Container)) {
+        throw "Installed package cache directory not found for $PackageId $PackageVersion."
+    }
+    $expectedAssets = @(
+        'LICENSE.md',
+        'licenses/LICENSE-SMALL-BUSINESS.md',
+        'licenses/LICENSE-COMMERCIAL.md',
+        'README.md',
+        'THIRD-PARTY-NOTICES.md'
+    )
+    foreach ($asset in $expectedAssets) {
+        $assetPath = Join-Path $versionDir ($asset.Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $assetPath -PathType Leaf)) {
+            throw "Installed package $PackageId $PackageVersion is missing expected file: $asset"
+        }
+    }
+    foreach ($forbidden in @('LICENSE-COMMUNITY.md', 'licenses/LICENSE-COMMUNITY.md')) {
+        $forbiddenPath = Join-Path $versionDir ($forbidden.Replace('/', '\'))
+        if (Test-Path -LiteralPath $forbiddenPath) {
+            throw "Installed package $PackageId $PackageVersion still contains retired license file: $forbidden"
+        }
+    }
+    $licenseText = [System.IO.File]::ReadAllText((Join-Path $versionDir 'LICENSE.md'))
+    $readmeText = [System.IO.File]::ReadAllText((Join-Path $versionDir 'README.md'))
+    if ($licenseText -notmatch 'Small Business' -or $readmeText -notmatch 'Small Business') {
+        throw "Installed package $PackageId $PackageVersion LICENSE.md/README.md do not describe the Small Business License."
+    }
+    if ($licenseText -match 'LICENSE-COMMUNITY') {
+        throw "Installed package $PackageId $PackageVersion LICENSE.md still references LICENSE-COMMUNITY.md."
+    }
+}
 
 function Test-NuGetIndexed {
     param(
@@ -150,6 +193,8 @@ $sourceEntries
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet add package $id --version $Version failed (exit code $LASTEXITCODE)."
         }
+        Assert-InstalledPackageLicenseAssets -PackagesRoot $packagesDir -PackageId $id -PackageVersion $Version
+        Write-Host "Verified license assets in installed package $id $Version."
     }
 
     $program = @'
