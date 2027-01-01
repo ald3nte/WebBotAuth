@@ -37,7 +37,7 @@ if (-not $SkipSymbols -and $symbols.Count -eq 0) {
 # No --skip-duplicate: an existing version must fail visibly instead of being silently skipped.
 foreach ($file in $packages) {
     Write-Host "Publishing package $($file.Name) to $Source ..."
-    & dotnet nuget push $file.FullName --api-key $ApiKey --source $Source --no-symbols --nologo
+    & dotnet nuget push $file.FullName --api-key $ApiKey --source $Source --no-symbols
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet nuget push failed for $($file.Name) (exit code $LASTEXITCODE)."
     }
@@ -46,7 +46,7 @@ foreach ($file in $packages) {
 if (-not $SkipSymbols) {
     foreach ($file in $symbols) {
         Write-Host "Publishing symbols $($file.Name) to $Source ..."
-        & dotnet nuget push $file.FullName --api-key $ApiKey --source $Source --nologo
+        & dotnet nuget push $file.FullName --api-key $ApiKey --source $Source
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet nuget push failed for $($file.Name) (exit code $LASTEXITCODE)."
         }
