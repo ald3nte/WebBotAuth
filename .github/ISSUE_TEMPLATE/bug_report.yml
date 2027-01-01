@@ -12,7 +12,7 @@ body:
     id: packages
     attributes:
       label: Package(s) and version(s)
-      placeholder: "WebBotAuth.AspNetCore 1.1.0, WebBotAuth 1.1.0"
+      placeholder: "WebBotAuth.AspNetCore 1.2.0, WebBotAuth 1.2.0"
     validations:
       required: true
   - type: input

@@ -1,10 +1,10 @@
 WebBotAuth Commercial License
 =============================
 
-Copyright (c) 2026 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
+Copyright (c) 2026-2027 CODE BLINDERS DAWID ALEJSKI. All rights reserved.
 
-License version: 2026-12-27
-Effective date: 2026-12-27
+License version: 2027-01-01
+Effective date: 2027-01-01
 
 This Commercial License is granted by Dawid Alejski, operating under the
 business name CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel,
@@ -15,6 +15,26 @@ applicable commercial fee. These terms apply unless a separately signed
 written agreement states otherwise. If this Commercial License and an
 Enterprise Order Form conflict, the Order Form prevails for that Enterprise
 transaction.
+
+Relationship to the Small Business License: WebBotAuth is also available under
+the WebBotAuth Small Business License (LICENSE-SMALL-BUSINESS.md), which is
+free for natural persons for personal, educational, hobby, non-commercial
+research and non-commercial open-source projects, and for any company,
+organization, sole proprietorship, partnership, non-profit, university,
+public entity or other legal entity (with its Affiliates) whose Annual Gross
+Revenue is strictly below USD 1,000,000, including commercial production use.
+The Small Business License also covers a 30-day evaluation in any
+organization (including a production pilot), regardless of revenue.
+
+This Commercial License is available to any person or legal entity, regardless
+of revenue. A Commercial License is required for any organization (with its
+Affiliates) whose Annual Gross Revenue is equal to or above USD 1,000,000
+after the 30-day evaluation period, or after the 30-day threshold-crossing
+period described in the Small Business License. A smaller organization below
+the threshold may also choose this Commercial License if it wants a paid
+certificate, support, updates or Enterprise terms. The Small Business License
+and this Commercial License are alternative licenses; you need the Commercial
+License when this paragraph or the Small Business License requires it.
 
 1. DEFINITIONS
    "Software" means the WebBotAuth packages (WebBotAuth,
@@ -27,6 +47,10 @@ transaction.
    available to the Licensee during a paid term.
    "Term" means the paid 12-month period stated in the purchase confirmation,
    license certificate or Order Form, unless the Order Form states otherwise.
+   "Small Business License" means the WebBotAuth Small Business License
+   (LICENSE-SMALL-BUSINESS.md). The definitions of "Annual Gross Revenue",
+   "Affiliate" and "Threshold" (USD 1,000,000) in the Small Business License
+   apply to this Commercial License where referenced.
 
 2. GRANT OF RIGHTS
    Subject to payment of the applicable fees and compliance with this License,
@@ -39,7 +63,8 @@ transaction.
    does not automatically cover affiliates, subsidiaries, parent companies,
    customers or other group entities unless expressly identified as Licensed
    Entities in the applicable purchase confirmation, license certificate or
-   Order Form.
+   Order Form. Nothing in this Section 2 limits the availability of this
+   Commercial License to persons or entities of any size or revenue level.
 
 3. DISTRIBUTION, CONTRACTORS AND AFFILIATES
    a) Compiled applications: The Licensee may distribute compiled applications
@@ -100,6 +125,12 @@ transaction.
    Fees are paid through Paddle checkout for purchases through Paddle checkout,
    and Paddle as merchant of record handles applicable taxes and invoicing as
    described in the Terms of Service.
+   The Software does not check Annual Gross Revenue and contains no telemetry,
+   DRM, activation keys, license keys or phone-home checks. Compliance is
+   based on self-certification and the records and verification provisions of
+   this Section 5. Threshold eligibility for free use is governed by the
+   Small Business License; this Commercial License is available regardless of
+   the Licensee's revenue.
 
 6. TERM, RENEWAL AND PERPETUAL FALLBACK
    The Term is the 12-month period stated in the purchase confirmation,
@@ -173,4 +204,5 @@ transaction.
 12. CONTACT
     For commercial licensing, contact sales@codeblinders.dev. Keep the
     purchase confirmation, certificate or Order Form as proof of Commercial
-    License coverage.
+    License coverage. For free use below the USD 1,000,000 threshold, see
+    LICENSE-SMALL-BUSINESS.md.

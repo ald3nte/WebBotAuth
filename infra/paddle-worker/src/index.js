@@ -83,7 +83,7 @@ export function formatLicenseId(year, number) {
 }
 
 export function termEndDate(issuedAt) {
-  // 12-month term: 2026-12-28 -> 2027-12-27 (inclusive first/last day).
+  // 12-month term: 2027-01-01 -> 2027-12-31 (inclusive first/last day).
   const start = new Date(issuedAt);
   if (Number.isNaN(start.getTime())) throw new Error(`Invalid date: ${issuedAt}`);
   const end = new Date(Date.UTC(start.getUTCFullYear() + 1, start.getUTCMonth(), start.getUTCDate() - 1));
@@ -196,6 +196,10 @@ Amount paid:        ${d.amount} ${d.currency}
 Purchase reference: ${d.transactionId}${d.invoiceNumber ? `\nInvoice number:     ${d.invoiceNumber}` : ""}${d.checkoutReference ? `\nCheckout reference: ${d.checkoutReference}` : ""}${d.subscriptionId ? `\nSubscription ID:    ${d.subscriptionId}` : ""}${d.latestRenewal ? `\nLatest renewal:     ${d.latestRenewal.transactionId} (${d.latestRenewal.date}, ${d.latestRenewal.amount} ${d.latestRenewal.currency})` : ""}
 Terms version:      ${d.termsVersion}
 License version:    ${d.licenseVersion}
+License scope:      Commercial License. Required for organizations (with
+                    Affiliates) at or above USD 1,000,000 Annual Gross
+                    Revenue; smaller organizations may choose it. The free
+                    Small Business License is self-certified.
 
 Included:           Production use by the Licensed Entity, unlimited developers,
                     all updates released during the term, email support
@@ -206,6 +210,7 @@ Perpetual fallback: Versions delivered during the paid term may continue to
                     new updates or support.
 
 License terms:      ${d.siteUrl}/commercial-license.html
+Pricing/licenses:   ${d.siteUrl}/pricing.html
 Terms of Service:   ${d.siteUrl}/terms.html
 Support:            ${d.supportEmail}
 
@@ -240,13 +245,16 @@ export function renderCertificateHtml(d) {
       ${d.subscriptionId ? row("Subscription ID", d.subscriptionId) : ""}${d.latestRenewal ? `\n      ${row("Latest renewal", `${d.latestRenewal.transactionId} (${d.latestRenewal.date}, ${d.latestRenewal.amount} ${d.latestRenewal.currency})`)}` : ""}
       ${row("Terms version", d.termsVersion)}
       ${row("License version", d.licenseVersion)}
+      ${row("License scope", "Commercial License; required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it")}
     </table>
     <div style="margin-top:18px;font-size:13px;line-height:1.55;color:#333;">
+      <p style="margin:0 0 8px;"><strong>License scope:</strong> this certificate covers the Commercial License for the Licensed Entity named above. A Commercial License is required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it. The free Small Business License is self-certified.</p>
       <p style="margin:0 0 8px;"><strong>Included:</strong> production use by the Licensed Entity, unlimited developers, all updates released during the term, and email support (initial response target: 2 business days; support hours 9:00-17:00 CET, business days).</p>
       <p style="margin:0 0 8px;"><strong>Perpetual fallback:</strong> versions delivered during the paid term may continue to be used after expiry under the Commercial License, without new updates or support.</p>
     </div>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">
       <a href="${escapeHtml(d.siteUrl)}/commercial-license.html" style="color:#2d4fbb;">License terms</a> ·
+      <a href="${escapeHtml(d.siteUrl)}/pricing.html" style="color:#2d4fbb;">Pricing &amp; licenses</a> ·
       <a href="${escapeHtml(d.siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> ·
       <a href="mailto:${escapeHtml(d.supportEmail)}" style="color:#2d4fbb;">${escapeHtml(d.supportEmail)}</a>
     </p>
@@ -315,11 +323,12 @@ export function renderLicenseEmailHtml(license, managementHtml, env = {}) {
         ${license.invoice_number ? row("Invoice number", license.invoice_number) : ""}
         ${row("Purchase reference", license.paddle_transaction_id)}
         ${row("Terms / License version", `${license.terms_version || ""} / ${license.license_version || ""}`)}
+        ${row("License scope", "Commercial License; required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it")}
       </table>
 
       ${managementHtml || ""}
 
-      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#44506a;">Questions about using or installing WebBotAuth? Contact <a href="mailto:${escapeHtml(support)}" style="color:#2d4fbb;">${escapeHtml(support)}</a> or <a href="mailto:${escapeHtml(admin)}" style="color:#2d4fbb;">${escapeHtml(admin)}</a>. See also the <a href="${escapeHtml(siteUrl)}/commercial-license.html" style="color:#2d4fbb;">Commercial License</a>, <a href="${escapeHtml(siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> and <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">Refund Policy</a>.</p>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#44506a;">Questions about using or installing WebBotAuth? Contact <a href="mailto:${escapeHtml(support)}" style="color:#2d4fbb;">${escapeHtml(support)}</a> or <a href="mailto:${escapeHtml(admin)}" style="color:#2d4fbb;">${escapeHtml(admin)}</a>. See also the <a href="${escapeHtml(siteUrl)}/commercial-license.html" style="color:#2d4fbb;">Commercial License</a>, <a href="${escapeHtml(siteUrl)}/pricing.html" style="color:#2d4fbb;">Pricing &amp; licenses</a>, <a href="${escapeHtml(siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> and <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">Refund Policy</a>.</p>
     </div>
     <div style="padding:16px 28px 0;font-size:11px;line-height:1.5;color:#6b7280;">
       CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland · NIP 7773396742 · VAT ID PL7773396742<br>
@@ -352,9 +361,11 @@ Amount paid:        ${amount}
 Term:               ${license.term_start} to ${license.term_end} (12 months)
 ${license.invoice_number ? `Invoice number:     ${license.invoice_number}\n` : ""}Purchase reference: ${license.paddle_transaction_id}
 Terms / License:    ${license.terms_version || ""} / ${license.license_version || ""}
+License scope:      Commercial License; required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it
 ${managementText || ""}
 Questions? ${support} or ${admin}
 Commercial License: ${siteUrl}/commercial-license.html
+Pricing/licenses:   ${siteUrl}/pricing.html
 Terms of Service:   ${siteUrl}/terms.html
 Refund Policy:      ${siteUrl}/refunds.html
 
@@ -581,13 +592,14 @@ export function renderRenewalEmailHtml(license, renewal, managementHtml, env = {
         ${row("Current term", term)}
         ${row("Purchase reference", license.paddle_transaction_id)}
         ${row("Terms / License version", `${license.terms_version || ""} / ${license.license_version || ""}`)}
+        ${row("License scope", "Commercial License; required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it")}
       </table>
 
       <p style="margin:16px 0 0;font-size:14px;line-height:1.6;">Keep using the same License ID in your WebBotAuth configuration; no code change is needed for the renewal. The updated certificate attached to this email replaces the previous copy for your records.</p>
 
       ${managementHtml || ""}
 
-      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#44506a;">Questions about using or installing WebBotAuth? Contact <a href="mailto:${escapeHtml(support)}" style="color:#2d4fbb;">${escapeHtml(support)}</a> or <a href="mailto:${escapeHtml(admin)}" style="color:#2d4fbb;">${escapeHtml(admin)}</a>. See also the <a href="${escapeHtml(siteUrl)}/commercial-license.html" style="color:#2d4fbb;">Commercial License</a>, <a href="${escapeHtml(siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> and <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">Refund Policy</a>.</p>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#44506a;">Questions about using or installing WebBotAuth? Contact <a href="mailto:${escapeHtml(support)}" style="color:#2d4fbb;">${escapeHtml(support)}</a> or <a href="mailto:${escapeHtml(admin)}" style="color:#2d4fbb;">${escapeHtml(admin)}</a>. See also the <a href="${escapeHtml(siteUrl)}/commercial-license.html" style="color:#2d4fbb;">Commercial License</a>, <a href="${escapeHtml(siteUrl)}/pricing.html" style="color:#2d4fbb;">Pricing &amp; licenses</a>, <a href="${escapeHtml(siteUrl)}/terms.html" style="color:#2d4fbb;">Terms of Service</a> and <a href="${escapeHtml(siteUrl)}/refunds.html" style="color:#2d4fbb;">Refund Policy</a>.</p>
     </div>
     <div style="padding:16px 28px 0;font-size:11px;line-height:1.5;color:#6b7280;">
       CODE BLINDERS DAWID ALEJSKI, ul. Łódzka 103, 62-060 Witobel, Poland · NIP 7773396742 · VAT ID PL7773396742<br>
@@ -622,9 +634,11 @@ Renewal amount:     ${renewalAmount}
 Current term:       ${term}
 Purchase reference: ${license.paddle_transaction_id}
 Terms / License:    ${license.terms_version || ""} / ${license.license_version || ""}
+License scope:      Commercial License; required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue; smaller organizations may choose it
 ${managementText || ""}
 Questions? ${support} or ${admin}
 Commercial License: ${siteUrl}/commercial-license.html
+Pricing/licenses:   ${siteUrl}/pricing.html
 Terms of Service:   ${siteUrl}/terms.html
 Refund Policy:      ${siteUrl}/refunds.html
 

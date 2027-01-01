@@ -181,8 +181,19 @@ jobs:
         shell: pwsh
         run: |
           $key = "${{ steps.login.outputs.NUGET_API_KEY }}"
-          Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.nupkg', '.snupkg' } | Sort-Object Name | ForEach-Object {
-            dotnet nuget push $_.FullName --api-key $key --source https://api.nuget.org/v3/index.json --skip-duplicate
+          $source = "https://api.nuget.org/v3/index.json"
+          $packages = @(Get-ChildItem artifacts -File | Where-Object { $_.Extension -eq '.nupkg' } | Sort-Object Name)
+          $symbols = @(Get-ChildItem artifacts -File | Where-Object { $_.Extension -eq '.snupkg' } | Sort-Object Name)
+          if ($packages.Count -eq 0) { Write-Error "No .nupkg files found in artifacts"; exit 1 }
+          if ($symbols.Count -eq 0) { Write-Error "No .snupkg files found in artifacts"; exit 1 }
+          # Push .nupkg with --no-symbols first (no implicit symbols push and no --skip-duplicate),
+          # then push each .snupkg exactly once so errors fail the job visibly.
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --api-key $key --source $source --no-symbols --nologo
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($symbol in $symbols) {
+            dotnet nuget push $symbol.FullName --api-key $key --source $source --nologo
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
@@ -227,7 +238,7 @@ jobs:
           cat SHA256SUMS.txt
       - name: Generate release notes from CHANGELOG
         run: python3 scripts/changelog-notes.py "$VERSION" --output release-notes.md
-      - name: Create or update GitHub Release
+      - name: Create or update draft GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -238,8 +249,9 @@ jobs:
           assets=(artifacts/*.nupkg artifacts/*.snupkg artifacts/sbom/*.cdx.json artifacts/SHA256SUMS.txt)
           pre=(); [[ "$TAG" == *-* ]] && pre=(--prerelease)
           if [ "$exists" = 1 ]; then
+            # Keep the existing release's draft/published state; the owner publishes the draft manually.
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}"
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}" "${assets[@]}"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "WebBotAuth ${TAG#v}" --notes-file release-notes.md "${pre[@]}" "${assets[@]}"
           fi

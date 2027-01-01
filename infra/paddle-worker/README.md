@@ -2,6 +2,8 @@
 
 Cloudflare Worker that receives Paddle Billing webhooks, issues and renews the WebBotAuth Commercial License certificate, and keeps the license register in D1.
 
+This Worker only handles paid **Commercial License** orders (Commercial Standard and, via `ALLOWED_PRICE_IDS`, grandfathered/Enterprise price IDs). Under the 1.2.0 licensing model a Commercial License is required for organizations (with Affiliates) at or above USD 1,000,000 Annual Gross Revenue and optional for smaller organizations; the free Small Business License is self-certified and has no certificate, License ID, order or Worker flow, and the Worker performs no revenue verification, telemetry or license enforcement. `TERMS_VERSION` and `LICENSE_VERSION` in `wrangler.toml` must match `site/assets/config.js` (currently `2027-01-01`); existing D1 rows keep the versions recorded at purchase.
+
 ## Endpoints
 
 - `GET /health` — deep health check: verifies D1 (`SELECT 1` + aggregate counts) and returns `{ ok, status: "ok"|"degraded"|"error", service, time, checks: { d1: { ok, latency_ms } }, backlog: { failed, needs_review, processing_stale, alerts_unsent } }` with `Cache-Control: no-store`. HTTP 503 only when D1 is unavailable (`code: "d1_unavailable"`); unresolved backlog returns HTTP 200 with `status: "degraded"` and `ok: false`. Responses never include IDs, emails, error text or secrets. While failed/needs_review events or unsent alerts exist, `/health` creates at most one digest alert per UTC day / new backlog set and retries pending/failed outbox alerts at most once every 5 minutes.
@@ -32,7 +34,7 @@ Cloudflare Worker that receives Paddle Billing webhooks, issues and renews the W
 - `src/index.js` — Worker code (`handleWebhook(request, env, deps)`, `handleHealth(env, deps)`, injectable `db`/`paddle`/`mail`/`clock` for tests).
 - `migrations/0001_init.sql` — initial D1 schema (already applied remotely; never edit).
 - `migrations/0002_lifecycle.sql` — additive lifecycle schema: licence lifecycle columns/indexes, `license_transactions` ledger (backfilled from existing licences), `webhook_events` lifecycle columns, `alerts` outbox. Apply before deploying this Worker.
-- `wrangler.toml` — Worker config (D1 binding, custom domain `api.codeblinders.dev`, vars). Optional non-secret `ALLOWED_PRICE_IDS` can be added to `[vars]` for grandfathered/enterprise price IDs.
+- `wrangler.toml` — Worker config (D1 binding, custom domain `api.codeblinders.dev`, vars including `TERMS_VERSION` / `LICENSE_VERSION` = `2027-01-01`). Optional non-secret `ALLOWED_PRICE_IDS` can be added to `[vars]` for grandfathered/enterprise price IDs.
 - `test/*.test.mjs` + `test/helpers/` — offline tests using Node 22 `node:sqlite` wrapped as a D1 fake, fake Paddle/Resend/clock fixtures.
 
 ## Migrations and deploy order

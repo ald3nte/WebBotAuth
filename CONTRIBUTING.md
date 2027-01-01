@@ -8,7 +8,7 @@ Bug reports, documentation fixes and feature suggestions are welcome through Git
 
 ## Pull requests and licensing
 
-WebBotAuth is distributed under a dual license (Community License and Commercial License). To keep that possible, every contributor must have the right to grant the project permission to distribute the contribution under both licenses.
+WebBotAuth is distributed under a dual license (the Small Business License and the Commercial License). To keep that possible, every contributor must have the right to grant the project permission to distribute the contribution under both licenses (and future versions of them, as stated in [`CLA.md`](CLA.md)).
 
 Before a code or documentation pull request can be merged, you must:
 
@@ -16,7 +16,7 @@ Before a code or documentation pull request can be merged, you must:
 2. Ensure the contribution is your original work or is compatible with the project's licenses, and include attribution for third-party code.
 3. Follow the Developer Certificate of Origin (DCO): sign off commits with `git commit -s`.
 
-We may decline contributions (for example if they conflict with the licensing model, security design or maintenance capacity). Do not open a PR containing code you cannot license to the project under both Community and Commercial terms.
+We may decline contributions (for example if they conflict with the licensing model, security design or maintenance capacity). Do not open a PR containing code you cannot license to the project under both Small Business and Commercial terms.
 
 **Until the CLA process is operational (tracked internally), code pull requests may be deferred.** Issues and reproduction reports are welcome at any time.
 

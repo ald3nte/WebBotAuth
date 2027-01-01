@@ -2,7 +2,7 @@
 
 WebBotAuth includes or depends on the following third-party software. These
 components are governed by their own licenses, independent of WebBotAuth's
-Community/Commercial dual license.
+Small Business/Commercial dual license.
 
 ## BouncyCastle.Cryptography 2.7.0
 

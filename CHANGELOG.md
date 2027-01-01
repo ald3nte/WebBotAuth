@@ -4,6 +4,69 @@ All notable changes to WebBotAuth are documented in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [1.2.0] - 2027-01-01
+
+### Changed
+
+- **License model:** replaces the previous license model (a free
+  non-commercial-only license plus the paid Commercial License) with a **Small
+  Business / Commercial dual-license** model. Legal documents are versioned and
+  effective `2027-01-01`.
+  - **Small Business License (free, source-available):** free for natural
+    persons for personal, educational, hobby, non-commercial research and
+    non-commercial open-source work, and for any company or organization
+    (including sole proprietors/JDG, partnerships, non-profits, universities
+    and public entities), together with its Affiliates, whose Annual Gross
+    Revenue is strictly below USD 1,000,000 — **including commercial production
+    use** — plus a **30-day evaluation** in any organization (including a
+    production pilot).
+  - **Commercial License (paid):** required for any organization, with its
+    Affiliates, at or above USD 1,000,000 Annual Gross Revenue; available to
+    any person or entity, and also chosen by smaller organizations wanting a
+    certificate, support, updates or Enterprise terms. Covers only the Licensed
+    Entity named in the certificate or Order Form (Affiliates only if listed).
+  - Prices are unchanged: Commercial Standard is $199/year per legal entity;
+    Commercial Enterprise is from $899/year; the `LAUNCH50` launch offer is unchanged (50% off the first year for the first five Commercial Standard customers, valid for 30 days after launch).
+- **No API or runtime behavior changes:** this is a licensing-only release;
+  there are no public API, diagnostics, default or runtime behavior changes.
+- **License terms:** defines Annual Gross Revenue (consolidated with Affiliates,
+  before costs, expenses, interest and taxes, after returns, credits and
+  chargebacks in the ordinary course, latest 12 months or since formation) and
+  Affiliates (more than 50% of voting rights or capital, or effective control);
+  converts other currencies at the ECB average reference rate; sets a 30-day
+  threshold-crossing window (Commercial purchase due within 30 days from the end
+  of the measurement period, existing deployment may operate meanwhile);
+  agencies/contractors are judged by the end client's/beneficiary's revenue; no
+  non-profit, university, public-entity or open-source exception at or above the
+  threshold; honor-system self-certification with no telemetry, DRM, activation,
+  license key or phone-home; written threshold certification at most once per
+  12 months (response within 30 days of the written request); Commercial License
+  records/verification clause at most once per 12-month period; source-available
+  (not OSI-approved open source) conditions
+  (preserve attribution/notices, no competing standalone library/SDK
+  redistribution, no machine-learning training); governed by Poland law and
+  provided AS IS.
+- **`LicenseId`:** Commercial license holders configure the certificate License
+  ID (`LicenseId`) as a required configuration step for Commercial deployments;
+  it is not validated or enforced at runtime, is not a license key, and involves
+  no DRM, telemetry or phone-home. Small Business License users have no
+  certificate or License ID.
+- **Packages:** packages now contain `LICENSE.md`,
+  `licenses/LICENSE-SMALL-BUSINESS.md` and `licenses/LICENSE-COMMERCIAL.md`; the
+  former community license file is removed from new packages and from the
+  current tree. Versions 1.1.0 and earlier remain under the license terms that
+  applied when they were released and those grants are not retroactively
+  revoked.
+- **Docs, site and checkout:** README, FAQ, quickstart and guides, support and
+  contributing pages, landing/pricing/FAQ/license pages, buyer emails and Paddle
+  checkout legal versions updated to the new model and to `2027-01-01` (worker
+  `LICENSE_VERSION`/`TERMS_VERSION`). README links are absolute so the package
+  README renders on NuGet.
+- **Release process:** the release workflow creates or updates a draft GitHub
+  Release for owner publication after verification; NuGet pushes no longer use
+  `--skip-duplicate`; published 1.1.0 packages will be deprecated on nuget.org
+  after 1.2.0 is published (reason Other, not deleted or unlisted).
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
@@ -166,6 +229,7 @@ semantic versioning.
   templates, CI and Trusted Publishing release workflows, Dependabot, package
   icon and third-party notices, static landing page under `site/`.
 
-[Unreleased]: https://github.com/ald3nte/WebBotAuth/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ald3nte/WebBotAuth/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ald3nte/WebBotAuth/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ald3nte/WebBotAuth/compare/v1.0.0...v1.1.0
 [1.0.0]: https://www.nuget.org/packages/WebBotAuth/1.0.0

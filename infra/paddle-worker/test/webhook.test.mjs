@@ -219,8 +219,8 @@ test("first purchase price, acceptance or email gaps become needs_review with on
       transactions: {
         txn_1: makeTransaction({
           custom_data: {
-            terms_version: "2026-12-27",
-            license_version: "2026-12-27",
+            terms_version: "2027-01-01",
+            license_version: "2027-01-01",
             secret_marker: "RAW_CUSTOM_DATA_MARKER",
           },
         }),
@@ -909,7 +909,7 @@ test("logs, errors, alerts and responses never contain secrets, raw custom data 
         transactions: {
           txn_1: makeTransaction({
             custom_data: {
-              terms_version: "2026-12-27",
+              terms_version: "2027-01-01",
               raw_body_secret_marker: "RAW_BODY_MARKER_XYZ",
             },
           }),
